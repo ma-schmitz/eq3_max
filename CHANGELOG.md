@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Moving from FHEM** (#21): `tools/fhem_export.py` turns an FHEM installation with
+  CUL_MAX into the export file that the setup imports ("JSON"). It reads either fhem.cfg plus
+  fhem.save or the output of `jsonlist2 TYPE=MAX,TYPE=CUL_MAX` (works with configDB, too) and
+  takes over address, serial, type, name (alias), group, links and configuration; it prints the
+  CUL_MAX address to enter as hub address. Standard library only, runs on the FHEM host.
+- Import: window open duration, maximum valve setting and valve offset are taken from the
+  export file when present (the FHEM export has them, Homegear does not).
+
 ## [0.11.1] – 2026-11-26
 
 ### Changed

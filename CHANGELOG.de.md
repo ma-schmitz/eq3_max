@@ -7,6 +7,16 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Umzug von FHEM** (#21): `tools/fhem_export.py` macht aus einer FHEM-Installation mit
+  CUL_MAX die Exportdatei, die die Einrichtung übernimmt („JSON“). Es liest entweder fhem.cfg
+  und fhem.save oder die Ausgabe von `jsonlist2 TYPE=MAX,TYPE=CUL_MAX` (geht auch mit
+  configDB) und übernimmt Adresse, Seriennummer, Typ, Name (alias), Gruppe, Verknüpfungen und
+  Konfiguration; die CUL_MAX-Adresse gibt es als Zentralen-Adresse aus. Nur
+  Standardbibliothek, läuft direkt auf dem FHEM-Rechner.
+- Import: Fenster-auf-Dauer, maximale Ventilöffnung und Ventil-Offset werden aus der
+  Exportdatei übernommen, wenn sie drinstehen (der FHEM-Export hat sie, Homegear nicht).
+
 ## [0.11.1] – 2026-11-26
 
 ### Geändert

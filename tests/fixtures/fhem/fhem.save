@@ -1,0 +1,30 @@
+#Sun Nov 30 21:00:00 2026
+setstate cm opened
+setstate MAX_0a1b2c 21.5
+setstate MAX_0a1b2c 2026-11-30 20:00:00 SerialNr KEQ0000101
+setstate MAX_0a1b2c 2026-11-30 20:00:00 firmware 1.0
+setstate MAX_0a1b2c 2026-11-30 20:00:00 groupid 2
+setstate MAX_0a1b2c 2026-11-30 20:00:00 peers 0a1b2d,0a1b2e
+setstate MAX_0a1b2c 2026-11-30 20:00:00 comfortTemperature 21.5
+setstate MAX_0a1b2c 2026-11-30 20:00:00 ecoTemperature 16.5
+setstate MAX_0a1b2c 2026-11-30 20:00:00 maximumTemperature on
+setstate MAX_0a1b2c 2026-11-30 20:00:00 minimumTemperature off
+setstate MAX_0a1b2c 2026-11-30 20:00:00 measurementOffset -1.5
+setstate MAX_0a1b2c 2026-11-30 20:00:00 windowOpenTemperature 12.0
+setstate MAX_0a1b2c 2026-11-30 20:00:00 windowOpenDuration 10
+setstate MAX_0a1b2c 2026-11-30 20:00:00 boostDuration 10
+setstate MAX_0a1b2c 2026-11-30 20:00:00 boostValveposition 90
+setstate MAX_0a1b2c 2026-11-30 20:00:00 maxValveSetting 95
+setstate MAX_0a1b2c 2026-11-30 20:00:00 valveOffset 5
+setstate MAX_0a1b2c 2026-11-30 20:00:00 decalcification Mon 11:00
+setstate MAX_0a1b2c 2026-11-30 20:00:00 desiredTemperature 21.5
+setstate MAX_0a1b2c 2026-11-30 20:00:00 temperature 20.9
+setstate MAX_0a1b2c 2026-11-30 20:00:00 valveposition 14
+setstate MAX_0a1b2c 2026-11-30 20:00:00 mode manual
+setstate MAX_0a1b2c 2026-11-30 20:00:00 battery ok
+setstate MAX_0a1b2d 2026-11-30 20:00:00 SerialNr KEQ0000102
+setstate MAX_0a1b2d 2026-11-30 20:00:00 peers 0a1b2c
+setstate MAX_0a1b2d 2026-11-30 20:00:00 battery low
+setstate MAX_0a1b2e 2026-11-30 20:00:00 SerialNr KEQ0000103
+setstate MAX_0a1b2e 2026-11-30 20:00:00 groupid 2
+setstate MAX_0a1b2e 2026-11-30 20:00:00 peerIDs 0a1b2c,123abc

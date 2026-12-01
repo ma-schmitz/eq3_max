@@ -114,8 +114,9 @@ def _index(table: tuple) -> Callable[[Any], Any]:
     return convert
 
 
-# Homegear VALUES key -> (config key, conversion). Keys Homegear does not export
-# (window open duration, max valve, valve offset) stay at the factory setting.
+# Export VALUES key -> (config key, conversion). Homegear does not export window open
+# duration, max valve and valve offset (they stay at the factory setting); the FHEM
+# export (tools/fhem_export.py) has them.
 _CONFIG_IMPORT: dict[str, tuple[str, Callable[[Any], Any]]] = {
     "COMFORT_TEMPERATURE": ("komfort", float),
     "ECO_TEMPERATURE": ("eco", float),
@@ -129,6 +130,9 @@ _CONFIG_IMPORT: dict[str, tuple[str, Callable[[Any], Any]]] = {
     "DECALCIFICATION_WEEKDAY": ("entkalkung_tag", _index(WEEKDAYS)),
     # Minutes since midnight.
     "DECALCIFICATION_TIME": ("entkalkung_stunde", lambda raw: int(raw) // 60),
+    "WINDOW_OPEN_DURATION": ("fenster_dauer", int),
+    "VALVE_MAXIMUM": ("ventil_max", int),
+    "VALVE_OFFSET": ("ventil_offset", int),
 }
 
 
