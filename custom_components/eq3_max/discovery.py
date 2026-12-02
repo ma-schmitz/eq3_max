@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import ipaddress
 import logging
+import socket
 from collections.abc import Awaitable, Callable, Collection, Iterable
 from dataclasses import dataclass
 from typing import Any
@@ -123,6 +124,36 @@ async def scan(
     results = await asyncio.gather(*(ask(host) for host in hosts if f"{host}:{port}" not in skip))
     found = [item for item in results if item is not None]
     return sorted(found, key=lambda item: ipaddress.ip_address(item.host))
+
+
+RESOLVE_TIMEOUT_S = 3.0
+
+
+async def resolve_host(host: str) -> list[str]:
+    """IP addresses of a host name; empty when it cannot be resolved in time."""
+    loop = asyncio.get_running_loop()
+    try:
+        infos = await asyncio.wait_for(
+            loop.getaddrinfo(host, None, type=socket.SOCK_STREAM), RESOLVE_TIMEOUT_S
+        )
+    except (OSError, TimeoutError):
+        return []
+    return list(dict.fromkeys(str(info[4][0]) for info in infos))
+
+
+async def with_resolved_hosts(targets: Collection[str]) -> set[str]:
+    """"host:port" targets plus the same targets by IP address for those entered by host
+    name: DHCP and the search see a module only by its address (#21)."""
+    result = set(targets)
+    for target in targets:
+        host, _, port = target.rpartition(":")
+        try:
+            ipaddress.ip_address(host)
+            continue
+        except ValueError:
+            pass
+        result.update(f"{address}:{port}" for address in await resolve_host(host))
+    return result
 
 
 async def async_search_network(

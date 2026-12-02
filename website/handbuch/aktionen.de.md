@@ -20,6 +20,7 @@ keine Geräte-ID zur Hand hat: Im visuellen Editor das Gerät auswählen und dan
 | [`eq3_max.set_week_profile`](#eq3_maxset_week_profile) | Wochenprogramm schreiben | Option¹ | **ja** |
 | [`eq3_max.copy_week_profile`](#eq3_maxcopy_week_profile) | Wochenprogramm kopieren | Option¹ | **ja** |
 | [`eq3_max.set_time`](#eq3_maxset_time) | Uhr der Thermostate stellen | alle | **ja** |
+| [`eq3_max.import_week_profile`](#eq3_maximport_week_profile) | Wochenprogramme aus einer Exportdatei übernehmen (ab 0.11.4) | Admins | – (sendet nichts) |
 | [`eq3_max.link`](#eq3_maxlink) | Geräte verknüpfen | Admins | nein |
 | [`eq3_max.unlink`](#eq3_maxunlink) | Verknüpfung lösen | Admins | nein |
 | [`eq3_max.cancel_link`](#eq3_maxcancel_link) | offenen Verknüpfungsauftrag verwerfen | Admins | – (sendet nichts) |
@@ -274,6 +275,30 @@ data:
 Im Betrieb holen sich die Geräte die Zeit gelegentlich selbst, und eine abweichende Uhr eines
 Wandthermostats korrigiert die Integration von selbst. Die Aktion ist für den Fall, dass eine
 Uhr trotzdem falsch geht. Fensterkontakte und Eco-Taster haben keine Uhr.
+
+### `eq3_max.import_week_profile`
+
+Ab 0.11.4. Übernimmt die Wochenprogramme der Thermostate aus einer Exportdatei
+(FHEM-Export, siehe [Umstieg von FHEM](../umstieg/fhem.md)) als die Programme, die auf den
+Geräten laufen. Zugeordnet wird über die Seriennummer. **Es wird nichts gesendet:** Die
+Programme sind schon auf den Thermostaten, eq3_max lernt sie nur kennen. Gedacht für
+Installationen, die eingerichtet wurden, bevor der Export Wochenprogramme enthielt.
+
+| Feld | Pflicht | Werte |
+|---|---|---|
+| `path` | nein | Pfad der Exportdatei, Standard `/config/eq3_max_export.json` |
+| `overwrite` | nein | `true`: auch Tage ersetzen, die eq3_max schon kennt; Standard `false`: nur unbekannte Tage |
+
+```yaml
+action: eq3_max.import_week_profile
+data:
+  path: /config/eq3_max_export.json
+```
+
+Die Antwort (Aktion mit „Antwort“ ausführen) listet je Gerät die übernommenen Tage und die
+Seriennummern aus der Datei, die es in eq3_max nicht gibt. Tage, die gerade geschrieben
+werden, und Tage, die ein Thermostat nicht annehmen würde (z. B. ohne Ende um 24:00), bleiben
+unverändert.
 
 ## Verknüpfungen
 

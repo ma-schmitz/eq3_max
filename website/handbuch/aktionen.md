@@ -19,6 +19,7 @@ at hand: pick the device in the visual editor, then switch to "Edit in YAML" –
 | [`eq3_max.set_week_profile`](#eq3_maxset_week_profile) | write a week program | option¹ | **yes** |
 | [`eq3_max.copy_week_profile`](#eq3_maxcopy_week_profile) | copy a week program | option¹ | **yes** |
 | [`eq3_max.set_time`](#eq3_maxset_time) | set the thermostats' clock | everyone | **yes** |
+| [`eq3_max.import_week_profile`](#eq3_maximport_week_profile) | take over week programs from an export file (from 0.11.4) | admins | – (sends nothing) |
 | [`eq3_max.link`](#eq3_maxlink) | link devices | admins | no |
 | [`eq3_max.unlink`](#eq3_maxunlink) | remove a link | admins | no |
 | [`eq3_max.cancel_link`](#eq3_maxcancel_link) | drop an open link request | admins | – (sends nothing) |
@@ -273,6 +274,28 @@ data:
 In operation the devices fetch the time themselves now and then, and the integration corrects
 a wall thermostat's clock that is off by itself. The action is for the case that a clock is
 wrong anyway. Window contacts and eco buttons have no clock.
+
+### `eq3_max.import_week_profile`
+
+From 0.11.4. Takes the week programs of thermostats from an export file (FHEM export, see
+[Moving from FHEM](../umstieg/fhem.md)) as the programs the devices run, matched by serial
+number. **Nothing is sent:** the programs are already on the thermostats, eq3_max only
+learns them. Meant for installations set up before the export carried week programs.
+
+| Field | Required | Values |
+|---|---|---|
+| `path` | no | path of the export file, default `/config/eq3_max_export.json` |
+| `overwrite` | no | `true`: also replace days eq3_max already knows; default `false`: only unknown days |
+
+```yaml
+action: eq3_max.import_week_profile
+data:
+  path: /config/eq3_max_export.json
+```
+
+The response (run the action with "response") lists the days taken per device and the
+serials from the file that eq3_max does not have. Days being written and days a thermostat
+would not take (e.g. not ending at 24:00) stay unchanged.
 
 ## Links
 

@@ -16,7 +16,8 @@ Two sources, pick one:
 
 What is taken over per device: address, serial (reading SerialNr), type, name (attribute
 alias, else the FHEM name), group (reading groupid), links (readings peers and peerIDs), the
-configuration (comfortTemperature ... decalcification) and the last known state.
+configuration (comfortTemperature ... decalcification), the week program of thermostats
+(readings weekprofile-<n>-<day>-time/-temp) and the last known state.
 Devices without SerialNr (created by autocreate instead of pairing in FHEM) are listed;
 the serial is on the device label, pass it with --serial NAME=KEQ0123456.
 
@@ -45,6 +46,9 @@ DEVICE_TYPES = {
 BOOST_DURATIONS = (0, 5, 10, 15, 20, 25, 30, 60)
 DECALC_DAYS = ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
 MODES = ("auto", "manual", "temporary", "boost")
+# Weekday names of the export (eq3_max), in MAX! order like FHEM's weekprofile-<n>-<day>: 0 = Saturday.
+WEEKDAYS = ("Samstag", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag")
+THERMOSTATS = (1, 2, 3)
 
 
 class Device:
@@ -101,6 +105,36 @@ def device_values(readings: dict[str, str]) -> dict[str, Any]:
     _put(values, "CONTROL_MODE", readings, "mode", lambda r: MODES.index(r.strip()))
     _put(values, "LOWBAT", readings, "battery", lambda r: r.strip() == "low")
     return values
+
+
+def week_profile(readings: dict[str, str]) -> dict[str, list[dict[str, Any]]]:
+    """FHEM readings weekprofile-<n>-<day>-time ("00:00-06:00  /  06:00-24:00") and -temp
+    ("17.0 °C  /  21.0 °C") -> {weekday: [{"temperature", "until"}]}. Days that do not
+    parse are left out; eq3_max checks the rest when importing."""
+    profile: dict[str, list[dict[str, Any]]] = {}
+    for index, day in enumerate(WEEKDAYS):
+        times = temps = None
+        for name, value in readings.items():
+            found = re.match(rf"^weekprofile-{index}-\w+-(time|temp)$", name)
+            if found and found.group(1) == "time":
+                times = value
+            elif found:
+                temps = value
+        if times is None or temps is None:
+            continue
+        spans = [part.strip() for part in times.split("/")]
+        degrees = [part.strip() for part in temps.split("/")]
+        if len(spans) != len(degrees):
+            continue
+        try:
+            points = [
+                {"temperature": float(degree.split()[0]), "until": span.split("-")[1].strip()}
+                for span, degree in zip(spans, degrees)
+            ]
+        except (IndexError, ValueError):
+            continue
+        profile[day] = points
+    return profile
 
 
 def read_cfg(cfg: Path, save: Path | None) -> tuple[list[Device], list[str]]:
@@ -188,6 +222,10 @@ def build_export(devices: list[Device], serials: dict[str, str]) -> tuple[dict[s
                 "links": list(dict.fromkeys(links)),
             }
         )
+        if device_type in THERMOSTATS:
+            profile = week_profile(dev.readings)
+            if profile:
+                result[-1]["week_profile"] = profile
     return {"version": 1, "source": "fhem", "devices": result}, missing
 
 

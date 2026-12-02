@@ -127,3 +127,14 @@ cancel_link:
       example: "MEQ0000001"
       selector:
         text:
+
+import_week_profile:
+  fields:
+    path:
+      default: /config/eq3_max_export.json
+      selector:
+        text:
+    overwrite:
+      default: false
+      selector:
+        boolean:

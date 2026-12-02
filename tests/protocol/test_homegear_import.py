@@ -215,3 +215,8 @@ def test_devices_from_export_carries_links():
     data["devices"][0]["links"] = ["NEQ9000010", "NEQ9000010", "MEQ9000007"]
     assert devices_from_export(data)[0].links == ["NEQ9000010"]
     assert devices_from_export(_export(1, {}))[0].links == []
+
+
+def test_export_without_week_profile_leaves_it_unknown():
+    devs = devices_from_export(export_from_homegear(FakeProxy()))
+    assert all(d.week_profile == {} for d in devs)

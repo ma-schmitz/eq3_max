@@ -7,6 +7,24 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.4] – 2026-12-02
+
+### Neu
+- **FHEM-Umzug: Wochenprogramme** (#21). `tools/fhem_export.py` nimmt auch das
+  Wochenprogramm der Thermostate mit (Readings `weekprofile-<n>-<Tag>-time/-temp`), die
+  Einrichtung übernimmt es: jeden Tag, den das Gerät annehmen würde, die übrigen bleiben
+  unbekannt. Bisher kannte eq3_max ein Programm erst, nachdem es selbst geschrieben hatte.
+- **Wochenprogramme nachträglich übernehmen:** neue Aktion `eq3_max.import_week_profile`
+  liest die Wochenprogramme aus einer Exportdatei in schon eingerichtete Installationen ein,
+  zugeordnet über die Seriennummer. Sie sendet nichts – die Programme sind auf den Geräten,
+  eq3_max lernt sie nur kennen; ohne `overwrite` nur noch unbekannte Tage.
+
+### Behoben
+- **Ein per Hostname eingetragener Cube wurde erneut als gefunden gemeldet** (#21). Home
+  Assistant meldet einen Cube mit seiner IP-Adresse (DHCP), auch die Suche findet ihn über
+  die Adresse; eq3_max verglich das nur mit dem Hostnamen. Jetzt löst es Hostnamen vorher
+  auf – und verbindet sich auch nicht mehr zur Probe mit einem Cube, der in Betrieb ist.
+
 ## [0.11.3] – 2026-12-02
 
 ### Geändert

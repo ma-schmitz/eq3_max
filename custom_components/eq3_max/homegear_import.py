@@ -17,7 +17,16 @@ from .protocol.devices import (
     config_kind,
     normalize_config_value,
 )
-from .protocol.messages import BOOST_DURATIONS, DeviceType, FrameError, Mode
+from .protocol.messages import (
+    BOOST_DURATIONS,
+    DeviceType,
+    FrameError,
+    Mode,
+    ProfilePoint,
+    encode_week_profile_day,
+    format_until,
+    parse_until,
+)
 
 _MODEL_PREFIXES = (
     ("BC-RT-TRX", DeviceType.HEATING_THERMOSTAT),
@@ -155,6 +164,26 @@ def _import_config(dev: MaxDevice, values: dict[str, Any]) -> None:
     dev.ensure_config_defaults()
 
 
+_THERMOSTATS = (DeviceType.HEATING_THERMOSTAT, DeviceType.HEATING_THERMOSTAT_PLUS, DeviceType.WALL_THERMOSTAT)
+
+
+def _import_week_profile(dev: MaxDevice, raw: Any) -> None:
+    """Week program from the export (FHEM has it, Homegear not): every day the device
+    would take; a day that does not check out stays unknown."""
+    if dev.device_type not in _THERMOSTATS or not isinstance(raw, dict):
+        return
+    for day in WEEKDAYS:
+        points_raw = raw.get(day)
+        if not isinstance(points_raw, list):
+            continue
+        try:
+            points = [ProfilePoint(float(p["temperature"]), parse_until(p["until"])) for p in points_raw]
+            encode_week_profile_day(points)
+        except (KeyError, TypeError, ValueError, FrameError):
+            continue
+        dev.week_profile[day] = [{"temperature": p.temperature, "until": format_until(p.until)} for p in points]
+
+
 def devices_from_export(data: dict[str, Any]) -> list[MaxDevice]:
     result = []
     for item in data["devices"]:
@@ -177,6 +206,7 @@ def devices_from_export(data: dict[str, Any]) -> list[MaxDevice]:
             dev.mode = Mode(int(values["CONTROL_MODE"]))
         _import_config(dev, values)
         dev.links = _partner_serials(dev.serial, item.get("links") or [])
+        _import_week_profile(dev, item.get("week_profile"))
         if "LOWBAT" in values:
             dev.battery_low = bool(values["LOWBAT"])
         if dev.device_type is DeviceType.SHUTTER_CONTACT and "STATE" in values:

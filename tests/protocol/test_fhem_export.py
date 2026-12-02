@@ -95,3 +95,18 @@ def test_links_from_observed_traffic():
     export, _, _ = _export()
     wt = export["devices"][2]
     assert wt["links"] == ["KEQ0000101"]  # peerIDs; the hub address 123abc is no device
+
+
+def test_week_profile_of_thermostats():
+    export, _, _ = _export()
+    ht = export["devices"][0]
+    assert ht["week_profile"]["Samstag"] == [
+        {"temperature": 17.0, "until": "06:00"}, {"temperature": 21.0, "until": "22:00"},
+        {"temperature": 17.0, "until": "24:00"},
+    ]
+    assert "week_profile" not in export["devices"][1]  # a shutter contact has none
+    devs = {d.serial: d for d in devices_from_export(export)}
+    profile = devs["KEQ0000101"].week_profile
+    assert profile["Montag"] == [{"temperature": 18.5, "until": "05:30"}, {"temperature": 20.0, "until": "24:00"}]
+    # Tuesday does not end at 24:00: the device would not take it, so it stays unknown.
+    assert set(profile) == {"Samstag", "Montag"}

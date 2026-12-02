@@ -197,6 +197,13 @@ class FakeHub:
             return
         self._change_link("unlink", a, b, "remove")
 
+    def adopt_week_profile(self, address, profile, overwrite=False):
+        dev = self.devices[address]
+        taken = dev.adopt_week_profile(profile, overwrite)
+        if taken:
+            self.on_update(dev)
+        return taken
+
     def cancel_link(self, address, partner_serial=None):
         from custom_components.eq3_max.protocol.messages import FrameError
 

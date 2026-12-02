@@ -398,6 +398,20 @@
           "description": "Seriennummer (z. B. MEQ0000001) oder Gerät des Partners. Leer: alle offenen Aufträge des Geräts."
         }
       }
+    },
+    "import_week_profile": {
+      "name": "Wochenprogramme aus Exportdatei übernehmen",
+      "description": "Liest die Wochenprogramme der Thermostate aus einer Exportdatei (FHEM-Export, tools/fhem_export.py) und hinterlegt sie als die Programme, die auf den Thermostaten laufen, zugeordnet über die Seriennummer. Sendet nichts: Die Programme sind schon auf den Geräten, eq3_max lernt sie nur kennen. Für Installationen, die eingerichtet wurden, bevor der Export Wochenprogramme enthielt.",
+      "fields": {
+        "path": {
+          "name": "Exportdatei",
+          "description": "Pfad der Exportdatei in Home Assistant."
+        },
+        "overwrite": {
+          "name": "Bekannte Tage überschreiben",
+          "description": "Auch Tage ersetzen, die eq3_max schon kennt. Aus: nur noch unbekannte Tage."
+        }
+      }
     }
   },
   "entity": {
@@ -756,6 +770,12 @@
     },
     "virtual_name_missing": {
       "message": "Bitte einen Namen angeben"
+    },
+    "import_file_unreadable": {
+      "message": "Die Exportdatei {path} lässt sich nicht lesen"
+    },
+    "import_no_week_profile": {
+      "message": "Die Exportdatei {path} enthält kein Wochenprogramm"
     }
   },
   "selector": {

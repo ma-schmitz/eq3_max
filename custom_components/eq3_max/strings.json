@@ -398,6 +398,20 @@
           "description": "Serial number (e.g. MEQ0000001) or device of the partner. Empty: all open requests of the device."
         }
       }
+    },
+    "import_week_profile": {
+      "name": "Take over week programs from export file",
+      "description": "Reads the week programs of thermostats from an export file (FHEM export, tools/fhem_export.py) and stores them as the programs the thermostats run, matched by serial number. Sends nothing: the programs are already on the devices, eq3_max only learns them. For installations set up before the export carried week programs.",
+      "fields": {
+        "path": {
+          "name": "Export file",
+          "description": "Path of the export file in Home Assistant."
+        },
+        "overwrite": {
+          "name": "Overwrite known days",
+          "description": "Also replace days eq3_max already knows. Off: only days still unknown."
+        }
+      }
     }
   },
   "entity": {
@@ -756,6 +770,12 @@
     },
     "virtual_name_missing": {
       "message": "Please enter a name"
+    },
+    "import_file_unreadable": {
+      "message": "The export file {path} cannot be read"
+    },
+    "import_no_week_profile": {
+      "message": "The export file {path} contains no week program"
     }
   },
   "selector": {

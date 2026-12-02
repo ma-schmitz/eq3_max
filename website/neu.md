@@ -13,6 +13,7 @@ The main additions of the last versions – all details in the [changelog](chang
 | **Icons from Home Assistant** | an icon of your own (say, for underfloor heating) and "Show as" door or garage door appear on the panel and in the card | [Panel](handbuch/seite.md) |
 | **Collapse and arrange areas** | sort the "eQ-3 MAX!" panel to match your home, keep only the rooms open on the phone that you need | [Panel](handbuch/seite.md) |
 | **"Radio module waiting for airtime"** | shows whether the integration holds back or the radio module itself refuses | [Panel](handbuch/seite.md) |
+| **Moving from FHEM** (0.11.2, 0.11.4) | `fhem_export.py` creates the export file including configuration and week programs; those who already moved fetch the programs with `eq3_max.import_week_profile` | [From FHEM](umstieg/fhem.md) |
 
 !!! info "Card installed through HACS so far?"
     Remove it there and reload the integration – nothing changes in the dashboards. Until

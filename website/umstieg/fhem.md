@@ -17,6 +17,7 @@ Overview and requirements: [Migration](index.md).
 | Reading `groupid` | group |
 | Readings `peers`/`peerIDs` | links |
 | Configuration (comfort, eco, maximum, minimum, offset, window open temperature and duration, boost, decalcification, maximum valve, valve offset) | `number.*`/`select.*` |
+| Readings `weekprofile-<n>-<day>-time/-temp` of the thermostats (from 0.11.4) | week program on the "eQ-3 MAX!" page and in the card |
 
 There are no entity IDs to take over from FHEM; automations from FHEM are rebuilt in Home
 Assistant.
@@ -54,3 +55,13 @@ The export file holds the addresses and serials of your devices – do not post 
    **JSON** under "Take over devices".
 4. Check: thermostats show up with their next status message, window contacts the next time
    they open. The "eQ-3 MAX!" panel lists the links per device.
+
+## Already moved?
+
+Whoever moved before 0.11.4 does not have the week programs in eq3_max yet. They can be taken
+over afterwards without setting up again: create the export file with the current
+`fhem_export.py` again (FHEM need not run, `--cfg`/`--save` or a saved `jsonlist2` output will
+do), put it at `/config/eq3_max_export.json` and run the action
+[`eq3_max.import_week_profile`](../handbuch/aktionen.md#eq3_maximport_week_profile). Nothing is
+sent. Window open duration, maximum valve and valve offset (not taken before 0.11.2) are set
+by hand in eq3_max.

@@ -17,6 +17,7 @@ werden. Überblick und Voraussetzungen: [Umstieg](index.md).
 | Reading `groupid` | Gruppe |
 | Readings `peers`/`peerIDs` | Verknüpfungen |
 | Konfiguration (Komfort, Eco, Maximal, Minimal, Offset, Fenster-auf-Temperatur und -Dauer, Boost, Entkalkung, Maximalventil, Ventil-Offset) | `number.*`/`select.*` |
+| Readings `weekprofile-<n>-<Tag>-time/-temp` der Thermostate (ab 0.11.4) | Wochenprogramm auf der Seite „eQ-3 MAX!“ und in der Karte |
 
 Entity-IDs gibt es aus FHEM keine zu übernehmen; Automationen in FHEM baut man in Home
 Assistant neu.
@@ -55,3 +56,13 @@ Die Exportdatei enthält Adressen und Seriennummern deiner Geräte – nicht öf
    eintragen, bei „Geräte übernehmen“ **JSON** wählen.
 4. Prüfen: Thermostate melden sich mit ihrer nächsten Statusmeldung, Fensterkontakte beim
    nächsten Öffnen. Auf der Seite „eQ-3 MAX!“ stehen die Verknüpfungen je Gerät.
+
+## Schon umgezogen?
+
+Wer vor 0.11.4 umgezogen ist, hat die Wochenprogramme noch nicht in eq3_max. Sie lassen sich
+nachträglich übernehmen, ohne neu einzurichten: Exportdatei mit dem aktuellen
+`fhem_export.py` neu erzeugen (FHEM muss dafür nicht laufen, `--cfg`/`--save` oder eine
+gespeicherte `jsonlist2`-Ausgabe genügen), nach `/config/eq3_max_export.json` legen und die
+Aktion [`eq3_max.import_week_profile`](../handbuch/aktionen.md#eq3_maximport_week_profile)
+ausführen. Es wird nichts gesendet. Fenster-auf-Dauer, maximale Ventilöffnung und
+Ventil-Offset (vor 0.11.2 nicht übernommen) stellt man in eq3_max von Hand nach.

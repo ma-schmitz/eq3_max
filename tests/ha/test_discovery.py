@@ -391,3 +391,41 @@ async def test_changing_the_connection_by_hand_forgets_the_remembered_mac(hass, 
         r = await discovered(hass, ip="192.0.2.150")
     assert r["type"] is FlowResultType.MENU  # offered as a new find, nothing redirected
     assert setup_entry.data["host"] == "192.0.2.77"
+
+
+async def test_discovered_module_entered_by_host_name_is_dropped_without_connecting(hass, setup_entry, fake_hub):
+    """#21: the Cube was entered as cube.local, DHCP reports its address."""
+    hass.config_entries.async_update_entry(
+        setup_entry,
+        data={**setup_entry.data, "radios": [{"id": "r2", "name": "OG", "connection": "network", "host": "cube.local", "port": 2323}]},
+    )
+    with patch("custom_components.eq3_max.discovery.resolve_host", return_value=["192.0.2.138"]) as resolve, patch(
+        PROBE, return_value="V 1.26.08 a-culfw CUBe"
+    ) as probe:
+        r = await discovered(hass)
+    assert r["type"] is FlowResultType.ABORT and r["reason"] == "already_configured"
+    resolve.assert_called_once_with("cube.local")
+    probe.assert_not_called()
+
+
+async def test_with_resolved_hosts_adds_addresses_of_host_names_only():
+    from custom_components.eq3_max.discovery import with_resolved_hosts
+
+    with patch("custom_components.eq3_max.discovery.resolve_host", return_value=["192.0.2.7", "fd00::7"]) as resolve:
+        targets = await with_resolved_hosts({"cube.local:2323", "192.0.2.5:2323"})
+    resolve.assert_called_once_with("cube.local")
+    assert targets == {"cube.local:2323", "192.0.2.5:2323", "192.0.2.7:2323", "fd00::7:2323"}
+
+
+async def test_resolve_host_of_an_unknown_name_is_empty():
+    import asyncio
+    import socket
+
+    from custom_components.eq3_max.discovery import resolve_host
+
+    loop = asyncio.get_running_loop()
+    with patch.object(loop, "getaddrinfo", side_effect=socket.gaierror("unknown")):
+        assert await resolve_host("does-not-exist.invalid") == []
+    answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.0.2.7", 0))] * 2
+    with patch.object(loop, "getaddrinfo", return_value=answer):
+        assert await resolve_host("cube.local") == ["192.0.2.7"]

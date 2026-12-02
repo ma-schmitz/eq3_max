@@ -46,7 +46,7 @@ from .const import (
     MAX_AWAY_HOURS,
     MIN_AWAY_HOURS,
 )
-from .discovery import Found, async_search_network, probe_version
+from .discovery import Found, async_search_network, probe_version, with_resolved_hosts
 from .protocol.hub import MAIN_RADIO
 from .radios import (
     extra_radios,
@@ -262,7 +262,7 @@ class MaxCulConfigFlow(ConfigFlow, domain=DOMAIN):
         connection = {CONF_CONNECTION: CONNECTION_NETWORK, CONF_HOST: host, CONF_PORT: DEFAULT_NETWORK_PORT, CONF_MAC: mac}
         if follow_known_module(self.hass, mac, host):
             return self.async_abort(reason="already_configured")
-        if connection_target(connection) in configured_network_targets(self.hass):
+        if connection_target(connection) in await with_resolved_hosts(configured_network_targets(self.hass)):
             # Entered by hand or found by the search: in use, its hub holds the connection.
             return self.async_abort(reason="already_configured")
         version = await probe_version(host, DEFAULT_NETWORK_PORT)
@@ -328,7 +328,7 @@ class MaxCulConfigFlow(ConfigFlow, domain=DOMAIN):
                 # It answered "V" a moment ago: no second probe.
                 self._connection = connection
                 return await self.async_step_address()
-        self._found = await async_search_network(self.hass, skip=configured_network_targets(self.hass))
+        self._found = await async_search_network(self.hass, skip=await with_resolved_hosts(configured_network_targets(self.hass)))
         if not self._found:
             return await self.async_step_network_none()
         return self.async_show_form(step_id="network_search", data_schema=_found_schema(self._found))
@@ -441,7 +441,7 @@ class MaxCulOptionsFlow(OptionsFlow):
     _found: list[Found] = []
 
     async def _search(self) -> list[Found]:
-        self._found = await async_search_network(self.hass, skip=configured_network_targets(self.hass))
+        self._found = await async_search_network(self.hass, skip=await with_resolved_hosts(configured_network_targets(self.hass)))
         return self._found
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

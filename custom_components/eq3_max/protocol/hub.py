@@ -1504,6 +1504,20 @@ class MaxHub:
         self._notify(target)
         self._notify(partner)
 
+    def adopt_week_profile(
+        self, address: int, profile: dict[str, list[dict[str, Any]]], overwrite: bool = False
+    ) -> list[str]:
+        """Store a week program known from an export file (MaxDevice.adopt_week_profile)."""
+        dev = self.devices.get(address)
+        if dev is None:
+            raise FrameError(f"unknown device {address:06X}", key="device_unknown")
+        taken = dev.adopt_week_profile(profile, overwrite)
+        if taken:
+            if dev.device_type is DeviceType.WALL_THERMOSTAT and dev.virtual:
+                self.virtual.program_written(dev)
+            self._notify(dev)
+        return taken
+
     def cancel_link(self, address: int, partner_serial: str | None = None) -> list[str]:
         """Drop open link operations of a device without sending anything.
 

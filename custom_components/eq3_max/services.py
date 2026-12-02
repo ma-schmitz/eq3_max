@@ -1,4 +1,5 @@
-"""Services of eq3_max: set_away, factory_reset, link, unlink, set_week_profile, copy_week_profile, set_time."""
+"""Services of eq3_max: set_away, factory_reset, link, unlink, set_week_profile, copy_week_profile, set_time,
+import_week_profile."""
 
 from __future__ import annotations
 
@@ -8,7 +9,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -17,6 +18,7 @@ from homeassistant.helpers import service
 from .permissions import async_check_allowed
 from .errors import failed, invalid, translated
 from .const import DOMAIN
+from .homegear_import import devices_from_export, load_export
 from .protocol.devices import WEEKDAYS, MaxDevice
 from .protocol.hub import MaxHub, ResetResult
 from .protocol.messages import (
@@ -75,6 +77,16 @@ COPY_WEEK_PROFILE_SCHEMA = vol.Schema(
 
 
 SET_TIME_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): vol.All(cv.ensure_list, [cv.string])})
+SERVICE_IMPORT_WEEK_PROFILE = "import_week_profile"
+ATTR_PATH = "path"
+ATTR_OVERWRITE = "overwrite"
+DEFAULT_EXPORT_PATH = "/config/eq3_max_export.json"
+IMPORT_WEEK_PROFILE_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_PATH, default=DEFAULT_EXPORT_PATH): cv.string,
+        vol.Optional(ATTR_OVERWRITE, default=False): cv.boolean,
+    }
+)
 
 
 @callback
@@ -94,6 +106,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, SERVICE_SET_WEEK_PROFILE, _async_set_week_profile, schema=SET_WEEK_PROFILE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_COPY_WEEK_PROFILE, _async_copy_week_profile, schema=COPY_WEEK_PROFILE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_SET_TIME, _async_set_time, schema=SET_TIME_SCHEMA)
+    hass.services.async_register(
+        DOMAIN, SERVICE_IMPORT_WEEK_PROFILE, _async_import_week_profile, schema=IMPORT_WEEK_PROFILE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
 
 
 async def _async_factory_reset(call: ServiceCall) -> None:
@@ -433,3 +449,37 @@ async def _async_set_time(call: ServiceCall) -> None:
 async def _async_copy_week_profile(call: ServiceCall) -> None:
     await _check_week_profile(call, call.data[ATTR_TARGET_DEVICE_ID])
     await async_copy_week_profile(call.hass, call.data[ATTR_DEVICE_ID], call.data[ATTR_TARGET_DEVICE_ID])
+
+
+async def async_import_week_profile(hass: HomeAssistant, path: str, overwrite: bool = False) -> dict[str, Any]:
+    """Take the week programs of an export file (FHEM export) as the stored copy of the
+    thermostats with the same serial, in every loaded entry. Nothing is sent: the programs
+    are already on the devices, eq3_max only learns them (#21). Without `overwrite` only
+    days still unknown. Returns per device the days taken, and the serials not found."""
+    try:
+        data = await hass.async_add_executor_job(load_export, path)
+        exported = devices_from_export(data)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        raise invalid("import_file_unreadable", path=path) from err
+    profiles = {dev.serial: dev.week_profile for dev in exported if dev.week_profile}
+    if not profiles:
+        raise invalid("import_no_week_profile", path=path)
+    taken: list[dict[str, Any]] = []
+    found: set[str] = set()
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        hub = entry.runtime_data.hub
+        for dev in list(hub.devices.values()):
+            profile = profiles.get(dev.serial)
+            if profile is None or dev.virtual:
+                continue
+            found.add(dev.serial)
+            days = hub.adopt_week_profile(dev.address, profile, overwrite)
+            if days:
+                taken.append({"name": dev.name or dev.serial, "serial": dev.serial, "days": days})
+    return {"devices": taken, "not_found": sorted(set(profiles) - found)}
+
+
+async def _async_import_week_profile(call: ServiceCall) -> ServiceResponse:
+    await async_check_allowed(call.hass, None, call.context, "admin")
+    result = await async_import_week_profile(call.hass, call.data[ATTR_PATH], call.data[ATTR_OVERWRITE])
+    return result if call.return_response else None

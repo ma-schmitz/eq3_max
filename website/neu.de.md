@@ -13,6 +13,7 @@ Die wichtigsten Neuerungen der letzten Versionen – alle Details im [Changelog]
 | **Symbole aus Home Assistant** | ein eigenes Symbol (etwa für die Fußbodenheizung) und „Anzeigen als“ Tür oder Garagentor erscheinen auf der Seite und in der Karte | [Seite](handbuch/seite.md) |
 | **Bereiche einklappen und anordnen** | die Seite „eQ-3 MAX!“ nach dem eigenen Haus sortieren, am Handy nur die Räume offen, die man braucht | [Seite](handbuch/seite.md) |
 | **„Funkmodul wartet auf Sendezeit“** | zeigt, ob die Integration bremst oder das Funkmodul selbst ablehnt | [Seite](handbuch/seite.md) |
+| **Umzug von FHEM** (0.11.2, 0.11.4) | `fhem_export.py` erzeugt die Exportdatei samt Konfiguration und Wochenprogrammen; schon Umgezogene holen die Programme mit `eq3_max.import_week_profile` nach | [Von FHEM](umstieg/fhem.md) |
 
 !!! info "Karte bisher über HACS installiert?"
     Dort entfernen und die Integration neu laden – an den Dashboards ändert sich nichts.

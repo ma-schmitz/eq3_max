@@ -393,6 +393,23 @@ class MaxDevice:
             del self.pending_config[kind]
             self.clear_config_failed(kind)
 
+    def adopt_week_profile(self, profile: dict[str, list[dict[str, Any]]], overwrite: bool = False) -> list[str]:
+        """Take days of a week program known from elsewhere (an export file) as the stored
+        copy; nothing goes on air. Without `overwrite` only days still unknown (neither
+        stored nor in doubt); a day being written is never touched. Returns the days taken."""
+        taken = []
+        for day in WEEKDAYS:
+            points = profile.get(day)
+            if not points or day in self.week_profile_writing:
+                continue
+            if not overwrite and (day in self.week_profile or day in self.week_profile_doubt):
+                continue
+            self.week_profile[day] = [dict(point) for point in points]
+            if day in self.week_profile_doubt:
+                self.week_profile_doubt.remove(day)
+            taken.append(day)
+        return taken
+
     def link_op(self, partner: str) -> dict[str, Any] | None:
         return next((op for op in self.pending_links if op["partner"] == partner), None)
 
