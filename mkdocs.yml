@@ -117,6 +117,7 @@ plugins:
             Hardware: Hardware
             Migration: Umstieg
             From Homegear: Von Homegear
+            From FHEM: Von FHEM
             Manual: Handbuch
             Operating a thermostat: Thermostat bedienen
             Device configuration: Gerätekonfiguration
@@ -142,6 +143,7 @@ nav:
   - Migration:
       - umstieg/index.md
       - From Homegear: umstieg/homegear.md
+      - From FHEM: umstieg/fhem.md
   - Manual:
       - handbuch/index.md
       - Operating a thermostat: handbuch/bedienung.md

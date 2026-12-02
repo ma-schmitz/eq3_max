@@ -36,13 +36,13 @@ Six hex digits, default `C0FFEE`. MAX! devices remember the address of their cen
 !!! important "Keep the previous address when migrating"
     If you come from Homegear or FHEM, enter **the same address** as before. Then no
     device has to be paired again. How to find it is described under
-    [From Homegear](../umstieg/homegear.md#vorbereiten).
+    [From Homegear](../umstieg/homegear.md#vorbereiten) or [From FHEM](../umstieg/fhem.md).
 
 ## 3. Import devices
 
 | Source | When |
 |---|---|
-| **JSON** | Export file from Homegear or an earlier installation (recommended when migrating) |
+| **JSON** | Export file from Homegear, FHEM (`tools/fhem_export.py`) or an earlier installation (recommended when migrating) |
 | **Homegear** | Query Homegear directly while it is still running |
 | **none** (`keine`) | New installation, devices are [paired](../handbuch/anlernen.md) afterwards |
 

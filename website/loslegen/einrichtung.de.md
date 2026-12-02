@@ -36,13 +36,13 @@ Sechs Hexziffern, Standard `C0FFEE`. MAX!-Geräte merken sich die Adresse ihrer 
 !!! important "Beim Umzug die bisherige Adresse übernehmen"
     Wer von Homegear oder FHEM kommt, trägt **dieselbe Adresse** ein wie bisher. Dann muss
     kein Gerät neu angelernt werden. Wie man sie findet, steht unter
-    [Von Homegear](../umstieg/homegear.md#vorbereiten).
+    [Von Homegear](../umstieg/homegear.md#vorbereiten) bzw. [Von FHEM](../umstieg/fhem.md).
 
 ## 3. Geräte übernehmen
 
 | Quelle | Wann |
 |---|---|
-| **JSON** | Exportdatei aus Homegear oder einer früheren Installation (empfohlen beim Umzug) |
+| **JSON** | Exportdatei aus Homegear, FHEM (`tools/fhem_export.py`) oder einer früheren Installation (empfohlen beim Umzug) |
 | **Homegear** | Homegear direkt abfragen, solange es noch läuft |
 | **keine** | Neuinstallation, Geräte werden danach [angelernt](../handbuch/anlernen.md) |
 
