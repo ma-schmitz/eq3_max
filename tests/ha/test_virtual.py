@@ -157,6 +157,27 @@ async def test_changing_the_source_writes_the_entry_and_listens_to_the_new_one(h
     assert FakeHub.last is hub and virtual_entry.runtime_data is coordinator
 
 
+async def test_renamed_source_entity_is_followed(hass, virtual_entry, fake_hub):
+    """The source entity gets a new entity_id in Home Assistant: the virtual device follows
+    it (entry and listener) instead of going unavailable; other renames change nothing."""
+    ent_reg = er.async_get(hass)
+    ent_reg.async_get_or_create("binary_sensor", "zigbee", "kontakt-kueche", suggested_object_id="kueche")
+    other = ent_reg.async_get_or_create("binary_sensor", "zigbee", "kontakt-bad", suggested_object_id="bad")
+    hass.states.async_set("binary_sensor.kueche", "off")
+    await setup_entry(hass, virtual_entry, fake_hub)
+    hub = FakeHub.last
+    ent_reg.async_update_entity(other.entity_id, new_entity_id="binary_sensor.bad_neu")
+    await hass.async_block_till_done()
+    assert hub.devices[VSC].source == "binary_sensor.kueche"
+    ent_reg.async_update_entity("binary_sensor.kueche", new_entity_id="binary_sensor.fk_kueche")
+    await hass.async_block_till_done()
+    assert hub.devices[VSC].source == "binary_sensor.fk_kueche"
+    assert item(virtual_entry, VSC)["source"] == "binary_sensor.fk_kueche"
+    hass.states.async_set("binary_sensor.fk_kueche", "on")
+    await hass.async_block_till_done()
+    assert hub.commands[-1] == ("set_window", VSC, True)
+
+
 async def test_source_of_a_real_device_cannot_be_set(hass, virtual_entry, fake_hub):
     from custom_components.eq3_max.protocol.messages import FrameError
 

@@ -140,6 +140,11 @@ temperature source that has not reported for **3 hours** also counts as unavaila
 sensor with a dead battery often just keeps showing its last value). A virtual window
 contact without a source counts as closed for the virtual wall thermostat.
 
+**Source renamed.** If the source entity gets a new entity ID in Home Assistant, the virtual
+device follows it (from 0.11.3). This works for renames while eq3_max is running; if a source
+is renamed or deleted while the integration is stopped, pick a new source for the device on
+the "eQ-3 MAX!" panel.
+
 ## Airtime: how many rooms per radio module?
 
 Radio in the 868 MHz band may only transmit **1 % of the time** per device, which is **36

@@ -11,6 +11,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
@@ -78,6 +79,7 @@ class MaxCulCoordinator:
         self._radio_device_ids: dict[str, str] = {}
         # Listener on the source entities of the virtual devices.
         self._unsub_sources: Callable[[], None] | None = None
+        self._unsub_renames: Callable[[], None] | None = None
 
     def identity_devices(self) -> list[MaxDevice]:
         return [MaxDevice.from_dict(d) for d in self.entry.data[CONF_DEVICES]]
@@ -166,6 +168,10 @@ class MaxCulCoordinator:
         for dev in list(self.hub.devices.values()):
             if dev.virtual:
                 self._push_source(dev)
+        # A source entity renamed in Home Assistant: follow it instead of losing the source.
+        self._unsub_renames = self.hass.bus.async_listen(
+            er.EVENT_ENTITY_REGISTRY_UPDATED, self._entity_renamed, event_filter=_is_rename
+        )
         # Airtime and queue age without radio traffic; refresh the hub entities.
         self._unsub_refresh = async_track_time_interval(self.hass, self._refresh, HUB_REFRESH)
 
@@ -219,6 +225,9 @@ class MaxCulCoordinator:
         if self._unsub_sources is not None:
             self._unsub_sources()
             self._unsub_sources = None
+        if self._unsub_renames is not None:
+            self._unsub_renames()
+            self._unsub_renames = None
         if self.hub is not None:
             try:
                 await self.hub.stop()
@@ -326,6 +335,19 @@ class MaxCulCoordinator:
         self._push_source(dev)
 
     @callback
+    def _entity_renamed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """An entity got a new entity_id: virtual devices fed by it follow (02.12.2026: a
+        renamed Zigbee contact left a virtual window contact unavailable)."""
+        if self.hub is None:
+            return
+        old, new = event.data["old_entity_id"], event.data["entity_id"]
+        for dev in list(self.hub.devices.values()):
+            if dev.virtual and dev.source == old:
+                _LOGGER.info("MAX! %s (%s): source renamed from %s to %s, following", dev.name or dev.serial, dev.serial, old, new)
+                self.async_set_virtual_source(dev.address, new)
+                async_dispatcher_send(self.hass, SIGNAL_PANEL_UPDATE)
+
+    @callback
     def _watch_sources(self) -> None:
         """Listen to the source entities of the virtual devices (again, after a change)."""
         if self._unsub_sources is not None:
@@ -383,3 +405,9 @@ class MaxCulCoordinator:
             severity=_SEVERITY.get(kind, ir.IssueSeverity.WARNING), translation_key=kind,
             translation_placeholders=placeholders,
         )
+
+
+@callback
+def _is_rename(event_data: er.EventEntityRegistryUpdatedData) -> bool:
+    """Entity registry update that changed the entity_id."""
+    return event_data["action"] == "update" and "old_entity_id" in event_data

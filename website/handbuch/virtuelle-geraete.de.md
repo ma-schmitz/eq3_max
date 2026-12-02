@@ -151,6 +151,11 @@ gilt ebenfalls als nicht verfügbar (ein Sensor mit leerer Batterie zeigt oft ei
 letzten Wert weiter). Ein virtueller Fensterkontakt ohne Quelle zählt für das virtuelle
 Wandthermostat als geschlossen.
 
+**Quelle umbenannt.** Bekommt die Quell-Entität in Home Assistant eine neue Entity-ID, zieht
+das virtuelle Gerät mit (ab 0.11.3). Das gilt für Umbenennungen, während eq3_max läuft; wer
+eine Quelle bei angehaltener Integration umbenennt oder löscht, wählt auf der Seite
+„eQ-3 MAX!“ im Gerät eine neue Quelle.
+
 ## Sendezeit: wie viele Räume je Funkmodul?
 
 Funk im 868-MHz-Band darf je Gerät nur **1 % der Zeit** senden, das sind **36 Sekunden je

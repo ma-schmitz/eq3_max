@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.3] – 2026-12-02
+
+### Changed
+- **Virtual devices follow a renamed source.** If the source entity of a virtual window
+  contact or wall thermostat gets a new entity ID in Home Assistant, eq3_max takes it as the
+  new source. So far the virtual device became unavailable until the source was picked again
+  by hand.
+
 ## [0.11.2] – 2026-12-02
 
 ### Added

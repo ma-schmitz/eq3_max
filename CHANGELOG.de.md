@@ -7,6 +7,14 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.3] – 2026-12-02
+
+### Geändert
+- **Virtuelle Geräte folgen einer umbenannten Quelle.** Bekommt die Quell-Entität eines
+  virtuellen Fensterkontakts oder Wandthermostats in Home Assistant eine neue Entity-ID,
+  übernimmt eq3_max sie als neue Quelle. Bisher war das virtuelle Gerät danach nicht
+  verfügbar, bis man die Quelle von Hand neu wählte.
+
 ## [0.11.2] – 2026-12-02
 
 ### Neu
