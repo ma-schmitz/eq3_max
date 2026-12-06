@@ -248,7 +248,7 @@
   "issues": {
     "card_installed_separately": {
       "title": "Thermostat card installed twice",
-      "description": "The thermostat card now ships with the integration. A separately installed copy is still entered as a dashboard resource (`{url}`) and stays in use, so the bundled card is not loaded. Remove the card in HACS (or delete that resource under Settings → Dashboards → Resources) and restart Home Assistant; the integration then enters its own card, and existing dashboards keep working unchanged."
+      "description": "The thermostat card now ships with the integration. A separately installed copy is still entered as a dashboard resource (`{url}`) and stays in use, so the bundled card is not loaded. Remove the card in HACS (or delete that resource under Settings → Dashboards → Resources) and reload the eQ-3 MAX! integration (Settings → Devices & services → eQ-3 MAX! → ⋮ → Reload; restarting Home Assistant works as well), then reload the browser; the integration then enters its own card, and existing dashboards keep working unchanged."
     },
     "homematic_active": {
       "title": "Homematic integration still active",

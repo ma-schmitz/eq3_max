@@ -26,7 +26,8 @@ does not show up after an update, reload the page in the browser once.
     The separately installed card stays in use until it is removed; the integration does
     not load its own on top and reports this under Settings → Repairs. Remove the card in
     HACS (installed by hand: delete the entry under Resources and the file in
-    `/config/www/`) and restart Home Assistant. Nothing changes in the dashboards.
+    `/config/www/`), then reload the eQ-3 MAX! integration (restarting Home Assistant works
+    as well) and reload the browser. Nothing changes in the dashboards.
 
 ```yaml
 type: custom:eq3-max-thermostat-card

@@ -3582,3 +3582,28 @@ async def test_airtime_state_round_trip(hub):
     h._scheduler._airtime.clear()
     h.restore_airtime({**state, "gone": [[0, 1.0]], "": [*state[""], "junk", [True, 1.0]]})
     assert h.airtime_last_hour == pytest.approx(1.2)
+
+
+async def test_removal_refused_on_repeat_counts_as_done(hub):
+    """23.11.2026: the first RemoveLinkPartner went through but its ack got lost; the
+    repeat is answered 0x81 (partner no longer in the table) – the goal is reached."""
+    h, cul, rec = hub
+    h.devices[HT].links = [WT_S]
+    h.devices[WT].links = [HT_S]
+    h.unlink(HT, WT)
+    await until(lambda: len(sent(cul)) == 2)  # first attempt unanswered, then the repeat
+    assert _counter(sent(cul)[0]) == _counter(sent(cul)[1])
+    ack(cul, HT, sent(cul)[1], ok=False)
+    await until(lambda: h.devices[HT].links == [])
+    assert h.devices[HT].link_op(WT_S) is None
+
+
+async def test_removal_refused_at_once_stays_rejected(hub):
+    h, cul, rec = hub
+    h.devices[HT].links = [WT_S]
+    h.devices[WT].links = [HT_S]
+    h.unlink(HT, WT)
+    await until(lambda: len(sent(cul)) == 1)
+    ack(cul, HT, sent(cul)[0], ok=False)
+    await until(lambda: (h.devices[HT].link_op(WT_S) or {}).get("state") == "fehlgeschlagen (abgelehnt)")
+    assert h.devices[HT].links == [WT_S]

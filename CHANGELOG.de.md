@@ -7,6 +7,19 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.5] – 2026-12-06
+
+### Behoben
+- **Lösen einer Verknüpfung galt als abgelehnt, obwohl es geklappt hatte.** Ging die
+  Quittung von RemoveLinkPartner verloren, beantwortet das Gerät die Wiederholung mit
+  „abgelehnt“ (der Partner steht nicht mehr in seiner Tabelle). eq3_max zeigte die
+  Verknüpfung dann als „fehlgeschlagen (abgelehnt)“; eine erst bei der Wiederholung
+  abgelehnte Entfernung zählt jetzt als erledigt. Eine Ablehnung beim ersten Versuch bleibt
+  eine Ablehnung.
+- Reparatur „Thermostatkarte doppelt installiert“ und Handbuch: Nach dem Entfernen der
+  getrennten Karte genügt es, die Integration neu zu laden; ein Neustart von Home Assistant
+  ist nicht nötig.
+
 ## [0.11.4] – 2026-12-02
 
 ### Neu

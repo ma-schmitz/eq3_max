@@ -27,8 +27,9 @@ Karte nach einem Update nicht, die Seite im Browser einmal neu laden.
     Die getrennt installierte Karte bleibt in Gebrauch, bis sie entfernt ist; die
     Integration lädt ihre eigene nicht zusätzlich und meldet das unter
     Einstellungen → Reparaturen. Karte in HACS entfernen (von Hand installiert: den Eintrag
-    unter Ressourcen und die Datei in `/config/www/` löschen) und Home Assistant neu
-    starten. An den Dashboards ändert sich nichts.
+    unter Ressourcen und die Datei in `/config/www/` löschen), dann die Integration
+    eQ-3 MAX! neu laden (ein Neustart von Home Assistant geht auch) und den Browser neu laden.
+    An den Dashboards ändert sich nichts.
 
 ```yaml
 type: custom:eq3-max-thermostat-card

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.5] – 2026-12-06
+
+### Fixed
+- **Removing a link counted as refused although it had worked.** If the acknowledgement of
+  RemoveLinkPartner got lost, the repeat is answered with "refused" (the partner is no longer
+  in the device's table). eq3_max showed the link as "failed (refused)"; a removal refused on
+  a repeat now counts as done. A refusal at the first attempt stays a refusal.
+- Repair "Thermostat card installed twice" and manual: reloading the integration is enough
+  after removing the separate card, no restart of Home Assistant needed.
+
 ## [0.11.4] – 2026-12-02
 
 ### Added

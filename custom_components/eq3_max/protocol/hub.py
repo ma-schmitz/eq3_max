@@ -1920,6 +1920,20 @@ class MaxHub:
         current = dev.link_op(partner)
         if current is None or current["op"] != op:
             return
+        if cmd.outcome is Outcome.NAK and op == LINK_REMOVE and cmd.sent > 1 and partner in dev.links:
+            # A repeated removal refused: the device answers 0x81 because the partner is no
+            # longer in its table – the first attempt went through, only its acknowledgement
+            # got lost (seen 23.11.2026: only removals that needed a repeat came back
+            # refused). The goal is reached, so it counts as done.
+            forced = bool(current.get("force"))
+            dev.commit_link(partner, op)
+            _LOGGER.info(
+                "MAX! %s (%s): link remove %s refused on repeat, the first attempt went through",
+                name, dev.serial, partner,
+            )
+            self.virtual.link_committed(dev, partner, op, forced=forced)
+            self._notify_pair(dev, partner)
+            return
         if cmd.outcome is Outcome.NAK and op == LINK_REMOVE and partner not in dev.links:
             # A forced removal of a partner we do not know of either: the device does
             # not carry it, there is nothing left to do.
