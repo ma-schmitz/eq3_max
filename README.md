@@ -414,3 +414,6 @@ If you switch it off, you are responsible for compliance yourself.
 Ideas and protocol knowledge come from [FHEM](https://fhem.de) (10_MAX.pm, 14_CUL_MAX.pm),
 [Homegear](https://homegear.eu), [culfw](http://culfw.de)/a-culfw and the project
 [maxcul](https://github.com/powerpaul17/maxcul). eq3_max contains no code from them.
+
+Sister project with the same aim – MAX! devices through a CUL directly in Home Assistant:
+[MAX-via-Cul](https://github.com/thnow/MAX-via-Cul). We share notes on protocol questions.

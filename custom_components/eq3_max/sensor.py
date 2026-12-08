@@ -6,7 +6,13 @@ from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCategory, UnitOfTime
+from homeassistant.const import (
+    PERCENTAGE,
+    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+    EntityCategory,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 
 from .entity import MaxCulEntity, MaxCulHubEntity
 from .migration import specs_for
@@ -23,6 +29,8 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         keys = {s.key for s in specs_for(device) if s.domain == "sensor"}
         if "ventil" in keys:
             entities.append(MaxValveSensor(coordinator, device))
+        if "temperatur" in keys:
+            entities.append(MaxTemperatureSensor(coordinator, device))
         if "rssi" in keys:
             entities.append(MaxRssiSensor(coordinator, device))
         if "zuletzt_gemeldet" in keys:
@@ -43,6 +51,26 @@ class MaxValveSensor(MaxCulEntity, SensorEntity):
     @property
     def native_value(self) -> int | None:
         return self.device.valve
+
+
+class MaxTemperatureSensor(MaxCulEntity, SensorEntity):
+    """The measured temperature as a sensor of its own (#23): Home Assistant takes only a
+    sensor as a room's temperature, the climate entity's attribute is not enough. On by
+    default for wall thermostats (they report every few minutes); off for radiator
+    thermostats, which report it only with their own status (see "ist_abfragen")."""
+
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, coordinator, device) -> None:
+        super().__init__(coordinator, device, "temperatur", "Temperatur")
+        self._attr_entity_registry_enabled_default = not device.is_heating_thermostat
+
+    @property
+    def native_value(self) -> float | None:
+        return self.device.measured
 
 
 class MaxRssiSensor(MaxCulEntity, SensorEntity):

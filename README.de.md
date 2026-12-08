@@ -411,3 +411,6 @@ Anregungen und Protokollwissen stammen aus [FHEM](https://fhem.de) (10_MAX.pm, 1
 [Homegear](https://homegear.eu), [culfw](http://culfw.de)/a-culfw und dem Projekt
 [maxcul](https://github.com/powerpaul17/maxcul). Code daraus enthält eq3_max nicht.
 
+Schwesterprojekt mit demselben Ziel – MAX!-Geräte über einen CUL direkt in Home Assistant:
+[MAX-via-Cul](https://github.com/thnow/MAX-via-Cul). Bei Protokollfragen tauschen wir uns aus.
+

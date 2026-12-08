@@ -477,6 +477,7 @@ Was sich als Auslöser oder Bedingung eignet:
 | `binary_sensor.<gerät>_funkfehler` | `on` = Funkfehler oder Befehl nicht quittiert | Störung melden |
 | `sensor.<gerät>_zuletzt_gemeldet` | Zeitpunkt | Gerät meldet sich nicht mehr |
 | `sensor.<ht>_ventil` | Ventilöffnung in % | Wärmebedarf an den Kessel geben |
+| `sensor.<thermostat>_temperatur` | Ist-Temperatur in °C | Raumtemperatur als Auslöser, Verlauf |
 | `climate.<thermostat>` | Modus, Attribute `temperature`, `current_temperature`, `preset_mode` | Raumtemperatur, Sollwert |
 | `binary_sensor.eq3_max_verbunden` | `off` = ein Funkmodul getrennt | Ausfall melden |
 | `sensor.eq3_max_sendezeit_1h` | Sendezeit der letzten Stunde in s | Grenze 36 s überwachen |

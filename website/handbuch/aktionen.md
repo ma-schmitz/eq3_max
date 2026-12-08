@@ -472,6 +472,7 @@ What works as a trigger or condition:
 | `binary_sensor.<device>_funkfehler` | `on` = radio error or command not acknowledged | report a fault |
 | `sensor.<device>_zuletzt_gemeldet` | timestamp | device has stopped reporting |
 | `sensor.<radiator>_ventil` | valve opening in % | pass heat demand to the boiler |
+| `sensor.<thermostat>_temperatur` | current temperature in °C | room temperature as trigger, history |
 | `climate.<thermostat>` | mode, attributes `temperature`, `current_temperature`, `preset_mode` | room temperature, target |
 | `binary_sensor.eq3_max_verbunden` | `off` = a radio module disconnected | report an outage |
 | `sensor.eq3_max_sendezeit_1h` | airtime of the last hour in s | watch the 36 s limit |

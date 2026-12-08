@@ -433,6 +433,9 @@
       }
     },
     "sensor": {
+      "temperatur": {
+        "name": "Temperatur"
+      },
       "ventil": {
         "name": "Ventil"
       },

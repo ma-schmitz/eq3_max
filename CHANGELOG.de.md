@@ -7,6 +7,19 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.6] – 2026-12-08
+
+### Neu
+- **Ist-Temperatur als eigener Sensor** (#23): `sensor.<name>_temperatur` (°C, Geräteklasse
+  Temperatur) für Wand- und Heizkörperthermostate. Home Assistant nimmt als Raumtemperatur
+  eines Bereichs nur einen Sensor, das Attribut `current_temperature` der `climate`-Entität
+  reicht dafür nicht. Beim Wandthermostat ist er eingeschaltet; beim Heizkörperthermostat
+  standardmäßig aus, weil das Gerät die Temperatur nur mit seinem Status meldet (bei Bedarf
+  einschalten, am besten zusammen mit „Ist-Temperatur abfragen“).
+
+### Dokumentation
+- README: Verweis auf das Schwesterprojekt [MAX-via-Cul](https://github.com/thnow/MAX-via-Cul).
+
 ## [0.11.5] – 2026-12-06
 
 ### Behoben

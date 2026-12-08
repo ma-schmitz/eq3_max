@@ -30,6 +30,7 @@ Funkadresse als „Hardware-Version“) und hängt am Gerät **„eQ-3 MAX! Funk
 |---|---|
 | `climate.ht_wohnzimmer` | Sollwert, Ist-Temperatur, Modus, Preset |
 | `sensor.ht_wohnzimmer_ventil` | Ventilöffnung in % |
+| `sensor.ht_wohnzimmer_temperatur` | Ist-Temperatur als eigener Sensor, z. B. als Raumtemperatur eines Bereichs (ab 0.11.6; **standardmäßig aus**, weil das Gerät sie nur mit seinem Status meldet, siehe [Ist-Temperatur abfragen](konfiguration.md#ist-temperatur-abfragen-ab-080)) |
 | `binary_sensor.ht_wohnzimmer_lowbat` | Batterie schwach |
 | `sensor.ht_wohnzimmer_rssi` | Empfangsstärke in dBm (Diagnose) |
 | `binary_sensor.ht_wohnzimmer_funkfehler` | Gerät meldet Funkfehler **oder** ein Befehl wurde nicht quittiert (Diagnose) |
@@ -48,7 +49,9 @@ Funkadresse als „Hardware-Version“) und hängt am Gerät **„eQ-3 MAX! Funk
 
 ### Wandthermostat
 
-Wie der Heizkörperthermostat, aber ohne Ventil.
+Wie der Heizkörperthermostat, aber ohne Ventil. `sensor.wt_…_temperatur` ist hier
+eingeschaltet: Das Wandthermostat meldet seine Temperatur alle paar Minuten und eignet sich
+als Raumtemperatur des Bereichs (Bereich bearbeiten → Temperatursensor).
 
 ### Fensterkontakt
 

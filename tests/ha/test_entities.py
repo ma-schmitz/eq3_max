@@ -147,3 +147,21 @@ async def test_window_keeps_its_change_time_across_reload(hass, entry, fake_hub,
     await hass.async_block_till_done()
     assert hass.states.get(eid).state == "off"
     assert hass.states.get(eid).last_changed.timestamp() == changed
+
+
+async def test_measured_temperature_sensor(hass, setup_entry, fake_hub):
+    """#23: the measured temperature as a sensor of its own, so it can be a room's
+    temperature. On for wall thermostats, off by default for radiator thermostats."""
+    from homeassistant.helpers import entity_registry as er
+
+    from .conftest import WT
+
+    await push(hass, fake_hub.last, WT, measured=21.4)
+    st = hass.states.get("sensor.wt_wohnzimmer_temperatur")
+    assert st.state == "21.4"
+    assert st.attributes["device_class"] == "temperature" and st.attributes["unit_of_measurement"] == "°C"
+    assert st.attributes["state_class"] == "measurement"
+    ht = er.async_get(hass).async_get("sensor.ht_bad_unten_temperatur")
+    assert ht is not None and ht.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert hass.states.get("sensor.ht_bad_unten_temperatur") is None
+    assert er.async_get(hass).async_get("sensor.fk_schlafzimmer_temperatur") is None

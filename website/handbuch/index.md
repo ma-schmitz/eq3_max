@@ -30,6 +30,7 @@ radio address as "Hardware version") and sits under the device **"eQ-3 MAX! radi
 |---|---|
 | `climate.ht_wohnzimmer` | Target, current temperature, mode, preset |
 | `sensor.ht_wohnzimmer_ventil` | Valve opening in % |
+| `sensor.ht_wohnzimmer_temperatur` | Current temperature as a sensor of its own, e.g. as an area's room temperature (from 0.11.6; **off by default**, because the device reports it only with its status, see [Poll the current temperature](konfiguration.md#poll-the-current-temperature-from-080)) |
 | `binary_sensor.ht_wohnzimmer_lowbat` | Battery low |
 | `sensor.ht_wohnzimmer_rssi` | Signal strength in dBm (diagnostic) |
 | `binary_sensor.ht_wohnzimmer_funkfehler` | Device reports a radio error **or** a command was not acknowledged (diagnostic) |
@@ -48,7 +49,9 @@ radio address as "Hardware version") and sits under the device **"eQ-3 MAX! radi
 
 ### Wall thermostat
 
-Like the radiator thermostat, but without a valve.
+Like the radiator thermostat, but without a valve. `sensor.wt_…_temperatur` is on here: the
+wall thermostat reports its temperature every few minutes and suits as the area's room
+temperature (edit area → temperature sensor).
 
 ### Window contact
 

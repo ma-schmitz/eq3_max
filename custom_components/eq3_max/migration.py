@@ -44,6 +44,8 @@ class EntitySpec:
     domain: str
     key: str
     old_suffix: str | None
+    # False: created disabled (the user switches it on); entries that exist stay as they are.
+    enabled_default: bool = True
 
 
 @dataclass(frozen=True)
@@ -86,14 +88,19 @@ def specs_for(device: MaxDevice) -> list[EntitySpec]:
         return []
     if device.is_heating_thermostat:
         return [
-            EntitySpec("climate", "climate", ""), EntitySpec("sensor", "ventil", None), *_DIAG, *_CLIMATE_DIAG,
+            EntitySpec("climate", "climate", ""), EntitySpec("sensor", "ventil", None),
+            # Off by default: a radiator thermostat reports it only with its own status.
+            EntitySpec("sensor", "temperatur", None, enabled_default=False), *_DIAG, *_CLIMATE_DIAG,
             *_config_specs(CONFIG_TEMP_KEYS + CONFIG_VALVE_KEYS),
             # Poll the measured temperature (the device reports it only on its own changes).
             EntitySpec("select", "ist_abfragen", None),
         ]
     if device.device_type is DeviceType.WALL_THERMOSTAT:
         # device.config_keys: the temperatures and, of the valve set, the boost duration.
-        return [EntitySpec("climate", "climate", ""), *_DIAG, *_CLIMATE_DIAG, *_config_specs(device.config_keys)]
+        return [
+            EntitySpec("climate", "climate", ""), EntitySpec("sensor", "temperatur", None), *_DIAG, *_CLIMATE_DIAG,
+            *_config_specs(device.config_keys),
+        ]
     if device.device_type is DeviceType.SHUTTER_CONTACT:
         return [EntitySpec("binary_sensor", "state", "_STATE"), *_DIAG]
     if device.device_type is DeviceType.PUSH_BUTTON:
@@ -239,7 +246,8 @@ def async_prepare_entities(hass: HomeAssistant, entry: ConfigEntry, devices: lis
             if reg.async_get_entity_id(spec.domain, DOMAIN, uid):
                 continue
             reg.async_get_or_create(
-                spec.domain, DOMAIN, uid, suggested_object_id=_suggested(base, spec), config_entry=entry
+                spec.domain, DOMAIN, uid, suggested_object_id=_suggested(base, spec), config_entry=entry,
+                disabled_by=None if spec.enabled_default else er.RegistryEntryDisabler.INTEGRATION,
             )
     return async_find_takeovers(hass, devices)
 

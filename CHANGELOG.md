@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.6] – 2026-12-08
+
+### Added
+- **Current temperature as a sensor of its own** (#23): `sensor.<name>_temperatur` (°C,
+  device class temperature) for wall and radiator thermostats. Home Assistant takes only a
+  sensor as an area's room temperature; the climate entity's `current_temperature` attribute
+  is not enough. On for wall thermostats; off by default for radiator thermostats, which
+  report the temperature only with their status (switch it on if needed, best together with
+  "Poll current temperature").
+
+### Documentation
+- README: link to the sister project [MAX-via-Cul](https://github.com/thnow/MAX-via-Cul).
+
 ## [0.11.5] – 2026-12-06
 
 ### Fixed
