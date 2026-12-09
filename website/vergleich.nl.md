@@ -43,8 +43,8 @@ Homegear en FHEM zijn aparte systemen met eigen gereedschap en ontbreken daarom 
 
 ## Overstappen zonder opnieuw inleren
 
-MAX!-apparaten onthouden hun centrale. Wie opnieuw inleert, moet met de ladder langs elke
-thermostaat en elke koppeling opnieuw instellen. Hier onderscheidt eq3_max zich:
+MAX!-apparaten onthouden hun centrale. Wie opnieuw inleert, moet elke thermostaat en elke koppeling
+opnieuw instellen. Hier onderscheidt eq3_max zich:
 
 | Afkomstig van | eq3_max | MAX-via-Cul |
 |---|---|---|

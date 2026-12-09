@@ -43,8 +43,8 @@ Homegear and FHEM are separate systems with their own tools and are left out her
 
 ## Moving over without re-pairing
 
-MAX! devices remember their central. Whoever pairs them anew has to visit every thermostat with
-a ladder and set up every link again. This is where eq3_max is different:
+MAX! devices remember their central. Whoever pairs them anew has to pair every thermostat and set
+up every link again. This is where eq3_max is different:
 
 | Coming from | eq3_max | MAX-via-Cul |
 |---|---|---|

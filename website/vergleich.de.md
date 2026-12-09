@@ -43,8 +43,8 @@ Homegear und FHEM sind eigene Systeme mit eigenen Werkzeugen und fehlen deshalb 
 
 ## Umsteigen ohne Neuanlernen
 
-MAX!-Geräte merken sich ihre Zentrale. Wer neu anlernt, muss mit der Leiter an jedes Thermostat und
-jede Verknüpfung neu einrichten. Hier unterscheidet sich eq3_max:
+MAX!-Geräte merken sich ihre Zentrale. Wer neu anlernt, muss jedes Thermostat und jede Verknüpfung
+neu einrichten. Hier unterscheidet sich eq3_max:
 
 | Herkunft | eq3_max | MAX-via-Cul |
 |---|---|---|
