@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+- **Comparison page** ([Comparison](https://ma-schmitz.github.io/eq3_max/vergleich/), DE/EN/NL): eq3_max next to
+  the "MAX! Cube" integration, Homegear, FHEM and MAX-via-Cul – features, moving over without re-pairing,
+  which way suits whom. Linked from the migration overview.
+- **README:** an animated tour (panel, reception overview, thermostat card, week program) replaces the still
+  image; `tools/screenshots.py tour` makes it.
+- **Link preview:** image for shared links of the website and the repository (`tools/screenshots.py social`).
+
 ## [0.12.0] – 2026-12-09
 
 ### Added

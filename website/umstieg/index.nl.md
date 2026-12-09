@@ -12,6 +12,8 @@ De weg vanuit Homegear is beproefd op een installatie met 24 apparaten.
 | MAX! Cube met originele firmware (MAX!-software, integratie ‘MAX! Cube’) | [Vanaf de MAX! Cube](cube.md) – nieuw, nog niet getest op een echte Cube | nee | na bevestiging overgenomen van ‘MAX! Cube’ (reparatie) |
 | niets, nieuwe installatie | [Instellen](../loslegen/einrichtung.md) | – | – |
 
+Twijfel je welke weg past? De [vergelijking](../vergleich.md) zet eq3_max naast de integratie ‘MAX! Cube’ en MAX-via-Cul.
+
 ## Het principe
 
 !!! abstract "Drie regels"

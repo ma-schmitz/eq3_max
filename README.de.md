@@ -6,7 +6,7 @@ Home-Assistant-Integration für eQ-3 MAX! über einen CUL mit culfw: USB-Stick (
 oder im Netzwerk (a-culfw auf CUN oder geflashtem MAX! Cube).
 Ersetzt Homegear und die legacy `homematic`-Integration.
 
-![Seite „eQ-3 MAX!“ in Home Assistant](website/assets/panel-hero-de.png)
+![Rundgang: Seite „eQ-3 MAX!“, Empfangsübersicht, Thermostatkarte, Wochenprogramm](website/assets/tour-de.gif)
 
 > [!IMPORTANT]
 > **Neu in 0.12.0: Umstieg vom MAX! Cube – ohne ein Gerät neu anzulernen.**

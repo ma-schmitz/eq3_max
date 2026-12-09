@@ -110,6 +110,7 @@ plugins:
           nav_translations:
             Home: Start
             "What's new": Was ist neu
+            Comparison: Vergleich
             Thermostat card: Thermostatkarte
             Getting started: Loslegen
             Installation: Installation
@@ -156,6 +157,7 @@ plugins:
           nav_translations:
             Home: Start
             "What's new": Wat is er nieuw
+            Comparison: Vergelijking
             Thermostat card: Thermostaatkaart
             Getting started: Aan de slag
             Installation: Installatie
@@ -187,6 +189,7 @@ plugins:
 nav:
   - Home: index.md
   - What's new: neu.md
+  - Comparison: vergleich.md
   - Getting started:
       - Installation: loslegen/installation.md
       - Setup: loslegen/einrichtung.md

@@ -12,6 +12,8 @@ The path from Homegear has been proven on an installation with 24 devices.
 | MAX! Cube with original firmware (MAX! software, "MAX! Cube" integration) | [From the MAX! Cube](cube.md) – new, not yet tested on a real Cube | no | taken over from "MAX! Cube" after confirmation (repair) |
 | nothing, new installation | [Setup](../loslegen/einrichtung.md) | – | – |
 
+Not sure which way suits you? The [comparison](../vergleich.md) puts eq3_max next to the "MAX! Cube" integration and MAX-via-Cul.
+
 ## The principle
 
 !!! abstract "Three rules"

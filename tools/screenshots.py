@@ -14,12 +14,18 @@ devices on two radio modules, the user's own order in the ground floor.
   panel-hero-{de,en}.png   top left part (radio modules, first cards) for README and home page
   panel-handy-{de,en}.png  phone width, "Anordnen" on, upper floor folded
 
+Tour for the README (website/assets/tour-{de,en}.gif): panel, reception overview (?rf=1), card
+with pop-up, week program – four captioned slides; uses the images above, so make them first.
+
+Social preview (website/assets/social-preview.png, 1280 x 640): logo, claim and the English
+hero; upload by hand under GitHub → Settings → Social preview (there is no API for it).
+
 Serves the repository on 127.0.0.1, renders with headless Chromium. Needs chromium (or
 chromium-browser, google-chrome),
 Pillow and the network (icon font from jsdelivr).
 
     python3 tools/screenshots.py               # all images
-    python3 tools/screenshots.py popups        # only some: cards, popups, panel
+    python3 tools/screenshots.py popups        # only some: cards, popups, panel, tour, social
 """
 
 from __future__ import annotations
@@ -130,6 +136,104 @@ def panel(base: str) -> None:
         save(page.crop((0, top * scale, 500 * scale, bottom * scale)), ASSETS / f"panel-handy-{lang}.png")
 
 
+TOUR_SIZE = (1000, 680)
+RF_BOTTOM = {"de": 606, "en": 586}  # CSS pixels: just below the reception overview at 980 px width
+TOUR_CAPTIONS = {
+    "en": ["Every thermostat, window and radio module on one page",
+           "Which device is received badly – and which module hears it better",
+           "The thermostat card: valve, battery, radio, every setting explained",
+           "Week program and configuration right in the pop-up"],
+    "de": ["Alle Thermostate, Fenster und Funkmodule auf einer Seite",
+           "Welches Gerät schlecht empfangen wird – und welches Modul es besser hört",
+           "Die Thermostatkarte: Ventil, Batterie, Funk, jede Einstellung erklärt",
+           "Wochenprogramm und Konfiguration direkt im Pop-up"],
+}
+
+
+def font(size: int) -> Any:
+    from PIL import ImageFont
+
+    found = subprocess.run(["fc-match", "-f", "%{file}", "Inter:bold"], capture_output=True, text=True).stdout
+    try:
+        return ImageFont.truetype(found or "DejaVuSans-Bold.ttf", size)
+    except OSError:
+        return ImageFont.load_default(size)
+
+
+def slide(caption: str, *images: Image.Image) -> Image.Image:
+    from PIL import ImageDraw
+
+    width, height = TOUR_SIZE
+    head = 64
+    canvas = Image.new("RGB", TOUR_SIZE, (244, 246, 249))
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((0, 0, width, head), fill=(44, 52, 64))
+    size = 26
+    while size > 16 and draw.textlength(caption, font=font(size)) > width - 56:
+        size -= 1
+    draw.text((28, head // 2), caption, font=font(size), fill=(255, 255, 255), anchor="lm")
+    gap = 16
+    room_w, room_h = width - 2 * 28, height - head - 2 * 24 - gap * (len(images) - 1)
+    scale = min(room_w / max(i.size[0] for i in images), room_h / sum(i.size[1] for i in images), 1.0)
+    sized = [i.convert("RGB").resize((int(i.size[0] * scale), int(i.size[1] * scale)), Image.LANCZOS) for i in images]
+    top = head + (height - head - sum(i.size[1] for i in sized) - gap * (len(sized) - 1)) // 2
+    for image in sized:
+        canvas.paste(image, ((width - image.size[0]) // 2, top))
+        top += image.size[1] + gap
+    return canvas
+
+
+def tour(base: str) -> None:
+    scale = 2
+    for lang in ("de", "en"):
+        rf_url = f"{base}/tests/card/panel-harness.html?lang={lang}&rf=1"
+        rf = shot(rf_url, 980, 1100, scale)
+        karte = ASSETS / "karte"
+        slides = [
+            slide(TOUR_CAPTIONS[lang][0], Image.open(ASSETS / f"panel-hero-{lang}.png")),
+            slide(TOUR_CAPTIONS[lang][1], rf.crop((16 * scale, 76 * scale, 964 * scale, RF_BOTTOM[lang] * scale))),
+            slide(TOUR_CAPTIONS[lang][2], Image.open(karte / f"card-kompakt-{lang}-light.png"),
+                  Image.open(karte / f"popup-temp-{lang}-light.png")),
+            slide(TOUR_CAPTIONS[lang][3], Image.open(karte / f"popup-week-{lang}-light.png")),
+        ]
+        frames = [s.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for s in slides]
+        target = ASSETS / f"tour-{lang}.gif"
+        frames[0].save(target, save_all=True, append_images=frames[1:], duration=3500, loop=0, optimize=True)
+        print(target.relative_to(ROOT), *TOUR_SIZE, f"{target.stat().st_size // 1024} KiB")
+
+
+def social(base: str) -> None:
+    from PIL import ImageDraw, ImageFilter
+
+    width, height = 1280, 640
+    canvas = Image.new("RGB", (width, height), (244, 246, 249))
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((0, height - 14, width, height), fill=(240, 112, 40))
+    logo = Image.open(ASSETS / "logo.png").convert("RGBA")
+    logo = logo.resize((380, int(logo.size[1] * 380 / logo.size[0])), Image.LANCZOS)
+    canvas.paste(logo, (60, 60), logo)
+    y = 60 + logo.size[1] + 36
+    for text, size, colour in (("directly in Home Assistant", 40, (46, 58, 72)),
+                               ("CUL stick or flashed MAX! Cube", 26, (90, 102, 116)),
+                               ("no Homegear · no cloud · local", 26, (90, 102, 116))):
+        draw.text((64, y), text, font=font(size), fill=colour)
+        y += size + 16
+    pill = "New: move from the MAX! Cube without re-pairing"
+    pill_font = font(20)
+    pill_w = int(draw.textlength(pill, font=pill_font)) + 40
+    draw.rounded_rectangle((64, y + 24, 64 + pill_w, y + 72), radius=24, fill=(240, 112, 40))
+    draw.text((84, y + 48), pill, font=pill_font, fill=(255, 255, 255), anchor="lm")
+
+    hero = Image.open(ASSETS / "panel-hero-en.png").convert("RGB")
+    hero = hero.resize((500, int(hero.size[1] * 500 / hero.size[0])), Image.LANCZOS)
+    left, top = width - hero.size[0] - 50, (height - hero.size[1]) // 2 - 6
+    shadow = Image.new("L", (width, height), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle((left + 6, top + 10, left + hero.size[0] + 6, top + hero.size[1] + 10), 14, fill=90)
+    canvas.paste((150, 160, 175), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
+    canvas.paste(hero, (left, top))
+    save(canvas, ASSETS / "social-preview.png")
+
+
 def main() -> None:
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args: Any) -> None:
@@ -140,7 +244,7 @@ def main() -> None:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
-        parts = {"cards": cards, "popups": popups, "panel": panel}
+        parts = {"cards": cards, "popups": popups, "panel": panel, "tour": tour, "social": social}
         chosen = sys.argv[1:] or list(parts)
         if unknown := [name for name in chosen if name not in parts]:
             raise SystemExit(f"unknown: {', '.join(unknown)} (choose from {', '.join(parts)})")
