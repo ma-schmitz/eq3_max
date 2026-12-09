@@ -54,7 +54,8 @@ The MAX! Cube has the same radio chip as a CUL. Flashed with **a-culfw**, it spe
 same text protocol as the nanoCUL, just over TCP. Advantage: connected by network cable,
 it can sit wherever radio reception is good.
 
-1. **Flash** it following the instructions of the a-culfw project (section MAX! Cube). The
+1. **Flash** it with the Cube assistant or following the instructions of the a-culfw project:
+   [Flashing the MAX! Cube](cube-flashen.md). The
    eQ-3 firmware is lost in the process; `maxcube` and the eQ-3 software no longer work
    afterwards.
 2. **Connect it to the LAN.** The Cube gets its address via DHCP; ideally assign a fixed

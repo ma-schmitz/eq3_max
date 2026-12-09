@@ -16,6 +16,13 @@ Sendereihenfolge. Steht dort „Funkmodul wartet auf Sendezeit“ (ab 0.11.0), h
 Integration den Befehl zurück, sondern das Funkmodul selbst: Seine Firmware hält die
 1-%-Regel ein, die Einstellung „Sendezeit begrenzen“ ändert daran nichts. Die Zahl zählt die wartenden Befehle; der Befehl, der gerade auf Sendung
 ist, steht zusätzlich in der Liste.
+**„Empfang“** daneben (ab 0.12.0) klappt die Empfangsübersicht auf: alle Geräte, die
+schwächsten zuerst, mit Empfangsstärke (bei mehreren Funkmodulen je Modul, ● = zugeordnet) und
+einer Bewertung: „nicht gehört“, „schwach“ (unter −85 dBm am besten Modul), „besser über …“
+(ein anderes Modul hört das Gerät mindestens 6 dB besser als das zugeordnete) oder „gut“. Die
+Zahl der schwachen Geräte steht schon am Link. Ein Klick auf den Namen öffnet das Gerät, bei
+mehreren Modulen gleich den Reiter „Funkmodul“ zum Umstellen. So sieht man, wo ein Modul besser
+stehen sollte oder ein [zweites Funkmodul](funkmodule.md) hilft.
 Eine Leiste mit Kennzahlen zählt Thermostate, gerade heizende Thermostate (Ventil offen),
 offene Fenster, schwache Batterien und auffällige Geräte (ausstehend, nicht quittiert,
 Funkfehler); was nicht null ist, ist farbig hinterlegt.
@@ -103,7 +110,7 @@ Geräte.
   schreiben** (ein Punkt bis 24:00 mit der eingegebenen Temperatur) – ein Thermostat hat immer ein
   Programm, löschen heißt ein neues schreiben.
 
-Die Seite folgt der Sprache des Benutzers in Home Assistant (Deutsch oder Englisch, ab 0.7.0).
+Die Seite folgt der Sprache des Benutzers in Home Assistant (Deutsch oder Englisch ab 0.7.0, Niederländisch ab 0.12.0; andere Sprachen bekommen Englisch).
 Mit mehreren Funkmodulen steht neben „Anlernen“ die Auswahl des Moduls
 (siehe [Geräte anlernen](anlernen.md)).
 

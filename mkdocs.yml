@@ -115,20 +115,71 @@ plugins:
             Installation: Installation
             Setup: Einrichtung
             Hardware: Hardware
+            Flashing the MAX! Cube: MAX! Cube flashen
             Migration: Umstieg
             From Homegear: Von Homegear
             From FHEM: Von FHEM
+            From the MAX! Cube: Vom MAX! Cube
             Manual: Handbuch
             Operating a thermostat: Thermostat bedienen
             Device configuration: Gerätekonfiguration
             Links: Verknüpfungen
             Virtual devices: Virtuelle Geräte
+            Blueprints: Blaupausen
             The "eQ-3 MAX!" panel: Seite „eQ-3 MAX!“
             Multiple radio modules: Mehrere Funkmodule
             Pairing devices: Geräte anlernen
             Actions and automations: Aktionen und Automationen
             Options and permissions: Optionen und Rechte
             Operation and faults: Betrieb und Störungen
+        - locale: nl
+          name: Nederlands
+          build: true
+          site_description: eQ-3 MAX! rechtstreeks in Home Assistant – via een CUL-stick of een geflashte Cube, zonder Homegear.
+          copyright: eq3_max – Home Assistant-integratie voor eQ-3 MAX!
+          theme:
+            palette:
+              - media: "(prefers-color-scheme: light)"
+                scheme: default
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-night
+                  name: Donker thema
+              - media: "(prefers-color-scheme: dark)"
+                scheme: slate
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-sunny
+                  name: Licht thema
+          nav_translations:
+            Home: Start
+            "What's new": Wat is er nieuw
+            Thermostat card: Thermostaatkaart
+            Getting started: Aan de slag
+            Installation: Installatie
+            Setup: Instellen
+            Hardware: Hardware
+            Flashing the MAX! Cube: MAX! Cube flashen
+            Migration: Overstappen
+            From Homegear: Vanuit Homegear
+            From FHEM: Vanuit FHEM
+            From the MAX! Cube: Vanaf de MAX! Cube
+            Manual: Handboek
+            Operating a thermostat: Thermostaat bedienen
+            Device configuration: Apparaatconfiguratie
+            Links: Koppelingen
+            Virtual devices: Virtuele apparaten
+            Blueprints: Blauwdrukken
+            The "eQ-3 MAX!" panel: Pagina ‘eQ-3 MAX!’
+            Multiple radio modules: Meerdere radiomodules
+            Pairing devices: Apparaten inleren
+            Actions and automations: Acties en automatiseringen
+            Options and permissions: Opties en rechten
+            Operation and faults: Werking en storingen
+            FAQ: Veelgestelde vragen
+            Changelog: Wijzigingslogboek
   # Schriften und andere externe Dateien beim Bauen herunterladen und selbst ausliefern
   # (keine Verbindung zu Google beim Besuch der Seite).
   - privacy
@@ -140,10 +191,12 @@ nav:
       - Installation: loslegen/installation.md
       - Setup: loslegen/einrichtung.md
       - Hardware: loslegen/hardware.md
+      - Flashing the MAX! Cube: loslegen/cube-flashen.md
   - Migration:
       - umstieg/index.md
       - From Homegear: umstieg/homegear.md
       - From FHEM: umstieg/fhem.md
+      - From the MAX! Cube: umstieg/cube.md
   - Manual:
       - handbuch/index.md
       - Operating a thermostat: handbuch/bedienung.md
@@ -155,6 +208,7 @@ nav:
       - Multiple radio modules: handbuch/funkmodule.md
       - Pairing devices: handbuch/anlernen.md
       - Actions and automations: handbuch/aktionen.md
+      - Blueprints: handbuch/blaupausen.md
       - Options and permissions: handbuch/dienste.md
       - Operation and faults: handbuch/betrieb.md
   - FAQ: faq.md

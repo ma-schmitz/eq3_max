@@ -8,9 +8,18 @@ Ersetzt Homegear und die legacy `homematic`-Integration.
 
 ![Seite „eQ-3 MAX!“ in Home Assistant](website/assets/panel-hero-de.png)
 
-**Neu in 0.11.0:** Die [Thermostatkarte](#thermostatkarte) wird mitgeliefert, Seite und Karte
-übernehmen die Symbole aus Home Assistant (Tür, Garagentor, eigene Symbole), Bereiche auf der
-Seite lassen sich einklappen und anordnen – [alles Neue](https://ma-schmitz.github.io/eq3_max/de/neu/).
+> [!IMPORTANT]
+> **Neu in 0.12.0: Umstieg vom MAX! Cube – ohne ein Gerät neu anzulernen.**
+> `tools/cube_export.py` liest Geräte, Räume, Konfiguration und Wochenprogramme aus dem Cube mit
+> eQ-3-Firmware, der **Cube-Assistent** (`tools/cube_flash.py`) flasht ihn im Browser mit a-culfw,
+> und eq3_max übernimmt alles mit derselben Funkadresse – samt Entity-IDs der Integration
+> „MAX! Cube“. Noch nicht an einem echten Cube erprobt: **Tester gesucht!**
+> [Vom MAX! Cube](https://ma-schmitz.github.io/eq3_max/de/umstieg/cube/) ·
+> [MAX! Cube flashen](https://ma-schmitz.github.io/eq3_max/de/loslegen/cube-flashen/)
+
+Außerdem neu: Sensor **Wärmebedarf** mit fertigen [Blaupausen](https://ma-schmitz.github.io/eq3_max/de/handbuch/blaupausen/),
+**Empfangsübersicht** auf der Seite, alles auf **Niederländisch** –
+[alles Neue](https://ma-schmitz.github.io/eq3_max/de/neu/).
 
 ![Thermostatkarte](website/assets/karte/card-kompakt-de-light.png)
 
@@ -409,7 +418,10 @@ Wer sie abschaltet, ist selbst für die Einhaltung verantwortlich.
 
 Anregungen und Protokollwissen stammen aus [FHEM](https://fhem.de) (10_MAX.pm, 14_CUL_MAX.pm),
 [Homegear](https://homegear.eu), [culfw](http://culfw.de)/a-culfw und dem Projekt
-[maxcul](https://github.com/powerpaul17/maxcul). Code daraus enthält eq3_max nicht.
+[maxcul](https://github.com/powerpaul17/maxcul), für das Cube-Protokoll aus
+[python-maxcube-api](https://github.com/uebelack/python-maxcube-api) und FHEM (00_MAXLAN.pm).
+Code daraus enthält eq3_max nicht; die Tests des Cube-Exports nutzen die Beispieldaten von
+python-maxcube-api (MIT, siehe `tests/fixtures/cube/README.md`).
 
 Schwesterprojekt mit demselben Ziel – MAX!-Geräte über einen CUL direkt in Home Assistant:
 [MAX-via-Cul](https://github.com/thnow/MAX-via-Cul). Bei Protokollfragen tauschen wir uns aus.

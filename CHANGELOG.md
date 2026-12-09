@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] – 2026-12-09
+
+### Added
+- **Moving from a MAX! Cube with original firmware – not yet tested on a real Cube, testers
+  wanted.** `tools/cube_export.py` reads from the Cube (port 62910, read only) its radio
+  address, devices, rooms, the thermostats' configuration and their week programs and writes
+  the export file for "Take over devices". Then the Cube is flashed with a-culfw (or a nanoCUL
+  is used); with the same hub address no device has to be paired again. The script derives
+  links from the rooms. Built after the documented Cube protocol, checked against the sample
+  data of python-maxcube-api. Check the result before flashing:
+  [From the MAX! Cube](https://ma-schmitz.github.io/eq3_max/umstieg/cube/).
+- **Cube assistant for flashing – also not yet tested:** `tools/cube_flash.py` opens a page in
+  the browser that leads through export, erasing the eQ-3 firmware (J1), bootloader (bossac),
+  a-culfw (USB drive) and the check in the network; firmware ZIP checked by checksum, only on
+  `127.0.0.1` with a random token. Guide including the way by hand and a warning about
+  fensoft/a-culfw: [Flashing the MAX! Cube](https://ma-schmitz.github.io/eq3_max/loslegen/cube-flashen/).
+- **Take over the entities of the "MAX! Cube" integration:** whoever used `maxcube:` keeps
+  entity IDs, area, name, icon, aliases and labels – as when moving from Homegear, through a
+  repair that changes nothing until confirmed. As long as `maxcube:` is loaded, eq3_max refuses
+  setup (repair "MAX! Cube integration still active").
+- **Heat demand** (`sensor.eq3_max_waermebedarf`): the widest open valve of all radiator
+  thermostats in %, with mean, number of open valves and demand per area as attributes. For
+  switching a boiler, pellet stove or heat pump on demand.
+- **Blueprints** to import: heat source by heat demand (two thresholds, delay, extra
+  condition), setback while away, vacation until an end date.
+  [Blueprints](https://ma-schmitz.github.io/eq3_max/handbuch/blaupausen/).
+- **Reception overview** on the "eQ-3 MAX!" page: all devices by signal strength, weakest
+  first, with "weak" and – with several radio modules – "better via …" when another module
+  hears the device clearly better than the assigned one.
+- **Dutch:** setup, entities, messages, the "eQ-3 MAX!" page, the thermostat card and the
+  documentation.
+
+### Documentation
+- New pictures of the pop-ups (week program with hour and minute pickers);
+  `tools/screenshots.py` also makes the pop-ups.
+
 ## [0.11.6] – 2026-12-08
 
 ### Added

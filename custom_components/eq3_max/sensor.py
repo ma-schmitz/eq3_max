@@ -13,9 +13,14 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
+from homeassistant.core import callback
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 
+from .const import DOMAIN
 from .entity import MaxCulEntity, MaxCulHubEntity
 from .migration import specs_for
+from .protocol.devices import MaxDevice
 from .protocol.hub import link_status
 
 
@@ -24,6 +29,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
     entities: list[SensorEntity] = [
         MaxAirtimeSensor(coordinator),
         MaxQueueSensor(coordinator),
+        MaxHeatDemandSensor(coordinator),
     ]
     for device in coordinator.hub.devices.values():
         keys = {s.key for s in specs_for(device) if s.domain == "sensor"}
@@ -164,3 +170,53 @@ class MaxQueueSensor(MaxCulHubEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         per_radio = self._per_radio("queue")
         return {"funkmodule": per_radio} if per_radio else None
+
+
+class MaxHeatDemandSensor(MaxCulHubEntity, SensorEntity):
+    """Heat demand of the house: the widest open valve of the radiator thermostats.
+
+    For switching a boiler, stove or heat pump on demand instead of by the clock. The state
+    is the maximum (one cold room is enough to need heat); the attributes give the mean, how
+    many valves are open and the maximum per area."""
+
+    _platform_domain = "sensor"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:fire"
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "waermebedarf", "Wärmebedarf")
+
+    @callback
+    def _handle_update(self, address: int | None) -> None:
+        # Every valve report of a device changes it, not only hub news.
+        self.async_write_ha_state()
+
+    def _valves(self) -> list[MaxDevice]:
+        return [
+            d for d in self.coordinator.hub.devices.values()
+            if d.is_heating_thermostat and not d.virtual and d.valve is not None
+        ]
+
+    @property
+    def native_value(self) -> int | None:
+        valves = self._valves()
+        return max(d.valve for d in valves) if valves else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        valves = self._valves()
+        devices = dr.async_get(self.hass)
+        areas = ar.async_get(self.hass)
+        per_area: dict[str, int] = {}
+        for device in valves:
+            entry = devices.async_get_device(identifiers={(DOMAIN, device.serial)})
+            area = areas.async_get_area(entry.area_id) if entry is not None and entry.area_id else None
+            if area is not None:
+                per_area[area.name] = max(per_area.get(area.name, 0), device.valve)
+        return {
+            "mittel": round(sum(d.valve for d in valves) / len(valves)) if valves else None,
+            "offen": sum(1 for d in valves if d.valve > 0),
+            "thermostate": len(valves),
+            "bereiche": dict(sorted(per_area.items())),
+        }

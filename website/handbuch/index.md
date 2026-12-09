@@ -72,4 +72,5 @@ filtered out.
 | `binary_sensor.eq3_max_verbunden` | Stick connected |
 | `sensor.eq3_max_sendezeit_1h` | Airtime of the last hour in s (legal limit: 36 s = 1 %) |
 | `sensor.eq3_max_warteschlange` | Queued commands |
+| `sensor.eq3_max_waermebedarf` | Heat demand: widest open valve in %, plus mean and per area ([Blueprints](blaupausen.md)) |
 | `button.eq3_max_anlernen` | Opens the pairing window for 60 s |

@@ -1,0 +1,72 @@
+blueprint:
+  name: eQ-3 MAX! – Vacation / Urlaub
+  description: >
+    Switching on the vacation switch puts the thermostats into "away" with a fixed temperature
+    until the end date; they return on their own at that time, even if Home Assistant is not
+    running then. Switching it off before ends it early.
+    Der Urlaubsschalter setzt die Thermostate bis zum Enddatum auf eine feste Temperatur; sie
+    kehren zur Endzeit von selbst zurück, auch ohne Home Assistant. Ausschalten beendet den
+    Urlaub vorzeitig.
+  domain: automation
+  source_url: https://github.com/ma-schmitz/eq3_max/blob/main/blueprints/automation/eq3_max/urlaub.yaml
+  input:
+    switch:
+      name: Vacation switch / Urlaubsschalter
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    end:
+      name: End (date and time) / Ende (Datum und Uhrzeit)
+      selector:
+        entity:
+          filter:
+            - domain: input_datetime
+    thermostats:
+      name: Thermostats / Thermostate
+      selector:
+        target:
+          entity:
+            - integration: eq3_max
+              domain: climate
+    temperature:
+      name: Temperature / Temperatur
+      default: 15
+      selector:
+        number: {min: 4.5, max: 30.5, step: 0.5, unit_of_measurement: "°C"}
+
+mode: restart
+
+variables:
+  end_entity: !input end
+
+triggers:
+  - trigger: state
+    entity_id: !input switch
+    to: "on"
+    id: start
+  - trigger: state
+    entity_id: !input switch
+    from: "on"
+    to: "off"
+    id: stop
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+        sequence:
+          - action: eq3_max.set_away
+            target: !input thermostats
+            data:
+              temperature: !input temperature
+              until: "{{ states(end_entity) }}"
+      - conditions:
+          - condition: trigger
+            id: stop
+        sequence:
+          - action: climate.set_preset_mode
+            target: !input thermostats
+            data:
+              preset_mode: none

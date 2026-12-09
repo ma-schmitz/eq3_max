@@ -59,7 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     for integration in BLOCKING_INTEGRATIONS:
         ir.async_delete_issue(hass, DOMAIN, f"{integration}_active")
     if takeovers:
-        # Entities of the predecessors (homematic, max_cul) are never touched on our own: the
+        # Entities of the predecessors (homematic, max_cul, maxcube) are never touched on our own: the
         # repair lists them, and only an admin confirming it hands them over (repairs.py).
         ir.async_create_issue(
             hass,

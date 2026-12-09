@@ -13,6 +13,10 @@ Die wichtigsten Neuerungen der letzten Versionen – alle Details im [Changelog]
 | **Symbole aus Home Assistant** | ein eigenes Symbol (etwa für die Fußbodenheizung) und „Anzeigen als“ Tür oder Garagentor erscheinen auf der Seite und in der Karte | [Seite](handbuch/seite.md) |
 | **Bereiche einklappen und anordnen** | die Seite „eQ-3 MAX!“ nach dem eigenen Haus sortieren, am Handy nur die Räume offen, die man braucht | [Seite](handbuch/seite.md) |
 | **„Funkmodul wartet auf Sendezeit“** | zeigt, ob die Integration bremst oder das Funkmodul selbst ablehnt | [Seite](handbuch/seite.md) |
+| **Umzug vom MAX! Cube** (0.12.0, noch ungetestet – Tester gesucht) | `cube_export.py` liest Geräte, Räume, Konfiguration und Wochenprogramme aus dem Cube mit Original-Firmware; danach den Cube mit a-culfw flashen, kein Gerät neu anlernen; Entity-IDs der Integration „MAX! Cube“ bleiben | [Vom MAX! Cube](umstieg/cube.md) |
+| **Cube-Assistent** (0.12.0, noch ungetestet – Tester gesucht) | `cube_flash.py` führt im Browser durch Export, Flashen mit a-culfw und Prüfung | [MAX! Cube flashen](loslegen/cube-flashen.md) |
+| **Wärmebedarf und Blaupausen** (0.12.0) | `sensor.eq3_max_waermebedarf` zeigt, wie stark das Haus Wärme braucht; fertige Blaupausen schalten danach den Wärmeerzeuger, senken bei Abwesenheit ab und regeln den Urlaub | [Blaupausen](handbuch/blaupausen.md) |
+| **Empfangsübersicht** (0.12.0) | welche Geräte schlecht empfangen werden und welches Funkmodul sie besser hört | [Seite](handbuch/seite.md) |
 | **Umzug von FHEM** (0.11.2, 0.11.4) | `fhem_export.py` erzeugt die Exportdatei samt Konfiguration und Wochenprogrammen; schon Umgezogene holen die Programme mit `eq3_max.import_week_profile` nach | [Von FHEM](umstieg/fhem.md) |
 
 !!! info "Karte bisher über HACS installiert?"

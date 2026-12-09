@@ -1,0 +1,105 @@
+blueprint:
+  name: eQ-3 MAX! – Heat source by heat demand / Wärmeerzeuger nach Wärmebedarf
+  description: >
+    Switches a heat source (boiler, pellet stove, heat pump release, circulation pump …) on
+    while the radiator thermostats call for heat and off when they no longer do.
+    Schaltet einen Wärmeerzeuger ein, solange die Heizkörperthermostate Wärme anfordern, und
+    aus, wenn nicht mehr. The heat demand is the widest open valve
+    (`sensor.eq3_max_waermebedarf`); two thresholds and delays keep it from switching too
+    often.
+  domain: automation
+  source_url: https://github.com/ma-schmitz/eq3_max/blob/main/blueprints/automation/eq3_max/waermebedarf.yaml
+  input:
+    demand:
+      name: Heat demand / Wärmebedarf
+      default: sensor.eq3_max_waermebedarf
+      selector:
+        entity:
+          filter:
+            - integration: eq3_max
+              domain: sensor
+    heater:
+      name: Heat source / Wärmeerzeuger
+      description: switch, input_boolean or anything that knows turn_on/turn_off
+      selector:
+        entity:
+          filter:
+            - domain: [switch, input_boolean, fan, climate, water_heater]
+    on_above:
+      name: On from valve opening / Ein ab Ventilöffnung
+      default: 25
+      selector:
+        number: {min: 1, max: 100, unit_of_measurement: "%"}
+    off_below:
+      name: Off below valve opening / Aus unter Ventilöffnung
+      default: 10
+      selector:
+        number: {min: 0, max: 99, unit_of_measurement: "%"}
+    on_delay:
+      name: On after / Ein nach
+      default: {minutes: 5}
+      selector:
+        duration: {}
+    off_delay:
+      name: Off after / Aus nach
+      default: {minutes: 15}
+      selector:
+        duration: {}
+    condition:
+      name: Only when (optional) / Nur wenn (optional)
+      description: e.g. heating season, outdoor temperature / z. B. Heizperiode, Außentemperatur
+      default: []
+      selector:
+        condition: {}
+
+mode: restart
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input demand
+    above: !input on_above
+    for: !input on_delay
+    id: "on"
+  - trigger: numeric_state
+    entity_id: !input demand
+    below: !input off_below
+    for: !input off_delay
+    id: "off"
+  # After a restart the crossings above are gone: decide from the current value.
+  - trigger: homeassistant
+    event: start
+    id: start
+
+variables:
+  demand_entity: !input demand
+  on_above: !input on_above
+  off_below: !input off_below
+
+actions:
+  - choose:
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id: "on"
+              - condition: template
+                value_template: >-
+                  {{ trigger.id == 'start' and states(demand_entity) | float(-1) > on_above }}
+          - condition: and
+            conditions: !input condition
+        sequence:
+          - action: homeassistant.turn_on
+            target:
+              entity_id: !input heater
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id: "off"
+              - condition: template
+                value_template: >-
+                  {{ trigger.id == 'start' and 0 <= states(demand_entity) | float(-1) < off_below }}
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input heater

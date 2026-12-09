@@ -9,6 +9,7 @@ The path from Homegear has been proven on an installation with 24 devices.
 |---|---|---|---|
 | Homegear + legacy `homematic` integration | [From Homegear](homegear.md) | no | taken over after confirmation (repair) |
 | FHEM with CUL_MAX | [From FHEM](fhem.md) | no | – (new) |
+| MAX! Cube with original firmware (MAX! software, "MAX! Cube" integration) | [From the MAX! Cube](cube.md) – new, not yet tested on a real Cube | no | taken over from "MAX! Cube" after confirmation (repair) |
 | nothing, new installation | [Setup](../loslegen/einrichtung.md) | – | – |
 
 ## The principle

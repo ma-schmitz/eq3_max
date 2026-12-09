@@ -258,6 +258,10 @@
       "title": "Old max_cul integration still active",
       "description": "The predecessor max_cul is still loaded and holds the CUL stick. Remove `custom_components/max_cul` and restart Home Assistant, then eQ-3 MAX! takes over the entities."
     },
+    "maxcube_active": {
+      "title": "MAX! Cube integration still active",
+      "description": "Remove `maxcube:` from configuration.yaml and restart Home Assistant before eQ-3 MAX! can take over the entities. A Cube with original firmware must not send any more either: flash it with a-culfw or unplug it."
+    },
     "port_lost": {
       "title": "CUL not reachable",
       "description": "The CUL ({target}) has not been reachable for 15 minutes. USB: check the stick and the serial port. Network: check that the CUN or Cube is powered and reachable at this address."
@@ -272,7 +276,7 @@
         "step": {
           "confirm": {
             "title": "Take over the entities of the predecessor?",
-            "description": "eQ-3 MAX! found {count} entities of a predecessor (Homematic/Homegear or max_cul) that belong to devices it now serves:\n\n{entities}\n\nOn **Submit** these entries are removed and the eQ-3 MAX! entities take their place: entity ID, area, name, icon, aliases and labels are carried over, so dashboards and automations keep working. Until then the eQ-3 MAX! entities sit next to them with a suffix (e.g. `_2`). Nothing is changed unless you confirm; entities of other integrations (e.g. your own templates) are never touched. If you want to keep the old entries, ignore this repair."
+            "description": "eQ-3 MAX! found {count} entities of a predecessor (Homematic/Homegear, max_cul or MAX! Cube) that belong to devices it now serves:\n\n{entities}\n\nOn **Submit** these entries are removed and the eQ-3 MAX! entities take their place: entity ID, area, name, icon, aliases and labels are carried over, so dashboards and automations keep working. Until then the eQ-3 MAX! entities sit next to them with a suffix (e.g. `_2`). Nothing is changed unless you confirm; entities of other integrations (e.g. your own templates) are never touched. If you want to keep the old entries, ignore this repair."
           }
         },
         "abort": {
@@ -453,6 +457,23 @@
       },
       "warteschlange": {
         "name": "Queue"
+      },
+      "waermebedarf": {
+        "name": "Heat demand",
+        "state_attributes": {
+          "mittel": {
+            "name": "Mean"
+          },
+          "offen": {
+            "name": "Open valves"
+          },
+          "thermostate": {
+            "name": "Thermostats"
+          },
+          "bereiche": {
+            "name": "Areas"
+          }
+        }
       }
     },
     "select": {

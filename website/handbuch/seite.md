@@ -15,7 +15,13 @@ from half, red from 80 %). A click on **"Queue N"** unfolds the list of pending 
 "waiting"), in sending order. "Radio module waiting for airtime" (from 0.11.0) means that
 not the integration holds the command back but the radio module itself: its firmware keeps
 the 1% rule, and the setting "Limit airtime" does not change that. The number counts the waiting commands; the command on air is
-listed in addition. A bar of key figures counts thermostats, thermostats heating
+listed in addition. **"Reception"** next to it (from 0.12.0) unfolds the reception overview:
+all devices, weakest first, with signal strength (with several radio modules per module, ● =
+assigned) and a verdict: "not heard", "weak" (below −85 dBm at the best module), "better via …"
+(another module hears the device at least 6 dB better than the assigned one) or "good". The
+number of weak devices is already shown on the link. A click on the name opens the device,
+with several modules directly on the "Radio module" tab to switch. This shows where a module
+should be placed better or a [second radio module](funkmodule.md) helps. A bar of key figures counts thermostats, thermostats heating
 right now (valve open), open windows, low batteries and devices needing attention (pending,
 not acknowledged, radio error); anything that is not zero is highlighted in colour.
 
@@ -100,7 +106,7 @@ selection (from 0.8.2) – set it right there, e.g. for newly paired devices.
   temperature** (one point until 24:00 with the entered temperature) – a thermostat always has a
   program, clearing means writing a new one.
 
-The panel follows the user's language in Home Assistant (German or English, from 0.7.0).
+The panel follows the user's language in Home Assistant (German or English from 0.7.0, Dutch from 0.12.0; other languages get English).
 With several radio modules the module selection sits next to "Pair"
 (see [Pairing devices](anlernen.md)).
 

@@ -165,3 +165,27 @@ async def test_measured_temperature_sensor(hass, setup_entry, fake_hub):
     assert ht is not None and ht.disabled_by is er.RegistryEntryDisabler.INTEGRATION
     assert hass.states.get("sensor.ht_bad_unten_temperatur") is None
     assert er.async_get(hass).async_get("sensor.fk_schlafzimmer_temperatur") is None
+
+
+async def test_heat_demand(hass, setup_entry, fake_hub):
+    from homeassistant.helpers import area_registry as ar
+    from homeassistant.helpers import device_registry as dr
+
+    from custom_components.eq3_max.const import DOMAIN
+
+    hub = fake_hub.last
+    state = hass.states.get("sensor.eq3_max_waermebedarf")
+    assert state.state == "unknown"  # no valve reported yet
+    area = ar.async_get(hass).async_create("Bad")
+    devices = dr.async_get(hass)
+    serial = hub.devices[HT].serial
+    device = devices.async_get_device(identifiers={(DOMAIN, serial)})
+    devices.async_update_device(device.id, area_id=area.id)
+    await push(hass, hub, HT, valve=35)
+    state = hass.states.get("sensor.eq3_max_waermebedarf")
+    assert state.state == "35" and state.attributes["unit_of_measurement"] == "%"
+    assert state.attributes["mittel"] == 35 and state.attributes["offen"] == 1
+    assert state.attributes["bereiche"] == {"Bad": 35}
+    await push(hass, hub, HT, valve=0)
+    state = hass.states.get("sensor.eq3_max_waermebedarf")
+    assert (state.state, state.attributes["offen"]) == ("0", 0)

@@ -1,0 +1,819 @@
+{
+  "config": {
+    "flow_title": "MAX! Cube met a-culfw ({host})",
+    "step": {
+      "user": {
+        "title": "Verbinding",
+        "description": "Hoe is de CUL aangesloten?",
+        "menu_options": {
+          "usb": "USB-stick",
+          "network_search": "Netwerk doorzoeken (geflashte Cube, CUN)",
+          "network": "Netwerk: adres invoeren (CUN, geflashte Cube)"
+        }
+      },
+      "usb": {
+        "title": "CUL-stick",
+        "data": {
+          "port": "Seriële poort (by-path)"
+        }
+      },
+      "network": {
+        "title": "CUL in het netwerk",
+        "description": "a-culfw op een CUN of een geflashte MAX! Cube, tekstprotocol via TCP.",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        }
+      },
+      "address": {
+        "title": "Centrale-adres",
+        "data": {
+          "address": "Adres (6 hexadecimale cijfers)"
+        }
+      },
+      "source": {
+        "title": "Apparaten importeren",
+        "data": {
+          "source": "Bron"
+        }
+      },
+      "json": {
+        "title": "Importeren uit JSON",
+        "data": {
+          "path": "Pad naar het exportbestand"
+        }
+      },
+      "homegear": {
+        "title": "Importeren uit Homegear",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        }
+      },
+      "confirm": {
+        "title": "Import bevestigen",
+        "description": "{count} apparaten worden geïmporteerd:\n{devices}"
+      },
+      "network_search": {
+        "title": "Gevonden modules",
+        "description": "Deze adressen antwoordden als culfw op poort 2323. Modules die al zijn ingesteld, staan er niet bij.",
+        "data": {
+          "module": "Radiomodule"
+        }
+      },
+      "network_none": {
+        "title": "Niets gevonden",
+        "description": "In het eigen netwerk van Home Assistant antwoordde geen culfw op poort 2323. De zoekopdracht omvat alleen dat netwerk (hoogstens 254 adressen rond het adres van Home Assistant) en alleen poort 2323. Heeft de Cube stroom, hangt hij aan het LAN en is hij met a-culfw geflasht? Voer anders het adres zelf in.",
+        "menu_options": {
+          "network_search": "Opnieuw zoeken",
+          "network": "Adres invoeren"
+        }
+      },
+      "discovered": {
+        "title": "MAX! Cube met a-culfw gevonden",
+        "description": "Op {host} antwoordt een culfw ({version}). Er bestaat al een eQ-3 MAX!-item: de Cube kan daarvoor als extra radiomodule werken (zelfde centrale-adres, apparaten hoeven niet opnieuw te worden ingeleerd) of een eigen centrale worden.",
+        "menu_options": {
+          "discovered_add": "Toevoegen als extra radiomodule",
+          "discovered_new": "Instellen als eigen centrale"
+        }
+      },
+      "discovered_new": {
+        "title": "MAX! Cube met a-culfw gevonden",
+        "description": "Op {host} antwoordt een culfw ({version}). Instellen als radiomodule voor eQ-3 MAX!? Daarna voer je het centrale-adres in."
+      },
+      "discovered_add": {
+        "title": "Toevoegen als radiomodule",
+        "description": "De module op {host} ({version}) krijgt het centrale-adres van het item. Apparaten worden er op de pagina 'eQ-3 MAX!' aan toegewezen.",
+        "data": {
+          "name": "Naam (bijv. boven)",
+          "entry": "Item"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Er antwoordde geen culfw (geen antwoord op V).",
+      "invalid_host": "Voer alleen een hostnaam of IP-adres in (geen spaties, geen http://, geen pad).",
+      "invalid_port": "De seriële poort moet een apparaatpad zijn dat met /dev/ begint.",
+      "invalid_address": "Het adres moet uit precies 6 hexadecimale cijfers bestaan.",
+      "cannot_read": "Het exportbestand kon niet worden gelezen.",
+      "homegear_unreachable": "Homegear is niet bereikbaar.",
+      "name_missing": "Voer een naam in.",
+      "name_taken": "Er is al een radiomodule met deze naam."
+    },
+    "abort": {
+      "already_configured": "Dit centrale-adres of deze radiomodule is al ingesteld.",
+      "not_culfw": "Daar antwoordt geen culfw op poort 2323.",
+      "radio_added": "De radiomodule is toegevoegd.",
+      "already_in_progress": "Deze module wordt al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "settings": "Instellingen",
+          "connection": "Verbinding wijzigen",
+          "radios": "Radiomodules"
+        }
+      },
+      "connection": {
+        "title": "Verbinding wijzigen",
+        "description": "Het wijzigen van de verbinding start de integratie opnieuw.",
+        "menu_options": {
+          "connection_usb": "USB-stick",
+          "connection_search": "Netwerk doorzoeken (geflashte Cube, CUN)",
+          "connection_network": "Netwerk: adres invoeren (CUN, geflashte Cube)"
+        }
+      },
+      "connection_usb": {
+        "title": "CUL-stick",
+        "description": "De verbinding die nu in gebruik is, wordt niet getest (de integratie houdt haar bezet); ongewijzigd opslaan behoudt haar zonder herstart.",
+        "data": {
+          "port": "Seriële poort (by-path)"
+        }
+      },
+      "connection_network": {
+        "title": "CUL in het netwerk",
+        "description": "De verbinding die nu in gebruik is, wordt niet getest (de integratie houdt haar bezet); ongewijzigd opslaan behoudt haar zonder herstart.",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        }
+      },
+      "settings": {
+        "data": {
+          "brake": "Zendtijd begrenzen tot 36 s per uur",
+          "away_temperature": "Afwezigheidstemperatuur",
+          "away_hours": "Afwezigheidsduur (uren)",
+          "allow_user_config": "Gebruikers zonder beheerdersrechten mogen apparaatinstellingen wijzigen",
+          "allow_user_week_profile": "Gebruikers zonder beheerdersrechten mogen weekprogramma's wijzigen",
+          "show_on_off": "Doeltemperaturen 4,5 en 30,5 °C tonen als “Uit” en “Aan”"
+        },
+        "data_description": {
+          "away_temperature": "Doeltemperatuur van de preset afwezig.",
+          "away_hours": "De preset afwezig eindigt na zoveel uur, naar boven afgerond op het volgende halve uur.",
+          "allow_user_config": "Comfort/eco, correctie, raam, boost, klep en display, bijv. vanuit de thermostaatkaart. Temperatuur en modus blijven voor iedereen open; beheerders en automatiseringen mogen het altijd.",
+          "allow_user_week_profile": "Weekprogramma's schrijven (actie set_week_profile/copy_week_profile, thermostaatkaart).",
+          "show_on_off": "Pagina “eQ-3 MAX!”: zoals op het display van de apparaten. De thermostaatentiteiten melden nog steeds de temperatuur."
+        }
+      },
+      "radios": {
+        "title": "Radiomodules",
+        "description": "Extra CUL-sticks of geflashte Cubes gebruiken hetzelfde centrale-adres. Elk apparaat zendt via zijn toegewezen module; omschakelen vereist geen nieuwe inleerprocedure (pagina \"eQ-3 MAX!\" of de entiteit \"Radiomodule\").",
+        "menu_options": {
+          "radio_add_usb": "USB-stick toevoegen",
+          "radio_search": "Netwerk doorzoeken en toevoegen (geflashte Cube, CUN)",
+          "radio_add_network": "Netwerk-CUL toevoegen (CUN, geflashte Cube)",
+          "radio_rename": "Radiomodule hernoemen",
+          "radio_remove": "Radiomodule verwijderen"
+        }
+      },
+      "radio_add_usb": {
+        "title": "USB-stick toevoegen",
+        "description": "De stick krijgt het centrale-adres van dit item.",
+        "data": {
+          "name": "Naam (bijv. boven)",
+          "port": "Seriële poort (by-path)"
+        }
+      },
+      "radio_add_network": {
+        "title": "Netwerk-CUL toevoegen",
+        "description": "a-culfw op een CUN of een geflashte MAX! Cube. Hij krijgt het centrale-adres van dit item.",
+        "data": {
+          "name": "Naam (bijv. boven)",
+          "host": "Host",
+          "port": "Poort"
+        }
+      },
+      "radio_remove": {
+        "title": "Radiomodule verwijderen",
+        "description": "Zijn apparaten zenden weer via de hoofdmodule.",
+        "data": {
+          "radio": "Radiomodule"
+        }
+      },
+      "radio_search": {
+        "title": "Gevonden modules",
+        "description": "Deze adressen antwoordden als culfw op poort 2323. De gekozen module krijgt het centrale-adres van dit item.",
+        "data": {
+          "name": "Naam (bijv. boven)",
+          "module": "Radiomodule"
+        }
+      },
+      "radio_none": {
+        "title": "Niets gevonden",
+        "description": "In het eigen netwerk van Home Assistant antwoordde geen culfw op poort 2323. De zoekopdracht omvat alleen dat netwerk (hoogstens 254 adressen rond het adres van Home Assistant) en alleen poort 2323. Heeft de Cube stroom, hangt hij aan het LAN en is hij met a-culfw geflasht? Voer anders het adres zelf in.",
+        "menu_options": {
+          "radio_search": "Opnieuw zoeken",
+          "radio_add_network": "Adres invoeren"
+        }
+      },
+      "connection_search": {
+        "title": "Gevonden modules",
+        "description": "Deze adressen antwoordden als culfw op poort 2323. Het wijzigen van de verbinding start de integratie opnieuw.",
+        "data": {
+          "module": "Radiomodule"
+        }
+      },
+      "connection_none": {
+        "title": "Niets gevonden",
+        "description": "In het eigen netwerk van Home Assistant antwoordde geen culfw op poort 2323. De zoekopdracht omvat alleen dat netwerk (hoogstens 254 adressen rond het adres van Home Assistant) en alleen poort 2323. Heeft de Cube stroom, hangt hij aan het LAN en is hij met a-culfw geflasht? Voer anders het adres zelf in.",
+        "menu_options": {
+          "connection_search": "Opnieuw zoeken",
+          "connection_network": "Adres invoeren"
+        }
+      },
+      "radio_rename": {
+        "title": "Radiomodule hernoemen",
+        "description": "Geef een module een eigen naam, bijv. de verdieping die hij bedient. Ook de hoofdmodule kan een naam krijgen.",
+        "data": {
+          "radio": "Radiomodule",
+          "name": "Naam"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Er antwoordde geen culfw (geen antwoord op V).",
+      "invalid_host": "Voer alleen een hostnaam of IP-adres in (geen spaties, geen http://, geen pad).",
+      "invalid_port": "De seriële poort moet een apparaatpad zijn dat met /dev/ begint.",
+      "name_missing": "Voer een naam in.",
+      "name_taken": "Er is al een radiomodule met deze naam.",
+      "radio_in_use": "Deze radiomodule is al ingesteld.",
+      "radio_unknown": "Onbekende radiomodule."
+    },
+    "abort": {
+      "no_extra_radios": "Er is geen extra radiomodule."
+    }
+  },
+  "issues": {
+    "card_installed_separately": {
+      "title": "Thermostaatkaart dubbel geïnstalleerd",
+      "description": "De thermostaatkaart wordt nu met de integratie meegeleverd. Een apart geïnstalleerde kopie staat nog als dashboardbron ingesteld (`{url}`) en blijft in gebruik, waardoor de meegeleverde kaart niet wordt geladen. Verwijder de kaart in HACS (of verwijder die bron onder Instellingen → Dashboards → Bronnen) en laad de eQ-3 MAX!-integratie opnieuw (Instellingen → Apparaten & diensten → eQ-3 MAX! → ⋮ → Herladen; Home Assistant herstarten werkt ook), en herlaad daarna de browser; de integratie stelt dan haar eigen kaart in, en bestaande dashboards blijven ongewijzigd werken."
+    },
+    "homematic_active": {
+      "title": "Homematic-integratie nog actief",
+      "description": "Verwijder `homematic:` uit configuration.yaml en herstart, voordat eQ-3 MAX! de entiteiten kan overnemen."
+    },
+    "max_cul_active": {
+      "title": "Oude max_cul-integratie nog actief",
+      "description": "De voorganger max_cul is nog geladen en houdt de CUL-stick bezet. Verwijder `custom_components/max_cul` en herstart Home Assistant; daarna neemt eQ-3 MAX! de entiteiten over."
+    },
+    "maxcube_active": {
+      "title": "MAX! Cube-integratie nog actief",
+      "description": "Verwijder `maxcube:` uit configuration.yaml en herstart Home Assistant, voordat eQ-3 MAX! de entiteiten kan overnemen. Een Cube met originele firmware mag ook niet meer zenden: flash hem met a-culfw of haal de stekker eruit."
+    },
+    "port_lost": {
+      "title": "CUL niet bereikbaar",
+      "description": "De CUL ({target}) is al 15 minuten niet bereikbaar. USB: controleer de stick en de seriële poort. Netwerk: controleer of de CUN of Cube stroom heeft en op dit adres bereikbaar is."
+    },
+    "stick_deaf": {
+      "title": "CUL-stick ontvangt niets",
+      "description": "De CUL zendt, maar ontvangt ook na twee resets niets. USB: steek de stick in een andere USB-poort. Netwerk: herstart de CUN of Cube (opnieuw verbinden reset zijn radio niet)."
+    },
+    "takeover": {
+      "title": "Entiteiten van een voorganger kunnen worden overgenomen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "De entiteiten van de voorganger overnemen?",
+            "description": "eQ-3 MAX! heeft {count} entiteiten van een voorganger (Homematic/Homegear, max_cul of MAX! Cube) gevonden die horen bij apparaten die het nu bedient:\n\n{entities}\n\nMet **Verzenden** worden deze items verwijderd en nemen de entiteiten van eQ-3 MAX! hun plaats in: entiteits-ID, ruimte, naam, pictogram, aliassen en labels gaan mee, dus dashboards en automatiseringen blijven werken. Tot die tijd staan de entiteiten van eQ-3 MAX! er met een achtervoegsel (bijv. `_2`) naast. Zonder je bevestiging wordt niets gewijzigd; entiteiten van andere integraties (bijv. je eigen templates) worden nooit aangeraakt. Wil je de oude items behouden, negeer dan deze reparatie."
+          }
+        },
+        "abort": {
+          "predecessor_active": "De integratie {integration} is nog geladen. Verwijder haar eerst en herstart Home Assistant, bevestig daarna opnieuw.",
+          "entry_gone": "Het eQ-3 MAX!-item bestaat niet meer."
+        }
+      }
+    }
+  },
+  "services": {
+    "set_away": {
+      "name": "Afwezigheid instellen",
+      "description": "Houdt de thermostaten tot het opgegeven tijdstip op een temperatuur (MAX!-modus tijdelijk); daarna keren ze terug naar auto.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatuur",
+          "description": "Doeltemperatuur; leeg gebruikt de afwezigheidstemperatuur uit de opties."
+        },
+        "until": {
+          "name": "Tot",
+          "description": "Eindtijd (lokale tijd); naar boven afgerond op het volgende halve uur, moet in de toekomst liggen."
+        }
+      }
+    },
+    "factory_reset": {
+      "name": "Fabrieksreset",
+      "description": "Zet een MAX!-apparaat via de radio terug naar de fabrieksinstellingen en verwijdert het uit Home Assistant. Daarna moet het opnieuw worden ingeleerd.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Het MAX!-apparaat dat wordt gereset."
+        }
+      }
+    },
+    "link": {
+      "name": "Koppelen",
+      "description": "Koppelt twee MAX!-apparaten in beide richtingen (raamcontact of eco-schakelaar met een thermostaat, wandthermostaat met radiatorthermostaat, radiatorthermostaten onderling). Keert direct terug; raamcontacten en eco-schakelaars krijgen hun deel na hun volgende telegram (raam één keer openen en sluiten of de schakelaar één keer indrukken). Voortgang in de sensor Koppelingen.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Eerste MAX!-apparaat."
+        },
+        "partner_device_id": {
+          "name": "Partner",
+          "description": "Tweede MAX!-apparaat."
+        }
+      }
+    },
+    "unlink": {
+      "name": "Ontkoppelen",
+      "description": "Verwijdert de koppeling tussen twee MAX!-apparaten in beide richtingen. Keert direct terug; raamcontacten en eco-schakelaars krijgen hun deel na hun volgende telegram.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Eerste MAX!-apparaat."
+        },
+        "partner_device_id": {
+          "name": "Partner",
+          "description": "Tweede MAX!-apparaat."
+        },
+        "force": {
+          "name": "Restant alleen op dit apparaat",
+          "description": "Verwijdert de partner alleen van het eerste apparaat, ook als de integratie die koppeling niet kent. Voor restanten van verplaatste of verwisselde apparaten: het apparaat blijft zenden naar een partner die niet meer antwoordt en meldt radiofouten. De partner zelf krijgt niets."
+        }
+      }
+    },
+    "set_week_profile": {
+      "name": "Weekprogramma instellen",
+      "description": "Schrijft hele dagen van het weekprogramma naar een of meer thermostaten (radiator- of wandthermostaat): tot 13 punten per dag, elk een temperatuur die tot een tijdstip geldt (stappen van 5 minuten, het laatste tot 24:00). De thermostaat volgt het in de modus auto. Wacht op de bevestigingen; ongeveer 1,2 s zendtijd per telegram, een volledige week is 7 tot 14 telegrammen per apparaat.",
+      "fields": {
+        "device_id": {
+          "name": "Thermostaat",
+          "description": "Een of meer thermostaten."
+        },
+        "weekday": {
+          "name": "Weekdag",
+          "description": "Dagen waarvoor het programma geldt, of “alle” voor alle zeven."
+        },
+        "profile": {
+          "name": "Programma",
+          "description": "Lijst van punten: temperature en until (hh:mm). Bij het laatste punt mag until ontbreken (24:00)."
+        },
+        "force": {
+          "name": "Ook ongewijzigde dagen schrijven",
+          "description": "Dagen die een thermostaat al heeft (zoals laatst bevestigd) worden niet opnieuw verzonden. Zet dit aan om ze toch te verzenden, bijv. nadat het programma op het apparaat is gewijzigd."
+        }
+      }
+    },
+    "copy_week_profile": {
+      "name": "Weekprogramma kopiëren",
+      "description": "Schrijft het weekprogramma dat voor een thermostaat is opgeslagen (de laatst bevestigde dagen) naar andere thermostaten.",
+      "fields": {
+        "device_id": {
+          "name": "Bron",
+          "description": "Thermostaat waarvan het opgeslagen programma wordt gekopieerd."
+        },
+        "target_device_id": {
+          "name": "Doelen",
+          "description": "Thermostaten die het programma krijgen."
+        }
+      }
+    },
+    "set_time": {
+      "name": "Klok instellen",
+      "description": "Zet de klok van thermostaten nu op de lokale tijd van Home Assistant en wacht op elke bevestiging. Het weekprogramma volgt de eigen klok van het apparaat. Raamcontacten en eco-schakelaars hebben geen klok.",
+      "fields": {
+        "device_id": {
+          "name": "Thermostaten",
+          "description": "Radiator- of wandthermostaten."
+        }
+      }
+    },
+    "cancel_link": {
+      "name": "Koppelingsopdracht annuleren",
+      "description": "Verwerpt openstaande of mislukte koppelingsopdrachten van een MAX!-apparaat zonder iets naar het apparaat te sturen. Voor opdrachten die nooit kunnen slagen, bijv. naar een verwijderd apparaat of een verwijdering die het apparaat heeft geweigerd.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "MAX!-apparaat met de openstaande opdracht."
+        },
+        "partner": {
+          "name": "Partner",
+          "description": "Serienummer (bijv. MEQ0000001) of apparaat van de partner. Leeg: alle openstaande opdrachten van het apparaat."
+        }
+      }
+    },
+    "import_week_profile": {
+      "name": "Weekprogramma's overnemen uit exportbestand",
+      "description": "Leest de weekprogramma's van thermostaten uit een exportbestand (FHEM-export, tools/fhem_export.py) en slaat ze op als de programma's die de thermostaten draaien, gekoppeld via het serienummer. Verzendt niets: de programma's staan al op de apparaten, eq3_max leert ze alleen kennen. Voor installaties die zijn ingesteld voordat de export weekprogramma's bevatte.",
+      "fields": {
+        "path": {
+          "name": "Exportbestand",
+          "description": "Pad van het exportbestand in Home Assistant."
+        },
+        "overwrite": {
+          "name": "Bekende dagen overschrijven",
+          "description": "Vervangt ook dagen die eq3_max al kent. Uit: alleen dagen die nog onbekend zijn."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "lowbat": {
+        "name": "Batterij"
+      },
+      "funkfehler": {
+        "name": "Radiofout"
+      },
+      "gesperrt": {
+        "name": "Vergrendeld"
+      },
+      "state": {
+        "name": "Raam"
+      },
+      "verbunden": {
+        "name": "Verbonden"
+      }
+    },
+    "sensor": {
+      "temperatur": {
+        "name": "Temperatuur"
+      },
+      "ventil": {
+        "name": "Klep"
+      },
+      "rssi": {
+        "name": "RSSI"
+      },
+      "zuletzt_gemeldet": {
+        "name": "Laatst gezien"
+      },
+      "verknuepfungen": {
+        "name": "Koppelingen"
+      },
+      "sendezeit_1h": {
+        "name": "Zendtijd 1u"
+      },
+      "warteschlange": {
+        "name": "Wachtrij"
+      },
+      "waermebedarf": {
+        "name": "Warmtevraag",
+        "state_attributes": {
+          "mittel": {
+            "name": "Gemiddelde"
+          },
+          "offen": {
+            "name": "Open kleppen"
+          },
+          "thermostate": {
+            "name": "Thermostaten"
+          },
+          "bereiche": {
+            "name": "Ruimtes"
+          }
+        }
+      }
+    },
+    "select": {
+      "funkmodul": {
+        "name": "Radiomodule"
+      },
+      "boost_dauer": {
+        "name": "Boostduur"
+      },
+      "entkalkung_tag": {
+        "name": "Ontkalking dag",
+        "state": {
+          "saturday": "Zaterdag",
+          "sunday": "Zondag",
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag"
+        }
+      },
+      "anzeige": {
+        "name": "Display",
+        "state": {
+          "setpoint": "Doeltemperatuur",
+          "actual": "Huidige temperatuur"
+        }
+      },
+      "ist_abfragen": {
+        "name": "Huidige temperatuur opvragen",
+        "state": {
+          "off": "uit",
+          "15": "elke 15 min",
+          "30": "elke 30 min",
+          "60": "elk uur",
+          "120": "elke 2 uur",
+          "240": "elke 4 uur"
+        }
+      }
+    },
+    "number": {
+      "komfort": {
+        "name": "Comforttemperatuur"
+      },
+      "eco": {
+        "name": "Eco-temperatuur"
+      },
+      "maximal": {
+        "name": "Maximumtemperatuur"
+      },
+      "minimal": {
+        "name": "Minimumtemperatuur"
+      },
+      "offset": {
+        "name": "Temperatuurcorrectie"
+      },
+      "fenster_temperatur": {
+        "name": "Raam-open-temperatuur"
+      },
+      "fenster_dauer": {
+        "name": "Raam-open-duur"
+      },
+      "boost_ventil": {
+        "name": "Boost-klepstand"
+      },
+      "entkalkung_stunde": {
+        "name": "Ontkalking uur"
+      },
+      "ventil_max": {
+        "name": "Maximale klepopening"
+      },
+      "ventil_offset": {
+        "name": "Klepcorrectie"
+      }
+    },
+    "button": {
+      "anlernen": {
+        "name": "Inleren"
+      }
+    }
+  },
+  "device": {
+    "radio_module": {
+      "name": "eQ-3 MAX!-radiomodule"
+    },
+    "extra_radio_module": {
+      "name": "eQ-3 MAX!-radiomodule {name}"
+    }
+  },
+  "exceptions": {
+    "radio_error": {
+      "message": "{detail}"
+    },
+    "device_id_unknown": {
+      "message": "Onbekend apparaat"
+    },
+    "device_not_loaded": {
+      "message": "Het apparaat hoort niet bij een geladen eQ-3 MAX!-integratie"
+    },
+    "device_unknown": {
+      "message": "De radiomodule kent dit apparaat niet"
+    },
+    "hub_not_loaded": {
+      "message": "Radiomodule niet gevonden of niet geladen"
+    },
+    "hub_cannot_reset": {
+      "message": "De radiomodule zelf kan niet worden gereset"
+    },
+    "hub_cannot_link": {
+      "message": "De radiomodule zelf kan niet worden gekoppeld"
+    },
+    "hub_no_week_profile": {
+      "message": "De radiomodule zelf heeft geen weekprogramma"
+    },
+    "hub_no_clock": {
+      "message": "De radiomodule zelf heeft geen klok"
+    },
+    "hub_no_config": {
+      "message": "De radiomodule heeft geen configuratie"
+    },
+    "hub_no_radio": {
+      "message": "De radiomodule zelf kan niet aan een radiomodule worden toegewezen"
+    },
+    "not_connected": {
+      "message": "Radiomodule niet verbonden"
+    },
+    "device_not_connected": {
+      "message": "{name}: radiomodule niet verbonden"
+    },
+    "radio_unknown": {
+      "message": "Onbekende radiomodule: {name}"
+    },
+    "different_radio_modules": {
+      "message": "De apparaten horen bij verschillende radiomodules"
+    },
+    "reset_not_sent": {
+      "message": "Fabrieksreset niet verzonden"
+    },
+    "reset_not_acknowledged": {
+      "message": "Het apparaat heeft de fabrieksreset niet bevestigd – mogelijk is het toch gereset"
+    },
+    "reset_running": {
+      "message": "Er loopt al een fabrieksreset"
+    },
+    "link_self": {
+      "message": "Een apparaat kan niet met zichzelf worden gekoppeld"
+    },
+    "link_not_allowed": {
+      "message": "Deze apparaten kunnen niet worden gekoppeld"
+    },
+    "link_already_requested": {
+      "message": "De koppeling is al aangevraagd"
+    },
+    "unlink_already_requested": {
+      "message": "Het verwijderen van de koppeling is al aangevraagd"
+    },
+    "already_linked": {
+      "message": "De apparaten zijn al gekoppeld"
+    },
+    "not_linked": {
+      "message": "De apparaten zijn niet gekoppeld"
+    },
+    "no_week_profile": {
+      "message": "{name}: alleen thermostaten hebben een weekprogramma"
+    },
+    "weekday_invalid": {
+      "message": "Weekdag moet 0 (zaterdag) tot 6 (vrijdag) zijn, niet {day}"
+    },
+    "weekday_unknown": {
+      "message": "Onbekende weekdag: {days}"
+    },
+    "weekday_missing": {
+      "message": "Geen weekdag opgegeven"
+    },
+    "week_profile_day_invalid": {
+      "message": "{day}: {detail}"
+    },
+    "week_profile_busy": {
+      "message": "{name}: er wordt op dit moment een weekprogramma geschreven"
+    },
+    "week_profile_aborted": {
+      "message": "{name}: het schrijven van het weekprogramma is afgebroken, de radiomodule is gestopt"
+    },
+    "week_profile_rejected": {
+      "message": "{name}: het apparaat heeft het weekprogramma voor {day} geweigerd"
+    },
+    "week_profile_not_acknowledged": {
+      "message": "{name}: weekprogramma voor {day} niet bevestigd ({outcome})"
+    },
+    "week_profile_not_stored": {
+      "message": "Voor {name} is geen weekprogramma opgeslagen"
+    },
+    "week_profile_request_invalid": {
+      "message": "Geef óf days op, óf weekday en profile"
+    },
+    "copy_to_self": {
+      "message": "Een apparaat kan zijn weekprogramma niet naar zichzelf kopiëren"
+    },
+    "copy_no_target": {
+      "message": "Geen doelapparaat opgegeven"
+    },
+    "profile_point_count": {
+      "message": "1 tot {max} punten per dag, niet {count}"
+    },
+    "profile_temperature_invalid": {
+      "message": "Temperatuur moet {low} tot {high} °C zijn in stappen van 0,5, niet {value}"
+    },
+    "profile_until_missing": {
+      "message": "Eindtijd ontbreekt bij punt {index}"
+    },
+    "profile_until_invalid": {
+      "message": "Eindtijd moet hh:mm zijn, niet {value}"
+    },
+    "profile_until_step": {
+      "message": "Eindtijd moet in stappen van 5 minuten zijn, niet {value}"
+    },
+    "profile_until_order": {
+      "message": "Eindtijden moeten oplopen"
+    },
+    "profile_last_point": {
+      "message": "Het laatste punt moet tot 24:00 gelden"
+    },
+    "no_clock": {
+      "message": "Dit apparaat heeft geen klok"
+    },
+    "clock_not_acknowledged": {
+      "message": "{name}: de klok is niet bevestigd ({outcome})"
+    },
+    "end_time_not_future": {
+      "message": "De eindtijd ligt niet in de toekomst"
+    },
+    "config_none": {
+      "message": "Dit apparaat heeft geen configuratie"
+    },
+    "config_valve_only_radiator": {
+      "message": "Klepinstellingen bestaan alleen bij radiatorthermostaten"
+    },
+    "config_no_values": {
+      "message": "Geen waarden opgegeven"
+    },
+    "config_key_unknown": {
+      "message": "Onbekende configuratiewaarde: {key}"
+    },
+    "config_key_wrong_set": {
+      "message": "{key} hoort niet bij deze set"
+    },
+    "config_key_not_on_device": {
+      "message": "{key} bestaat niet op dit apparaat"
+    },
+    "config_value_range": {
+      "message": "Waarde moet tussen {low} en {high} liggen, in stappen van {step}"
+    },
+    "config_not_a_number": {
+      "message": "Geen getal: {value}"
+    },
+    "option_invalid": {
+      "message": "Ongeldige optie: {option}"
+    },
+    "invalid_value": {
+      "message": "Ongeldige waarde"
+    },
+    "radio_name_missing": {
+      "message": "Voer een naam in voor de radiomodule."
+    },
+    "radio_name_taken": {
+      "message": "Er is al een radiomodule met deze naam."
+    },
+    "hub_no_group": {
+      "message": "De radiomodule heeft geen groeps-ID"
+    },
+    "group_not_on_device": {
+      "message": "Alleen thermostaten krijgen een groeps-ID"
+    },
+    "group_none_free": {
+      "message": "Geen vrije groeps-ID meer over"
+    },
+    "not_allowed_config": {
+      "message": "Alleen beheerders mogen apparaatinstellingen wijzigen (optie van de integratie)"
+    },
+    "not_allowed_week_profile": {
+      "message": "Alleen beheerders mogen weekprogramma's wijzigen (optie van de integratie)"
+    },
+    "not_allowed_admin": {
+      "message": "Alleen beheerders mogen dit doen"
+    },
+    "link_op_unknown": {
+      "message": "Geen openstaande koppelingsopdracht met {serial}"
+    },
+    "virtual_type": {
+      "message": "Een virtueel apparaat kan alleen een raamcontact of een wandthermostaat zijn"
+    },
+    "virtual_network_radio": {
+      "message": "Een virtuele wandthermostaat werkt voorlopig alleen met thermostaten aan een radiomodule die via USB of serieel is aangesloten, niet aan een netwerkmodule"
+    },
+    "virtual_no_button": {
+      "message": "Een eco-schakelaar kan niet met een virtuele wandthermostaat worden gekoppeld"
+    },
+    "link_second_wall": {
+      "message": "Deze thermostaat heeft al een wandthermostaat"
+    },
+    "virtual_removing": {
+      "message": "Dit virtuele apparaat wordt verwijderd"
+    },
+    "virtual_no_program": {
+      "message": "Voor deze virtuele wandthermostaat is nog geen volledig weekprogramma bekend; Auto is pas mogelijk nadat een weekprogramma is geschreven"
+    },
+    "virtual_no_radio": {
+      "message": "Een virtueel apparaat heeft geen radio, deze actie is dus niet mogelijk"
+    },
+    "not_virtual": {
+      "message": "Dit is geen virtueel apparaat"
+    },
+    "virtual_source_missing": {
+      "message": "De entiteit {entity} bestaat niet"
+    },
+    "virtual_source_domain": {
+      "message": "De entiteit {entity} kan niet als bron voor dit apparaat worden gebruikt"
+    },
+    "virtual_name_missing": {
+      "message": "Voer een naam in"
+    },
+    "import_file_unreadable": {
+      "message": "Het exportbestand {path} kan niet worden gelezen"
+    },
+    "import_no_week_profile": {
+      "message": "Het exportbestand {path} bevat geen weekprogramma"
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "samstag": "Zaterdag",
+        "sonntag": "Zondag",
+        "montag": "Maandag",
+        "dienstag": "Dinsdag",
+        "mittwoch": "Woensdag",
+        "donnerstag": "Donderdag",
+        "freitag": "Vrijdag",
+        "alle": "alle dagen"
+      }
+    }
+  }
+}

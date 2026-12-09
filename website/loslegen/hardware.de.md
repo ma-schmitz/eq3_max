@@ -53,7 +53,8 @@ Der MAX! Cube hat denselben Funkchip wie ein CUL. Mit **a-culfw** geflasht spric
 gleiche Textprotokoll wie der nanoCUL, nur über TCP. Vorteil: Er kann per Netzwerkkabel
 dort stehen, wo der Funk gut ist.
 
-1. **Flashen** nach der Anleitung des a-culfw-Projekts (Abschnitt MAX! Cube). Die
+1. **Flashen** mit dem Cube-Assistenten oder nach der Anleitung des a-culfw-Projekts:
+   [MAX! Cube flashen](cube-flashen.md). Die
    eQ-3-Firmware geht dabei verloren, `maxcube` und die eQ-3-Software funktionieren danach
    nicht mehr.
 2. **Ins LAN** hängen. Der Cube holt sich seine Adresse per DHCP; im Router am besten fest

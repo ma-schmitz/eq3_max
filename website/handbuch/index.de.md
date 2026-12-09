@@ -72,4 +72,5 @@ herausgefiltert.
 | `binary_sensor.eq3_max_verbunden` | Stick verbunden |
 | `sensor.eq3_max_sendezeit_1h` | Sendezeit der letzten Stunde in s (gesetzlich erlaubt: 36 s = 1 %) |
 | `sensor.eq3_max_warteschlange` | wartende Befehle |
+| `sensor.eq3_max_waermebedarf` | Wärmebedarf: am weitesten geöffnetes Ventil in %, dazu Mittel und je Bereich ([Blaupausen](blaupausen.md)) |
 | `button.eq3_max_anlernen` | öffnet das Anlernfenster für 60 s |

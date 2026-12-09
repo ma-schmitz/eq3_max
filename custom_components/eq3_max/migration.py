@@ -1,5 +1,5 @@
-"""Entity registry: our own entries, and the takeover from the predecessors homematic and
-max_cul. Entries of other integrations are only read here; they change hands in
+"""Entity registry: our own entries, and the takeover from the predecessors homematic,
+max_cul and maxcube (Home Assistant's "MAX! Cube" integration). Entries of other integrations are only read here; they change hands in
 async_take_over alone, which runs once an admin confirmed the repair listing them."""
 
 from __future__ import annotations
@@ -19,11 +19,12 @@ from .protocol.messages import DeviceType
 
 _LOGGER = logging.getLogger(__name__)
 LEGACY_DOMAIN = "max_cul"
+MAXCUBE = "maxcube"
 # Whose entities can be taken over. Never anything else: a template entity on the entity ID
 # we would like is the user's own and keeps its place (ours gets a suffix).
-PREDECESSOR_PLATFORMS = ("homematic", LEGACY_DOMAIN)
+PREDECESSOR_PLATFORMS = ("homematic", LEGACY_DOMAIN, MAXCUBE)
 # Integrations that must not be loaded while we take over (they hold the entities or the stick).
-BLOCKING_INTEGRATIONS = ("homematic", LEGACY_DOMAIN)
+BLOCKING_INTEGRATIONS = ("homematic", LEGACY_DOMAIN, MAXCUBE)
 TAKEOVER_ISSUE = "takeover"
 
 
@@ -111,6 +112,11 @@ def specs_for(device: MaxDevice) -> list[EntitySpec]:
     return []
 
 
+# maxcube's unique IDs: the serial for the thermostat and the window contact, serial_battery
+# for the battery. It has no devices in the registry, so areas sit on the entities.
+_MAXCUBE_SUFFIX = {("climate", "climate"): "", ("binary_sensor", "state"): "", ("binary_sensor", "lowbat"): "_battery"}
+
+
 def unique_id(serial: str, key: str) -> str:
     return f"{serial}_{key}"
 
@@ -146,6 +152,10 @@ def _base(reg: er.EntityRegistry, device: MaxDevice) -> str:
         entity_id = reg.async_get_entity_id(domain, "homematic", device.serial + suffix)
         if entity_id:
             return _strip(entity_id, strip)
+    for (domain, _key), suffix in _MAXCUBE_SUFFIX.items():
+        entity_id = reg.async_get_entity_id(domain, MAXCUBE, device.serial + suffix)
+        if entity_id:
+            return _strip(entity_id, suffix)
     for domain, key, strip in own_keys:
         entity_id = reg.async_get_entity_id(domain, DOMAIN, unique_id(device.serial, key))
         if entity_id:
@@ -161,7 +171,7 @@ def _area_id(hass: HomeAssistant, old_entry: er.RegistryEntry) -> str | None:
     return device.area_id if device is not None else None
 
 
-_NAME_SUFFIXES = (" STATE", " LOWBAT", " Ventil", " Fenster")
+_NAME_SUFFIXES = (" STATE", " LOWBAT", " battery", " Ventil", " Fenster")
 
 
 def _needs_name(device: MaxDevice) -> bool:
@@ -204,6 +214,9 @@ def _predecessor(reg: er.EntityRegistry, device: MaxDevice, spec: EntitySpec, ba
     old_id = reg.async_get_entity_id(spec.domain, LEGACY_DOMAIN, uid)
     if old_id is None and spec.old_suffix is not None:
         old_id = reg.async_get_entity_id(spec.domain, "homematic", device.serial + spec.old_suffix)
+    if old_id is None and (spec.domain, spec.key) in _MAXCUBE_SUFFIX:
+        suffix = _MAXCUBE_SUFFIX[(spec.domain, spec.key)]
+        old_id = reg.async_get_entity_id(spec.domain, MAXCUBE, device.serial + suffix)
     if old_id is None:
         target = f"{spec.domain}.{_suggested(base, spec)}"
         existing = reg.async_get(target)

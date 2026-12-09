@@ -65,7 +65,10 @@
         target: opts.target ?? null, measured: opts.measured ?? null, mode: opts.mode ?? null,
         hvac: opts.target != null ? "heat" : "unknown", preset: "none", valve: opts.valve ?? null,
         window_open: opts.open ?? null, battery_low: !!opts.lowbat, rf_error: false, locked: false,
-        rssi: opts.rssi ?? -60, rssi_by_radio: {}, last_seen: ago(opts.ago ?? 3),
+        rssi: opts.rssi ?? -60, rssi_by_radio: {
+          [opts.radio ?? RADIO_EG]: opts.rssi ?? -60,
+          [(opts.radio ?? RADIO_EG) === RADIO_EG ? RADIO_OG : RADIO_EG]: opts.other ?? (opts.rssi ?? -60) - 12,
+        }, last_seen: ago(opts.ago ?? 3),
         command_failed: false, config_failed: [],
       },
       links: { partners: [], pending: [] }, candidates: [], area_candidates: [], config: [],
@@ -84,11 +87,11 @@
   const ku = add("heating_thermostat", L("Küche", "Kitchen"), "eg", "climate.kueche",
     { target: 20.0, measured: 19.4, mode: "auto", valve: 41, rssi: -66, ago: 9, pending: true });
   const kf = add("shutter_contact", L("Küche Fenster", "Kitchen window"), "eg", "binary_sensor.kueche_fenster",
-    { open: true, rssi: -71, ago: 12, attrs: { device_class: "window" } });
+    { open: true, rssi: -78, other: -66, ago: 12, attrs: { device_class: "window" } });
   const hd = add("shutter_contact", L("Haustür", "Front door"), "eg", "binary_sensor.haustuer",
     { open: false, rssi: -68, ago: 25, attrs: { device_class: "door" } });
   const gt = add("shutter_contact", L("Garagentor", "Garage door"), "eg", "binary_sensor.garagentor",
-    { open: false, rssi: -79, ago: 31, lowbat: true, attrs: { device_class: "garage_door" } });
+    { open: false, rssi: -87, other: -91, ago: 31, lowbat: true, attrs: { device_class: "garage_door" } });
   const bo = add("heating_thermostat", L("Bad oben", "Bathroom upstairs"), "og", "climate.bad_oben",
     { target: 23.0, measured: 22.4, mode: "manual", valve: 30, rssi: -61, ago: 15, radio: RADIO_OG });
   const sz = add("heating_thermostat", L("Schlafzimmer", "Bedroom"), "og", "climate.schlafzimmer",
@@ -153,6 +156,8 @@
   }
 
   const panel = document.createElement("eq3-max-panel");
+  // ?rf=1: reception overview unfolded.
+  if (qs.get("rf")) panel._rfOpen = new Set(["demo"]);
   panel.narrow = !!qs.get("narrow");
   document.body.appendChild(panel);
   panel.hass = {

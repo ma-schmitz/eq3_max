@@ -29,7 +29,7 @@ def _load(name: str) -> dict[str, str]:
 
 def test_same_placeholders_in_every_language():
     source = _load("strings.json")
-    for name in ("translations/en.json", "translations/de.json"):
+    for name in ("translations/en.json", "translations/de.json", "translations/nl.json"):
         texts = _load(name)
         assert texts.keys() == source.keys(), name
         wrong = {k: (_placeholders(v), _placeholders(source[k])) for k, v in texts.items()

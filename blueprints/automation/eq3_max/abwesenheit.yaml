@@ -1,0 +1,86 @@
+blueprint:
+  name: eQ-3 MAX! – Setback while away / Absenken bei Abwesenheit
+  description: >
+    Sets the thermostats to eco when nobody is home and back when someone returns.
+    Stellt die Thermostate auf Eco, wenn niemand zu Hause ist, und zurück, sobald jemand
+    heimkommt. "Away" is the state `not_home`, `off` or `0` of the chosen entity (a person,
+    a group of persons, `zone.home` or a binary sensor).
+  domain: automation
+  source_url: https://github.com/ma-schmitz/eq3_max/blob/main/blueprints/automation/eq3_max/abwesenheit.yaml
+  input:
+    presence:
+      name: Presence / Anwesenheit
+      description: person, group, zone.home or binary_sensor
+      selector:
+        entity:
+          filter:
+            - domain: [person, group, zone, binary_sensor, input_boolean]
+    thermostats:
+      name: Thermostats / Thermostate
+      selector:
+        target:
+          entity:
+            - integration: eq3_max
+              domain: climate
+    away_after:
+      name: Away after / Abwesend nach
+      default: {minutes: 30}
+      selector:
+        duration: {}
+    on_return:
+      name: On return / Bei Rückkehr
+      default: auto
+      selector:
+        select:
+          options:
+            - label: Week program (Auto) / Wochenprogramm (Auto)
+              value: auto
+            - label: Comfort temperature / Komforttemperatur
+              value: comfort
+
+mode: restart
+
+variables:
+  on_return: !input on_return
+
+triggers:
+  - trigger: template
+    value_template: "{{ states(presence_entity) in away_states }}"
+    for: !input away_after
+    id: away
+  - trigger: template
+    value_template: "{{ states(presence_entity) not in away_states + ['unknown', 'unavailable'] }}"
+    id: home
+
+trigger_variables:
+  presence_entity: !input presence
+  away_states: ["not_home", "off", "0"]
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: away
+        sequence:
+          - action: climate.set_preset_mode
+            target: !input thermostats
+            data:
+              preset_mode: eco
+      - conditions:
+          - condition: trigger
+            id: home
+          - condition: template
+            value_template: "{{ on_return == 'auto' }}"
+        sequence:
+          - action: climate.set_hvac_mode
+            target: !input thermostats
+            data:
+              hvac_mode: auto
+      - conditions:
+          - condition: trigger
+            id: home
+        sequence:
+          - action: climate.set_preset_mode
+            target: !input thermostats
+            data:
+              preset_mode: comfort

@@ -160,6 +160,9 @@ test("room keys and translations", () => {
   assert.equal(t("de", "Boost & Ventil"), "Boost & Ventil");
   assert.equal(t("en", "{n} geändert", { n: 2 }), "2 changed");
   assert.equal(t("fr", "Fenster"), "Window");
+  assert.equal(t("nl", "Boost & Ventil"), "Boost & klep");
+  assert.equal(t("nl-BE", "{n} geändert", { n: 2 }), "2 gewijzigd");
+  assert.equal(t("nl", "nur ein Schlüssel ohne Übersetzung"), "nur ein Schlüssel ohne Übersetzung");
 });
 
 

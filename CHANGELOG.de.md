@@ -7,6 +7,42 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.12.0] – 2026-12-09
+
+### Neu
+- **Umzug vom MAX! Cube mit Original-Firmware – noch nicht an einem echten Cube erprobt,
+  Tester gesucht.** `tools/cube_export.py` liest aus dem Cube (Port 62910, nur lesend) seine
+  Funkadresse, Geräte, Räume, die Konfiguration der Thermostate und ihre Wochenprogramme und
+  schreibt die Exportdatei für „Geräte übernehmen“. Danach wird der Cube mit a-culfw geflasht
+  (oder ein nanoCUL genommen); mit derselben Zentralen-Adresse muss kein Gerät neu angelernt
+  werden. Verknüpfungen leitet das Skript aus den Räumen ab. Gebaut nach dem dokumentierten
+  Cube-Protokoll, geprüft mit den Beispieldaten von python-maxcube-api. Vor dem Flashen
+  Ergebnis prüfen: [Vom MAX! Cube](https://ma-schmitz.github.io/eq3_max/de/umstieg/cube/).
+- **Cube-Assistent zum Flashen – ebenfalls noch ungetestet:** `tools/cube_flash.py` öffnet im
+  Browser eine Seite, die durch Export, Löschen der eQ-3-Firmware (J1), Bootloader (bossac),
+  a-culfw (USB-Laufwerk) und die Prüfung im Netz führt; Firmware-ZIP per Prüfsumme kontrolliert,
+  nur auf `127.0.0.1` mit Zufallstoken. Anleitung samt Weg von Hand und Warnung vor
+  fensoft/a-culfw: [MAX! Cube flashen](https://ma-schmitz.github.io/eq3_max/de/loslegen/cube-flashen/).
+- **Entitäten der Integration „MAX! Cube“ übernehmen:** Wer bisher `maxcube:` nutzte, behält
+  Entity-IDs, Bereich, Name, Symbol, Aliasse und Labels – wie beim Umstieg von Homegear über
+  eine Reparatur, die erst nach Bestätigung etwas ändert. Solange `maxcube:` geladen ist,
+  verweigert eq3_max die Einrichtung (Reparatur „Integration „MAX! Cube“ noch aktiv“).
+- **Wärmebedarf** (`sensor.eq3_max_waermebedarf`): die am weitesten geöffnete Ventilstellung
+  aller Heizkörperthermostate in %, dazu als Attribute Mittel, Zahl offener Ventile und Bedarf
+  je Bereich. Zum Schalten von Kessel, Pelletofen oder Wärmepumpe nach Bedarf.
+- **Blaupausen** zum Importieren: Wärmeerzeuger nach Wärmebedarf (zwei Schwellen, Verzögerung,
+  Zusatzbedingung), Absenken bei Abwesenheit, Urlaub bis zu einem Enddatum.
+  [Blaupausen](https://ma-schmitz.github.io/eq3_max/de/handbuch/blaupausen/).
+- **Empfangsübersicht** auf der Seite „eQ-3 MAX!“: alle Geräte nach Empfangsstärke, die
+  schwächsten zuerst, mit „schwach“ und – bei mehreren Funkmodulen – „besser über …“, wenn ein
+  anderes Modul das Gerät deutlich besser hört als das zugeordnete.
+- **Niederländisch:** Einrichtung, Entitäten, Meldungen, die Seite „eQ-3 MAX!“, die
+  Thermostatkarte und die Dokumentation.
+
+### Dokumentation
+- Bilder der Pop-ups neu (Wochenprogramm mit Stunden- und Minutenauswahl);
+  `tools/screenshots.py` erzeugt auch die Pop-ups.
+
 ## [0.11.6] – 2026-12-08
 
 ### Neu

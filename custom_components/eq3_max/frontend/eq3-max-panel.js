@@ -3,8 +3,9 @@
 // Daten kommen ausschließlich über die WebSocket-Befehle eq3_max/*.
 
 // --- Sprache ---------------------------------------------------------------
-// Deutsch ist der Schlüssel (wie bei gettext), Englisch steht in EN. LANG folgt der
-// Sprache des Home-Assistant-Benutzers (siehe `set hass`).
+// Deutsch ist der Schlüssel (wie bei gettext), Englisch steht in EN, Niederländisch in NL
+// (fehlt dort ein Text, gilt EN). LANG folgt der Sprache des Home-Assistant-Benutzers
+// (siehe `set hass`): "de", "nl" oder sonst "en".
 
 let LANG = "de";
 
@@ -394,17 +395,367 @@ const EN = {
     "The week program of {name} differs from the wall thermostat's.",
   "Programm des Wandthermostats übernehmen": "Take over the wall thermostat's program",
   "Wochenprogramm des Wandthermostats auf {name} kopiert.": "Wall thermostat's week program copied to {name}.",
+  "Empfang": "Reception",
+  "Empfang anzeigen": "Show reception",
+  "Empfang ausblenden": "Hide reception",
+  "{n} schwach": "{n} weak",
+  "schwach": "weak",
+  "gut": "good",
+  "besser über {radio}": "better via {radio}",
+  "Noch keine Empfangswerte.": "No reception values yet.",
+  "Schwach heißt: unter −85 dBm am besten Modul. Abhilfe: das Funkmodul höher und mittiger aufstellen, weg von Metall, oder ein zweites Funkmodul in die Nähe der schwachen Geräte.": "Weak means: below −85 dBm at the best module. Remedy: place the radio module higher and more central, away from metal, or put a second radio module near the weak devices.",
+  "„besser über …“: Ein anderes Modul hört das Gerät mindestens 6 dB besser als das zugeordnete. Im Gerät unter „Funkmodul“ umstellen; das sendet nichts und braucht kein Neuanlernen.": "“better via …”: another module hears the device at least 6 dB better than the assigned one. Switch it in the device under “Radio module”; this sends nothing and needs no new pairing.",
+};
+
+// Niederländisch (nl): gleiche deutsche Schlüssel; was fehlt, kommt aus EN.
+const NL = {
+  "Automatik": "Auto",
+  "Manuell": "Handmatig",
+  "Temporär": "Tijdelijk",
+  "Boost": "Boost",
+  "Abwesend": "Afwezig",
+  "Aus": "Uit",
+  "Homegear": "Homegear",
+  "Werksvorgabe": "Fabrieksinstelling",
+  "gemeldet": "gemeld",
+  "unbekannt": "onbekend",
+  "gesetzt": "ingesteld",
+  "ausstehend": "in behandeling",
+  "wartet auf Gerät": "wacht op apparaat",
+  "fehlgeschlagen": "mislukt",
+  "fehlgeschlagen (abgelehnt)": "mislukt (geweigerd)",
+  "abgelehnt": "geweigerd",
+  "einseitig": "eenzijdig",
+  "wartet auf Fensterkontakt – bitte Anlerntaste kurz drücken (oder Fenster öffnen und schließen)": "wacht op raamcontact – druk kort op de inleerknop (of open en sluit het raam)",
+  "wartet auf Eco-Taster – bitte Taster einmal drücken (oder Anlerntaste)": "wacht op eco-schakelaar – druk één keer op de schakelaar (of op de inleerknop)",
+  "Fensterkontakte hören nur kurz zu. Am sichersten kommt eine Änderung an, wenn die Anlerntaste des Kontakts kurz gedrückt wird (LED blinkt, er bleibt angelernt). Fenster öffnen und schließen reicht nur, wenn der Kontakt schon mit einem Thermostat verknüpft ist.": "Raamcontacten luisteren maar kort. Een wijziging komt het betrouwbaarst aan als de inleerknop van het contact kort wordt ingedrukt (led knippert, het blijft ingeleerd). Het raam openen en sluiten werkt alleen als het contact al met een thermostaat gekoppeld is.",
+  "Eco-Taster hören nur kurz nach dem eigenen Senden zu: Änderungen gehen erst raus, wenn der Taster einmal gedrückt wird (oder die Anlerntaste).": "Eco-schakelaars luisteren alleen kort nadat ze zelf iets hebben verzonden: wijzigingen gaan pas de deur uit als de schakelaar één keer wordt ingedrukt (of de inleerknop).",
+  "Cube": "Cube",
+  "Heizkörperthermostat": "Radiatorthermostaat",
+  "Heizkörperthermostat+": "Radiatorthermostaat+",
+  "Wandthermostat": "Wandthermostaat",
+  "Fensterkontakt": "Raamcontact",
+  "Eco-Taster": "Eco-schakelaar",
+  "Zwischenstecker (noch nicht unterstützt)": "Tussenstekker (nog niet ondersteund)",
+  "Unbekannt": "Onbekend",
+  "Temperaturen": "Temperaturen",
+  "Ventil": "Klep",
+  "Komforttemperatur": "Comforttemperatuur",
+  "Eco-Temperatur": "Eco-temperatuur",
+  "Maximaltemperatur": "Maximumtemperatuur",
+  "Minimaltemperatur": "Minimumtemperatuur",
+  "Temperatur-Offset": "Temperatuurcorrectie",
+  "Fenster-auf-Temperatur": "Raam-open-temperatuur",
+  "Fenster-auf-Dauer": "Raam-open-duur",
+  "Boost-Dauer": "Boostduur",
+  "Boost-Ventilstellung": "Boost-klepstand",
+  "Entkalkung Tag": "Ontkalking dag",
+  "Anzeige": "Display",
+  "Soll-Temperatur": "Doeltemperatuur",
+  "Ist-Temperatur": "Huidige temperatuur",
+  "Entkalkung Stunde": "Ontkalking uur",
+  "Ventil maximal": "Klep maximaal",
+  "Ventil-Offset": "Klepcorrectie",
+  "Montag": "Maandag",
+  "Dienstag": "Dinsdag",
+  "Mittwoch": "Woensdag",
+  "Donnerstag": "Donderdag",
+  "Freitag": "Vrijdag",
+  "Samstag": "Zaterdag",
+  "Sonntag": "Zondag",
+  "nie gemeldet": "nooit gemeld",
+  "gerade eben": "zojuist",
+  "vor {n} s": "{n} s geleden",
+  "vor {n} min": "{n} min geleden",
+  "vor {n} h": "{n} u geleden",
+  "vor 1 Tag": "1 dag geleden",
+  "vor {n} Tagen": "{n} dagen geleden",
+  "kein Empfang bekannt": "geen ontvangst bekend",
+  "Hauptmodul": "Hoofdmodule",
+  "Funkmodul": "Radiomodule",
+  "Ohne Bereich": "Zonder ruimte",
+  "Anordnen": "Ordenen",
+  "Fertig": "Klaar",
+  "Reihenfolge der Bereiche und Geräte ändern": "Volgorde van ruimtes en apparaten wijzigen",
+  "Bereich einklappen": "Ruimte inklappen",
+  "Bereich aufklappen": "Ruimte uitklappen",
+  "nach oben": "omhoog",
+  "nach unten": "omlaag",
+  "nach vorn": "naar voren",
+  "nach hinten": "naar achteren",
+  "Reihenfolge zurücksetzen": "Volgorde herstellen",
+  "Reihenfolge konnte nicht gespeichert werden: {error}": "De volgorde kon niet worden opgeslagen: {error}",
+  "Anlernen läuft … {n} s": "Inleren loopt … {n} s",
+  "Menü": "Menu",
+  "Fehler: {error}": "Fout: {error}",
+  "Lade …": "Laden …",
+  "Keine eQ-3-MAX!-Integration eingerichtet.": "Geen eQ-3 MAX!-integratie ingesteld.",
+  "{title}: Integration nicht geladen (Zustand „{state}“).": "{title}: integratie niet geladen (status ‘{state}’).",
+  "Noch keine Geräte angelernt.": "Nog geen apparaten ingeleerd.",
+  "Sendezeit der letzten Stunde (Grenze {limit} s)": "Zendtijd van het afgelopen uur (grens {limit} s)",
+  "Sendezeit": "Zendtijd",
+  "1 Gerät": "1 apparaat",
+  "{n} Geräte": "{n} apparaten",
+  "verbunden": "verbonden",
+  "nicht alle verbunden": "niet alle verbonden",
+  "getrennt": "verbroken",
+  "Neue Geräte 60 s lang annehmen": "Nieuwe apparaten 60 s lang accepteren",
+  "Funkmodul nicht verbunden": "Radiomodule niet verbonden",
+  "{serial} ({address}) möchte sich anlernen, ist aber noch an einer anderen Zentrale ({central}) angelernt. Gerät auf Werkseinstellungen zurücksetzen (Batterien raus, alle Tasten gedrückt halten, Batterien rein bis „rES“) und erneut anlernen.": "{serial} ({address}) wil worden ingeleerd, maar is nog aan een andere centrale ({central}) ingeleerd. Zet het apparaat terug naar de fabrieksinstellingen (batterijen eruit, alle knoppen ingedrukt houden, batterijen erin tot ‘rES’) en leer het opnieuw in.",
+  "Anlernen 60 s geöffnet – jetzt am Gerät die Anlerntaste drücken.": "Inleren 60 s geopend – druk nu op de inleerknop van het apparaat.",
+  "Anlernen (60 s)": "Inleren (60 s)",
+  "Funkmodul fürs Anlernen": "Radiomodule voor het inleren",
+  "alle Funkmodule": "alle radiomodules",
+  "Warteschlange {queue}": "Wachtrij {queue}",
+  "Warteschlange anzeigen": "Wachtrij tonen",
+  "Warteschlange ausblenden": "Wachtrij verbergen",
+  "Die Warteschlange ist leer.": "De wachtrij is leeg.",
+  "wird gesendet": "wordt verzonden",
+  "wartet": "wacht",
+  "{n}. Versuch": "poging {n}",
+  "Sollwert / Betriebsart": "Doeltemperatuur / modus",
+  "Wochenprogramm": "Weekprogramma",
+  "Wochenprogramm {day}": "Weekprogramma {day}",
+  "Aufwecken": "Wekken",
+  "Gruppen-ID": "Groeps-ID",
+  "Verknüpfung": "Koppeling",
+  "Verknüpfung mit {name}": "Koppeling met {name}",
+  "Temperatur-Einstellungen": "Temperatuurinstellingen",
+  "Ventil-Einstellungen": "Klepinstellingen",
+  "Uhrzeit": "Tijd",
+  "Antwort an das Gerät": "Antwoord aan het apparaat",
+  "Werksreset": "Fabrieksreset",
+  "Befehl": "Opdracht",
+  "Die Sendezeit ist aufgebraucht (1-%-Regel); Befehle gehen hinaus, sobald wieder Zeit frei ist.": "De zendtijd is op (1%-regel); opdrachten gaan de deur uit zodra er weer tijd vrij is.",
+  "wartet auf Sendezeit": "wacht op zendtijd",
+  "Funkmodul wartet auf Sendezeit": "radiomodule wacht op zendtijd",
+  "Das Funkmodul selbst nimmt gerade nichts an: Seine Firmware hält die 1-%-Regel (36 s je Stunde) ein. Die Einstellung „Sendezeit begrenzen“ ändert daran nichts; Befehle gehen hinaus, sobald das Modul wieder sendet.": "De radiomodule zelf neemt op dit moment niets aan: zijn firmware houdt zich aan de 1%-regel (36 s per uur). De instelling ‘Zendtijd begrenzen’ verandert daar niets aan; opdrachten gaan de deur uit zodra de module weer zendt.",
+  " Das Funkmodul selbst nimmt gerade nichts an (1-%-Regel in seiner Firmware); je Telegramm kann das zwei Minuten dauern, eine ganze Woche eine Viertelstunde und mehr.": " De radiomodule zelf neemt op dit moment niets aan (1%-regel in zijn firmware); per telegram kan dat twee minuten duren, voor een hele week een kwartier en meer.",
+  "Netzwerk": "Netwerk",
+  "USB": "USB",
+  "Thermostate": "Thermostaten",
+  "heizt gerade": "verwarmt nu",
+  "heizen gerade": "verwarmen nu",
+  "Fenster offen": "Ramen open",
+  "Batterie schwach": "Batterij zwak",
+  "auffällig": "vragen aandacht",
+  "nicht quittiert": "niet bevestigd",
+  "Funkfehler": "Radiofout",
+  "Sollwert": "Doeltemperatuur",
+  "Ventilöffnung": "Klepopening",
+  "offen": "open",
+  "geschlossen": "dicht",
+  "Taster für Automatik und Eco": "Schakelaar voor auto en eco",
+  "Batterie": "Batterij",
+  "schwach": "zwak",
+  "Empfangsstärke": "Signaalsterkte",
+  "zuletzt gemeldet": "laatst gemeld",
+  "Verknüpfungen": "Koppelingen",
+  "Konfiguration": "Configuratie",
+  "Zurück": "Terug",
+  "Zurück zur Übersicht": "Terug naar het overzicht",
+  "Funkmodul {name}": "Radiomodule {name}",
+  "Seriennummer {serial} · Adresse {address}": "Serienummer {serial} · adres {address}",
+  " · Firmware {firmware}": " · firmware {firmware}",
+  "Schließen": "Sluiten",
+  "Punkt {n}: Temperatur muss zwischen 4,5 und 30,5 °C in 0,5-Schritten liegen": "Punt {n}: temperatuur moet tussen 4,5 en 30,5 °C liggen, in stappen van 0,5",
+  "Punkt {n}: Bis-Uhrzeit fehlt (hh:mm)": "Punt {n}: eindtijd ontbreekt (hh:mm)",
+  "Punkt {n}: Bis-Uhrzeit in 5-Minuten-Schritten": "Punt {n}: eindtijd in stappen van 5 minuten",
+  "Punkt {n}: Bis-Uhrzeiten müssen aufsteigend sein": "Punt {n}: eindtijden moeten oplopen",
+  "Punkt {n}: nur der letzte Punkt gilt bis 24:00": "Punt {n}: alleen het laatste punt geldt tot 24:00",
+  "Wird geschrieben – noch offen: {days}.": "Wordt geschreven – nog open: {days}.",
+  " Das Funkmodul wartet gerade auf Sendezeit (1-%-Regel); je Telegramm kann das zwei Minuten dauern, eine ganze Woche eine Viertelstunde und mehr.": " De radiomodule wacht op dit moment op zendtijd (1%-regel); per telegram kan dat twee minuten duren, voor een hele week een kwartier en meer.",
+  " Die Seite muss dafür nicht offen bleiben.": " De pagina hoeft daarvoor niet open te blijven.",
+  "Letztes Schreiben abgebrochen: ": "Laatste schrijfactie afgebroken: ",
+  " Nicht geschrieben: {days}.": " Niet geschreven: {days}.",
+  "{temperature} °C bis {until}": "{temperature} °C tot {until}",
+  "wird geschrieben …": "wordt geschreven …",
+  "nicht geschrieben": "niet geschreven",
+  "In den Editor": "Naar de editor",
+  "keinen": "geen",
+  "alle": "alle",
+  "Temperatur Punkt {n}": "Temperatuur punt {n}",
+  "bis 24:00": "tot 24:00",
+  "Bis-Uhrzeit Punkt {n}": "Eindtijd punt {n}",
+  "bis": "tot",
+  "Punkt entfernen": "Punt verwijderen",
+  "Punkt {n} entfernen": "Punt {n} verwijderen",
+  "Punkt hinzufügen": "Punt toevoegen",
+  "Schreiben": "Schrijven",
+  "Wochenprogramm von {name} geschrieben: {days}.": "Weekprogramma van {name} geschreven: {days}.",
+  "Wochenprogramm von {name} kopiert auf {targets}.": "Weekprogramma van {name} gekopieerd naar {targets}.",
+  "wird kopiert …": "wordt gekopieerd …",
+  "Kopieren": "Kopiëren",
+  "Feste Temperatur": "Vaste temperatuur",
+  "Abbrechen": "Annuleren",
+  "Auftrag abbrechen": "Opdracht annuleren",
+  "Verwirft den offenen Auftrag, ohne etwas an die Geräte zu senden.": "Verwerpt de openstaande opdracht zonder iets naar de apparaten te sturen.",
+  "Auftrag für {name} abgebrochen.": "Opdracht voor {name} geannuleerd.",
+  "Funkmodul umbenennen": "Radiomodule hernoemen",
+  "Name des Funkmoduls": "Naam van de radiomodule",
+  "Speichern": "Opslaan",
+  "Funkmodul heißt jetzt „{name}“ – die Integration lädt neu.": "De radiomodule heet nu ‘{name}’ – de integratie wordt opnieuw geladen.",
+  "Löschen": "Wissen",
+  "Ein Thermostat hat immer ein Programm. Löschen heißt deshalb: ein neues schreiben, auf alle sieben Tage.": "Een thermostaat heeft altijd een programma. Wissen betekent daarom: een nieuw programma schrijven, voor alle zeven dagen.",
+  "Werksprogramm": "Fabrieksprogramma",
+  "Mo–Fr 17 °C bis 06:00, 21 °C bis 09:00, 17 °C bis 17:00, 21 °C bis 23:00, 17 °C bis 24:00 · Sa/So 17 °C bis 06:00, 21 °C bis 22:00, 17 °C bis 24:00": "Ma–Vr 17 °C tot 06:00, 21 °C tot 09:00, 17 °C tot 17:00, 21 °C tot 23:00, 17 °C tot 24:00 · Za/Zo 17 °C tot 06:00, 21 °C tot 22:00, 17 °C tot 24:00",
+  "Werksprogramm schreiben": "Fabrieksprogramma schrijven",
+  "Werksprogramm auf {name} schreiben? Alle sieben Tage werden überschrieben (sieben Telegramme).": "Fabrieksprogramma naar {name} schrijven? Alle zeven dagen worden overschreven (zeven telegrammen).",
+  "Werksprogramm auf {name} geschrieben.": "Fabrieksprogramma naar {name} geschreven.",
+  "ein Punkt bis 24:00, jeden Tag dieselbe Temperatur": "één punt tot 24:00, elke dag dezelfde temperatuur",
+  "Temperatur 4,5 bis 30,5 °C in 0,5-Schritten": "Temperatuur 4,5 tot 30,5 °C in stappen van 0,5",
+  "Feste Temperatur schreiben": "Vaste temperatuur schrijven",
+  "{temperature} °C den ganzen Tag auf {name} schreiben? Alle sieben Tage werden überschrieben (sieben Telegramme).": "De hele dag {temperature} °C naar {name} schrijven? Alle zeven dagen worden overschreven (zeven telegrammen).",
+  "{temperature} °C auf {name} geschrieben.": "{temperature} °C naar {name} geschreven.",
+  "Das Gerät folgt dem Wochenprogramm im Modus Automatik. Es meldet sein Programm nicht; gezeigt werden die Tage, die es zuletzt quittiert hat.": "Het apparaat volgt het weekprogramma in de modus Auto. Het meldt zijn programma niet; getoond worden de dagen die het het laatst heeft bevestigd.",
+  "Gespeichert": "Opgeslagen",
+  "Jeder Punkt gilt bis zu seiner Uhrzeit (5-Minuten-Schritte), der letzte bis 24:00. Bis zu 13 Punkte je Tag.": "Elk punt geldt tot zijn tijd (stappen van 5 minuten), het laatste tot 24:00. Tot 13 punten per dag.",
+  "Je Tag ein bis zwei Telegramme. Geschrieben wird im Hintergrund, auch wenn die Seite geschlossen wird.": "Eén à twee telegrammen per dag. Er wordt op de achtergrond geschreven, ook als de pagina wordt gesloten.",
+  "Uhr des Geräts": "Klok van het apparaat",
+  "Uhr stellen": "Klok instellen",
+  "Das Gerät schaltet sein Wochenprogramm nach seiner eigenen Uhr. Gestellt wird sie auf die Zeit von Home Assistant; das Gerät quittiert.": "Het apparaat schakelt zijn weekprogramma volgens zijn eigen klok. Die wordt ingesteld op de tijd van Home Assistant; het apparaat bevestigt.",
+  "Uhr von {name} gestellt.": "Klok van {name} ingesteld.",
+  "wird gestellt …": "wordt ingesteld …",
+  "Uhr jetzt stellen": "Klok nu instellen",
+  "Auf andere Thermostate kopieren": "Naar andere thermostaten kopiëren",
+  "ganzer Bereich": "hele ruimte",
+  "Mit einem Thermostat verknüpfte Thermostate des Raums bekommen das Programm automatisch mit; je Raum reicht dann ein Gerät.": "Thermostaten van de kamer die met een thermostaat gekoppeld zijn, krijgen het programma automatisch mee; per kamer is dan één apparaat genoeg.",
+  "Erst ein Programm schreiben, dann lässt es sich kopieren.": "Schrijf eerst een programma, dan kan het worden gekopieerd.",
+  "Alle Funkmodule nutzen dieselbe Zentralen-Adresse. Das zugeordnete Modul sendet die Befehle an das Gerät, empfangen wird über alle. Umstellen sendet nichts an das Gerät und braucht kein Neuanlernen.": "Alle radiomodules gebruiken hetzelfde centrale-adres. De toegewezen module stuurt de opdrachten naar het apparaat, ontvangen gebeurt via alle modules. Omschakelen stuurt niets naar het apparaat en vereist geen nieuwe inleerprocedure.",
+  "nicht gehört": "niet gehoord",
+  "bester Empfang": "beste ontvangst",
+  "zugeordnet": "toegewezen",
+  "Funkmodul ist gerade nicht verbunden": "Radiomodule is op dit moment niet verbonden",
+  "{name} sendet jetzt über {radio}.": "{name} zendt nu via {radio}.",
+  "Zuordnen": "Toewijzen",
+  "Empfangswerte stammen aus den letzten Telegrammen des Geräts. Ein Modul, das das Gerät nie gehört hat, erreicht es vermutlich auch beim Senden nicht.": "De ontvangstwaarden komen uit de laatste telegrammen van het apparaat. Een module die het apparaat nooit heeft gehoord, bereikt het waarschijnlijk ook niet bij het zenden.",
+  "Verknüpfung mit {name} beauftragt.": "Koppeling met {name} aangevraagd.",
+  "Lösen von {name} beauftragt.": "Ontkoppelen van {name} aangevraagd.",
+  "verknüpft": "gekoppeld",
+  "Lösen": "Ontkoppelen",
+  "Erneut senden": "Opnieuw verzenden",
+  "Verknüpfen": "Koppelen",
+  "{what}: {text}": "{what}: {text}",
+  "Partner auswählen": "Partner kiezen",
+  "Partner auswählen …": "Partner kiezen …",
+  "kein weiteres Gerät möglich": "geen apparaat meer mogelijk",
+  "Keine Verknüpfungen.": "Geen koppelingen.",
+  "Bereich": "Ruimte",
+  "Bereich des Geräts in Home Assistant": "Ruimte van het apparaat in Home Assistant",
+  "Bereich gesetzt: {name}": "Ruimte ingesteld: {name}",
+  "Mit allen Geräten im Bereich verknüpfen ({n})": "Met alle apparaten in de ruimte koppelen ({n})",
+  "Verknüpft dieses Gerät mit allen passenden Geräten, die in Home Assistant im selben Bereich stehen.": "Koppelt dit apparaat met alle geschikte apparaten die in Home Assistant in dezelfde ruimte staan.",
+  "Diese Verknüpfungen werden beauftragt:": "Deze koppelingen worden aangevraagd:",
+  "{n} Verknüpfungen beauftragt.": "{n} koppelingen aangevraagd.",
+  "Temperatur für die Komfort-Taste am Gerät und das Preset „Komfort“. Gilt für den ganzen Raum.": "Temperatuur voor de comforttoets op het apparaat en de preset ‘Comfort’. Geldt voor de hele kamer.",
+  "Absenktemperatur für die Eco-Taste, den Eco-Taster und das Preset „Eco“. Gilt für den ganzen Raum.": "Verlaagde temperatuur voor de eco-toets, de eco-schakelaar en de preset ‘Eco’. Geldt voor de hele kamer.",
+  "Höchster Sollwert, der sich am Gerät einstellen lässt.": "Hoogste doeltemperatuur die op het apparaat in te stellen is.",
+  "Niedrigster Sollwert, der sich am Gerät einstellen lässt.": "Laagste doeltemperatuur die op het apparaat in te stellen is.",
+  "Korrigiert die gemessene Temperatur, z. B. −1 K, wenn das Thermostat direkt am Heizkörper zu warm misst.": "Corrigeert de gemeten temperatuur, bijv. −1 K als de thermostaat direct bij de radiator te warm meet.",
+  "Sollwert, solange ein Fenster offen ist – über einen Fensterkontakt oder die eigene Erkennung des Thermostats.": "Doeltemperatuur zolang een raam open is – via een raamcontact of de eigen detectie van de thermostaat.",
+  "So lange gilt die Fenster-auf-Temperatur, wenn das Thermostat selbst einen Temperatursturz erkennt. 0 = eigene Erkennung aus (ein Fensterkontakt wirkt weiter).": "Zo lang geldt de raam-open-temperatuur als de thermostaat zelf een temperatuurval detecteert. 0 = eigen detectie uit (een raamcontact werkt nog wel).",
+  "Wie lange Boost das Ventil weit öffnet. Der Wandthermostat zählt seine Anzeige danach herunter.": "Hoe lang boost de klep wijd opent. De wandthermostaat telt zijn display daarmee af.",
+  "Ventilöffnung während Boost.": "Klepopening tijdens boost.",
+  "Wochentag der Ventilfahrt gegen Festsitzen (Entkalkung).": "Weekdag van de klepbeweging tegen vastzitten (ontkalking).",
+  "Uhrzeit der wöchentlichen Ventilfahrt.": "Tijdstip van de wekelijkse klepbeweging.",
+  "Größte Ventilöffnung – begrenzt die Heizleistung dieses Heizkörpers.": "Grootste klepopening – begrenst het verwarmingsvermogen van deze radiator.",
+  "Verschiebt die Ventilstellung, z. B. bei Ventilen, die erst spät öffnen.": "Verschuift de klepstand, bijv. bij kleppen die pas laat openen.",
+  "Was das Display des Wandthermostats zeigt. Am Gerät ist das Menü gesperrt, solange es an einer Zentrale hängt.": "Wat het display van de wandthermostaat toont. Op het apparaat is het menu vergrendeld zolang het aan een centrale is ingeleerd.",
+  "Der Heizkörper meldet seine Ist-Temperatur nur, wenn sich bei ihm etwas ändert. eq3_max stößt ihn in diesem Abstand an (Sollwert +0,5 °C bis zur Meldung, etwa 1 min, dann zurück). Kostet zwei Telegramme und etwas Batterie; ausgelassen, wenn er von selbst gemeldet hat.": "De radiator meldt zijn huidige temperatuur alleen als er bij hem iets verandert. eq3_max geeft hem met deze tussenpoos een duwtje (doeltemperatuur +0,5 °C tot de melding, ongeveer 1 min, daarna terug). Kost twee telegrammen en wat batterij; wordt overgeslagen als hij uit zichzelf heeft gemeld.",
+  "Ist-Temperatur abfragen": "Huidige temperatuur opvragen",
+  "aus": "uit",
+  "alle 15 min": "elke 15 min",
+  "alle 30 min": "elke 30 min",
+  "stündlich": "elk uur",
+  "alle 2 Stunden": "elke 2 uur",
+  "alle 4 Stunden": "elke 4 uur",
+  "Abfrage: {value}": "Opvragen: {value}",
+  "Erklärung": "Uitleg",
+  "keine": "geen",
+  "Setzen": "Instellen",
+  "Entfernen": "Verwijderen",
+  "Für den Raum vergeben": "Voor de kamer toewijzen",
+  "Für diesen Raum ist noch kein vollständiges Wochenprogramm bekannt. Er läuft deshalb manuell; Automatik ist möglich, sobald hier ein Wochenprogramm geschrieben wurde.": "Voor deze kamer is nog geen volledig weekprogramma bekend. Hij loopt daarom handmatig; Auto is mogelijk zodra hier een weekprogramma is geschreven.",
+  "Wochenprogramm festlegen": "Weekprogramma vastleggen",
+  "Die Thermostate dieses Raums haben keine gemeinsame Gruppe; die Temperatur geht an jedes einzeln (je Thermostat etwa 13 s Sendezeit je Stunde), und zeitweise regeln sie auf den eigenen Fühler. Eine gemeinsame Gruppe behebt das.": "De thermostaten van deze kamer hebben geen gemeenschappelijke groep; de temperatuur gaat naar elk afzonderlijk (per thermostaat ongeveer 13 s zendtijd per uur), en af en toe regelen ze op hun eigen sensor. Een gemeenschappelijke groep lost dat op.",
+  "Das Thermostat dieses Raums hat keine Gruppen-ID; die Temperatur wird einzeln an es gesendet. Mit einer Gruppen-ID geht sie an die Gruppe, und später verknüpfte Thermostate kommen dazu.": "De thermostaat van deze kamer heeft geen groeps-ID; de temperatuur wordt er rechtstreeks naartoe gestuurd. Met een groeps-ID gaat ze naar de groep, en later gekoppelde thermostaten komen erbij.",
+  "Die Thermostate dieses Raums sind an verschiedenen Funkmodulen; die Temperatur geht an jedes einzeln (je Thermostat etwa 13 s Sendezeit je Stunde), und zeitweise regeln sie auf den eigenen Fühler. Eine Gruppe hilft hier nicht – dafür müssten alle am selben Funkmodul sein.": "De thermostaten van deze kamer hangen aan verschillende radiomodules; de temperatuur gaat naar elk afzonderlijk (per thermostaat ongeveer 13 s zendtijd per uur), en af en toe regelen ze op hun eigen sensor. Een groep helpt hier niet – daarvoor zouden ze allemaal aan dezelfde radiomodule moeten hangen.",
+  "Gruppen-ID {group} gesendet – wartet auf Quittung.": "Groeps-ID {group} verzonden – wacht op bevestiging.",
+  "Gruppen-ID entfernt – wartet auf Quittung.": "Groeps-ID verwijderd – wacht op bevestiging.",
+  "Raum bekommt Gruppen-ID {group} ({n} Geräte) – wartet auf Quittung.": "Kamer krijgt groeps-ID {group} ({n} apparaten) – wacht op bevestiging.",
+  "Geräte einer Gruppe übernehmen Stellbefehle gemeinsam. „Für den Raum vergeben“ gibt diesem Thermostat und den mit ihm verknüpften Thermostaten eine gemeinsame freie ID (1–255) und entfernt sie bei allen anderen.": "Apparaten in één groep voeren stelopdrachten samen uit. ‘Voor de kamer toewijzen’ geeft deze thermostaat en de thermostaten die ermee gekoppeld zijn één gemeenschappelijke vrije ID (1–255) en verwijdert die bij alle andere.",
+  "Partner hinzufügen": "Partner toevoegen",
+  "Zur Auswahl stehen nur Geräte, die sich mit diesem verknüpfen lassen und noch nicht verknüpft oder beauftragt sind.": "Er worden alleen apparaten aangeboden die met dit apparaat te koppelen zijn en nog niet gekoppeld of aangevraagd zijn.",
+  "Das Gerät übernimmt nur ganze Sätze: Werte ändern und den Satz mit einem Klick senden. Gezeigt wird der zuletzt quittierte Wert; „ausstehend“ heißt gesendet, aber noch nicht quittiert.": "Het apparaat accepteert alleen volledige sets: wijzig waarden en verstuur de set met één klik. Getoond wordt de laatst bevestigde waarde; ‘in behandeling’ betekent verzonden, maar nog niet bevestigd.",
+  "ausstehend: {value}": "in behandeling: {value}",
+  "quittiert: {value}": "bevestigd: {value}",
+  "{min} … {max}, Schritt {step}": "{min} … {max}, stap {step}",
+  "Satz ausstehend": "Set in behandeling",
+  "nicht quittiert – wird beim nächsten Melden erneut gesendet": "niet bevestigd – wordt bij de volgende melding opnieuw verzonden",
+  "Verwerfen": "Verwerpen",
+  "Satz senden": "Set verzenden",
+  "Wert muss zwischen {min} und {max} in Schritten von {step} liegen": "Waarde moet tussen {min} en {max} liggen, in stappen van {step}",
+  "{n} geändert": "{n} gewijzigd",
+  "Satz „{title}“ an {name} senden:": "Set ‘{title}’ naar {name} verzenden:",
+  "Mit dem Satz gehen diese angenommenen Werksvorgaben mit (am Gerät nie gelesen):": "Met de set gaan deze aangenomen fabrieksinstellingen mee (nooit van het apparaat gelezen):",
+  "Alle übrigen Werte des Satzes sind bekannt.": "Alle overige waarden van de set zijn bekend.",
+  "Senden": "Verzenden",
+  "Satz „{title}“ gesendet – wartet auf Quittung.": "Set ‘{title}’ verzonden – wacht op bevestiging.",
+  " Werksvorgaben mitgesendet: {labels}.": " Fabrieksinstellingen meegestuurd: {labels}.",
+  "Virtuelles Gerät anlegen": "Virtueel apparaat aanmaken",
+  "Ein virtuelles Gerät tritt gegenüber den Thermostaten wie ein MAX!-Gerät auf und bekommt seine Werte von einer Entität aus Home Assistant.": "Een virtueel apparaat gedraagt zich tegenover de thermostaten als een MAX!-apparaat en krijgt zijn waarden van een entiteit in Home Assistant.",
+  "Art": "Soort",
+  "Name": "Naam",
+  "Quelle": "Bron",
+  "Entität suchen …": "Entiteit zoeken …",
+  "Keine passende Entität gefunden.": "Geen passende entiteit gevonden.",
+  "Bitte eine Entität aus der Liste wählen.": "Kies een entiteit uit de lijst.",
+  "Quelle: ein binärer Sensor; an heißt offen.": "Bron: een binaire sensor; aan betekent open.",
+  "Quelle: ein Temperatursensor; sein Wert geht als Ist-Temperatur an die verknüpften Thermostate.": "Bron: een temperatuursensor; zijn waarde gaat als huidige temperatuur naar de gekoppelde thermostaten.",
+  "Kostet etwa 13 s der 36 s Sendezeit je Stunde; ein Funkmodul reicht für zwei virtuelle Wandthermostate. Läuft Home Assistant nicht, antwortet niemand für das virtuelle Wandthermostat.": "Kost ongeveer 13 s van de 36 s zendtijd per uur; één radiomodule is genoeg voor twee virtuele wandthermostaten. Als Home Assistant niet draait, antwoordt niemand voor de virtuele wandthermostaat.",
+  "Anlegen": "Aanmaken",
+  "„{name}“ angelegt – die Integration lädt neu.": "‘{name}’ aangemaakt – de integratie wordt opnieuw geladen.",
+  "virtuell": "virtueel",
+  "Quelle nicht verfügbar": "Bron niet beschikbaar",
+  "wird entfernt": "wordt verwijderd",
+  "Virtuelles Gerät": "Virtueel apparaat",
+  "Ändern": "Wijzigen",
+  "Quelle von {name}: {source}": "Bron van {name}: {source}",
+  "Quelle von {name}": "Bron van {name}",
+  "Die Quelle meldet gerade keinen verwertbaren Wert; das Gerät sendet so lange nichts.": "De bron meldt op dit moment geen bruikbare waarde; zolang verzendt het apparaat niets.",
+  "Entfernen löst zuerst alle Verknüpfungen; das Gerät verschwindet, sobald die verknüpften Geräte das quittiert haben.": "Verwijderen ontkoppelt eerst alle partners; het apparaat verdwijnt zodra de gekoppelde apparaten dat hebben bevestigd.",
+  "„{name}“ entfernen? Die verknüpften Geräte bekommen zuerst den Auftrag, die Verknüpfung zu lösen.": "‘{name}’ verwijderen? De gekoppelde apparaten krijgen eerst de opdracht de koppeling op te heffen.",
+  "„{name}“ entfernt.": "‘{name}’ verwijderd.",
+  "Wird entfernt, sobald alle verknüpften Geräte das Lösen quittiert haben.": "Wordt verwijderd zodra alle gekoppelde apparaten het ontkoppelen hebben bevestigd.",
+  "Trotzdem entfernen": "Toch verwijderen",
+  "Ein Thermostat, das die Verknüpfung noch kennt, sendet danach ins Leere und kann bis zu einer Stunde verstummen.": "Een thermostaat die de koppeling nog kent, zendt daarna in het niets en kan tot een uur lang zwijgen.",
+  "{contact} ist mit {thermostat} verknüpft, aber nicht mit diesem Wandthermostat. Damit es bei offenem Fenster die Fenster-auf-Temperatur sendet, den Kontakt auch hier verknüpfen.": "{contact} is gekoppeld met {thermostat}, maar niet met deze wandthermostaat. Koppel het contact ook hier, zodat de wandthermostaat bij een open raam de raam-open-temperatuur verzendt.",
+  "Das Wochenprogramm von {name} weicht von dem des Wandthermostats ab.": "Het weekprogramma van {name} wijkt af van dat van de wandthermostaat.",
+  "Programm des Wandthermostats übernehmen": "Programma van de wandthermostaat overnemen",
+  "Wochenprogramm des Wandthermostats auf {name} kopiert.": "Weekprogramma van de wandthermostaat naar {name} gekopieerd.",
+  "Empfang": "Ontvangst",
+  "Empfang anzeigen": "Ontvangst tonen",
+  "Empfang ausblenden": "Ontvangst verbergen",
+  "{n} schwach": "{n} zwak",
+  "schwach": "zwak",
+  "gut": "goed",
+  "besser über {radio}": "beter via {radio}",
+  "Noch keine Empfangswerte.": "Nog geen ontvangstwaarden.",
+  "Schwach heißt: unter −85 dBm am besten Modul. Abhilfe: das Funkmodul höher und mittiger aufstellen, weg von Metall, oder ein zweites Funkmodul in die Nähe der schwachen Geräte.": "Zwak betekent: onder −85 dBm bij de beste module. Oplossing: de radiomodule hoger en centraler plaatsen, weg van metaal, of een tweede radiomodule bij de zwakke apparaten zetten.",
+  "„besser über …“: Ein anderes Modul hört das Gerät mindestens 6 dB besser als das zugeordnete. Im Gerät unter „Funkmodul“ umstellen; das sendet nichts und braucht kein Neuanlernen.": "‘beter via …’: een andere module hoort het apparaat minstens 6 dB beter dan de toegewezen module. Wijzig dit bij het apparaat onder ‘Radiomodule’; er wordt niets verzonden en opnieuw inleren is niet nodig.",
 };
 
 /** Text in der Sprache des Benutzers; {name}-Platzhalter aus params. */
 function t(text, params) {
-  let out = LANG === "de" ? text : (EN[text] !== undefined ? EN[text] : text);
+  let out = LANG === "de" ? text
+    : LANG === "nl" && NL[text] !== undefined ? NL[text]
+      : (EN[text] !== undefined ? EN[text] : text);
   if (params) out = out.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
   return out;
 }
 
 function numberLocale() {
-  return LANG === "de" ? "de-DE" : "en-US";
+  return LANG === "de" ? "de-DE" : LANG === "nl" ? "nl-NL" : "en-US";
 }
 
 const AIRTIME_WARN = 0.5;
@@ -633,6 +984,15 @@ const STYLE = `
   .queue .qrow .st { color: var(--e3-muted); white-space: nowrap; margin-left: auto; }
   .queue .qrow.air .st { color: var(--e3-accent); font-weight: 500; }
   .queue .qrow.held .st { color: var(--e3-error); font-weight: 500; }
+  .rf { display: grid; align-items: center; overflow-x: auto; }
+  .rf > *, .rf > .qlink { padding: 5px 12px 5px 0; border-top: 1px solid var(--e3-divider); align-self: stretch; display: flex; align-items: center; }
+  .rf > .head { font-weight: 600; font-size: 12.5px; color: var(--e3-muted); border-top: 0; }
+  .rf > span:first-child { border-top: 0; }
+  .rf .st .chip { white-space: nowrap; }
+  .rf > .who { min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; border-radius: 0; }
+  .rf .val { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--e3-muted); }
+  .rf .val b { color: var(--e3-ok); font-weight: 400; }
+  .rf .st { justify-content: flex-end; padding-right: 0; }
   .radio .conn { display: flex; align-items: center; gap: 6px; color: var(--e3-muted); font-size: 12.5px; min-width: 0; }
   .radio .conn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .radio .conn ha-icon { --mdc-icon-size: 16px; }
@@ -975,6 +1335,33 @@ function rssiBars(rssi) {
     [1, 2, 3, 4].map((i) => h("span", { class: i <= level ? "on" : "", style: `height:${i * 3}px` })));
 }
 
+/** Weakest usable reception at the best module (dBm). */
+export const WEAK_RSSI = -85;
+/** Another module this much better than the assigned one: worth switching. */
+export const BETTER_DB = 6;
+
+/** Reception of a device over all modules: best module and value, the assigned one, the
+ * verdict ("none" not heard, "weak", "better" another module clearly better, "good"). */
+export function reception(radios, dev) {
+  const rssi = (dev.state && dev.state.rssi_by_radio) || {};
+  const heard = radios.filter((r) => rssi[r.id] !== undefined && rssi[r.id] !== null);
+  if (!heard.length) {
+    const single = dev.state && dev.state.rssi;
+    if (radios.length <= 1 && single !== null && single !== undefined) {
+      return { best: radios.length ? radios[0].id : "", value: single, verdict: single < WEAK_RSSI ? "weak" : "good" };
+    }
+    return { best: null, value: null, verdict: "none" };
+  }
+  const best = heard.reduce((a, b) => (rssi[b.id] > rssi[a.id] ? b : a));
+  const value = rssi[best.id];
+  const assigned = rssi[dev.radio];
+  if (value < WEAK_RSSI) return { best: best.id, value, verdict: "weak" };
+  if (radios.length > 1 && best.id !== dev.radio && (assigned === undefined || assigned === null || value - assigned >= BETTER_DB)) {
+    return { best: best.id, value, verdict: "better" };
+  }
+  return { best: best.id, value, verdict: "good" };
+}
+
 function isMulti(entry) {
   return !!(entry && entry.hub && entry.hub.radios && entry.hub.radios.length > 1);
 }
@@ -1102,6 +1489,7 @@ class Eq3MaxPanel extends HTMLElement {
     this._busy = new Set();
     this._pairRadio = {}; // entry_id -> Funkmodul fürs Anlernen ("*" = alle)
     this._queueOpen = new Set(); // entry_ids, deren Warteschlange aufgeklappt ist
+    this._rfOpen = new Set(); // entry_ids, deren Empfangsübersicht aufgeklappt ist
     this._renaming = null; // {entry_id, radio, value}: Funkmodul, dessen Name gerade bearbeitet wird
     this._pairingUntil = {}; // entry_id -> ms
     this._toast = null;
@@ -1124,7 +1512,8 @@ class Eq3MaxPanel extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     const language = (hass && ((hass.locale && hass.locale.language) || hass.language)) || "";
-    const lang = String(language).toLowerCase().startsWith("de") ? "de" : "en";
+    const code = String(language).toLowerCase();
+    const lang = code.startsWith("de") ? "de" : code.startsWith("nl") ? "nl" : "en";
     const langChanged = lang !== LANG;
     LANG = lang;
     if (langChanged || this._exceptionsLang !== language) {
@@ -1172,7 +1561,10 @@ class Eq3MaxPanel extends HTMLElement {
     const params = { ...(placeholders || {}) };
     // Wochentag: eigener Platzhalter je Sprache, die Seite nimmt den der Benutzersprache.
     if (params.day_de || params.day_en) {
-      params.day = LANG === "de" ? (params.day_de || params.day_en) : (params.day_en || params.day_de);
+      // Der Server schickt nur Deutsch und Englisch; der deutsche Name ist der Schlüssel von t().
+      params.day = LANG === "en" ? (params.day_en || params.day_de)
+        : LANG === "nl" && params.day_de ? t(params.day_de).toLowerCase()
+          : (params.day_de || params.day_en);
     }
     const id = `component.eq3_max.exceptions.${key}.message`;
     for (const fn of [this._hass && this._hass.localize, this._localize]) {
@@ -1667,6 +2059,61 @@ class Eq3MaxPanel extends HTMLElement {
     }, t("Warteschlange {queue}", { queue: count }));
   }
 
+  _rfToggle(entry) {
+    const open = this._rfOpen.has(entry.entry_id);
+    const radios = entry.hub.radios && entry.hub.radios.length ? entry.hub.radios : [];
+    const weak = entry.devices.filter((d) => !d.virtual && reception(radios, d).verdict === "weak").length;
+    return h("button", {
+      class: "qlink",
+      "aria-expanded": open ? "true" : "false",
+      title: open ? t("Empfang ausblenden") : t("Empfang anzeigen"),
+      onclick: () => {
+        if (open) this._rfOpen.delete(entry.entry_id);
+        else this._rfOpen.add(entry.entry_id);
+        this._render();
+      },
+    }, weak ? `${t("Empfang")} · ${t("{n} schwach", { n: weak })}` : t("Empfang"));
+  }
+
+  _renderReception(entry) {
+    const radios = entry.hub.radios && entry.hub.radios.length ? entry.hub.radios : [];
+    const multi = isMulti(entry);
+    const order = { none: 0, weak: 1, better: 2, good: 3 };
+    const rows = entry.devices.filter((d) => !d.virtual).map((dev) => ({ dev, r: reception(radios, dev) }))
+      .sort((a, b) => order[a.r.verdict] - order[b.r.verdict] || (a.r.value ?? -999) - (b.r.value ?? -999));
+    const verdict = (r) => r.verdict === "none" ? chip(t("nicht gehört"), "error")
+      : r.verdict === "weak" ? chip(t("schwach"), "error")
+        : r.verdict === "better" ? chip(t("besser über {radio}", { radio: radioName(entry, r.best) }), "warn")
+          : chip(t("gut"), "ok");
+    const value = (v, assigned) => h("span", { class: "val" },
+      rssiBars(v), v === undefined || v === null ? "–" : `${num(v, 0)} dBm`, assigned ? h("b", { title: t("zugeordnet") }, " ●") : null);
+    const columns = multi ? radios.length : 1;
+    const head = multi
+      ? [h("span", { class: "head" }), ...radios.map((radio) => h("span", { class: "head" }, radioLabel(radio))), h("span", { class: "head" })]
+      : [];
+    const cells = rows.flatMap(({ dev, r }) => {
+      const rssi = dev.state.rssi_by_radio || {};
+      return [
+        h("button", {
+          class: "qlink who",
+          onclick: () => {
+            this._open(entry.entry_id, dev.serial);
+            if (multi) { this._tab = "radio"; this._render(); }
+          },
+        }, dev.name),
+        ...(multi ? radios.map((radio) => value(rssi[radio.id], dev.radio === radio.id)) : [value(r.value, false)]),
+        h("span", { class: "st" }, verdict(r)),
+      ];
+    });
+    return h("div", { class: "queue" },
+      rows.length
+        ? h("div", { class: "rf", style: `grid-template-columns:minmax(120px,1.3fr) repeat(${columns}, minmax(88px,1fr)) auto` }, head, cells)
+        : h("div", { class: "empty", style: "padding:6px 0" }, t("Noch keine Empfangswerte.")),
+      h("div", { class: "sub", style: "margin-top:6px;color:var(--e3-muted);font-size:12px" },
+        t("Schwach heißt: unter −85 dBm am besten Modul. Abhilfe: das Funkmodul höher und mittiger aufstellen, weg von Metall, oder ein zweites Funkmodul in die Nähe der schwachen Geräte."),
+        multi ? [" ", t("„besser über …“: Ein anderes Modul hört das Gerät mindestens 6 dB besser als das zugeordnete. Im Gerät unter „Funkmodul“ umstellen; das sendet nichts und braucht kein Neuanlernen.")] : null));
+  }
+
   _queueKind(entry, cmd) {
     const nameOf = (address) => {
       const dev = entry.devices.find((d) => d.address === address);
@@ -1723,7 +2170,7 @@ class Eq3MaxPanel extends HTMLElement {
         h("div", {},
           h("div", { class: "title" }, entry.title),
           h("div", { class: "sub" }, n === 1 ? t("1 Gerät") : t("{n} Geräte", { n }), " · ",
-            this._queueToggle(entry, hub.queue))),
+            this._queueToggle(entry, hub.queue), " · ", this._rfToggle(entry))),
         h("span", { class: `pill ${hub.connected ? "" : "bad"}` }, h("span", { class: `dot ${hub.connected ? "ok" : ""}` }),
           hub.connected ? t("verbunden") : multi ? t("nicht alle verbunden") : t("getrennt")),
         h("span", { class: "spacer" }),
@@ -1775,6 +2222,7 @@ class Eq3MaxPanel extends HTMLElement {
           h("span", {}, `${radio.connection === "network" ? t("Netzwerk") : t("USB")} · ${radio.target}`)),
         this._airtime(radio.airtime, hub.airtime_limit)))),
       this._queueOpen.has(entry.entry_id) ? this._renderQueue(entry, radios) : null,
+      this._rfOpen.has(entry.entry_id) ? this._renderReception(entry) : null,
       this._renderStats(entry),
     );
   }

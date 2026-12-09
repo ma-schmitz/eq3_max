@@ -141,6 +141,12 @@
       const r = c.getBoundingClientRect();
       return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
     })));
+    // With ?dialog=N: where the pop-up is, and the window height it was centred in.
+    const dlg = document.querySelector("eq3-max-thermostat-dialog")?.shadowRoot.querySelector(".dlg");
+    if (dlg) {
+      const r = dlg.getBoundingClientRect();
+      document.body.setAttribute("data-dialog", JSON.stringify([Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom), innerHeight]));
+    }
   }, 500);
   const q = new URLSearchParams(location.search);
   if (q.get("selftest") === "minors") {

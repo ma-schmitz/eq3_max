@@ -10,26 +10,31 @@
   </style>
 {% endblock %}
 
-{#- Startseite: eigener Aufbau statt Doku-Spalten. Englisch und Deutsch (i18n-Plugin). -#}
+{#- Startseite: eigener Aufbau statt Doku-Spalten. Englisch, Deutsch und Niederländisch (i18n-Plugin). -#}
 {% block tabs %}
   {{ super() }}
   {% set de = config.theme.language == "de" %}
+  {% set nl = config.theme.language == "nl" %}
   <section class="e3-hero">
     <div class="e3-hero__inner">
       <div>
-        <div class="e3-hero__kicker">{{ "Home-Assistant-Integration" if de else "Home Assistant integration" }} · v{{ config.extra.version }}</div>
-        <h1>{{ "eQ-3 MAX! direkt in Home&nbsp;Assistant" if de else "eQ-3 MAX! directly in Home&nbsp;Assistant" }}</h1>
+        <a class="e3-new" href="{{ 'umstieg/cube/' | url }}"><span class="e3-new__tag">{{ "Neu" if de else ("Nieuw" if nl else "New") }} · 0.12</span>{{ "Vom MAX! Cube umsteigen – ohne Neuanlernen" if de else ("Overstappen vanaf de MAX! Cube – zonder opnieuw inleren" if nl else "Move from the MAX! Cube – without pairing again") }} →</a>
+        <div class="e3-hero__kicker">{{ "Home-Assistant-Integration" if de else ("Home Assistant-integratie" if nl else "Home Assistant integration") }} · v{{ config.extra.version }}</div>
+        <h1>{{ "eQ-3 MAX! direkt in Home&nbsp;Assistant" if de else ("eQ-3 MAX! rechtstreeks in Home&nbsp;Assistant" if nl else "eQ-3 MAX! directly in Home&nbsp;Assistant") }}</h1>
         <p>{% if de %}Heizkörper- und Wandthermostate, Fensterkontakte und Eco-Taster über einen CUL-Stick
-          oder einen geflashten MAX! Cube – ohne Homegear, ohne Cloud, ohne Umweg.{% else %}Radiator and
+          oder einen geflashten MAX! Cube – ohne Homegear, ohne Cloud, ohne Umweg.{% elif nl %}Radiator- en
+          wandthermostaten, raamcontacten en eco-schakelaars via een CUL-stick of een geflashte MAX! Cube –
+          zonder Homegear, zonder cloud, zonder omweg.{% else %}Radiator and
           wall thermostats, window contacts and eco buttons through a CUL stick or a flashed MAX! Cube –
           no Homegear, no cloud, no detour.{% endif %}</p>
         <div class="e3-hero__buttons">
-          <a class="e3-btn e3-btn--primary" href="{{ 'loslegen/installation/' | url }}">{{ "Installieren" if de else "Install" }}</a>
-          <a class="e3-btn" href="{{ 'umstieg/homegear/' | url }}">{{ "Von Homegear umsteigen" if de else "Migrate from Homegear" }}</a>
+          <a class="e3-btn e3-btn--primary" href="{{ 'loslegen/installation/' | url }}">{{ "Installieren" if de else ("Installeren" if nl else "Install") }}</a>
+          <a class="e3-btn e3-btn--hot" href="{{ 'umstieg/cube/' | url }}">{{ "Vom MAX! Cube umsteigen" if de else ("Overstappen vanaf de MAX! Cube" if nl else "Move from the MAX! Cube") }}</a>
+          <a class="e3-btn" href="{{ 'umstieg/homegear/' | url }}">{{ "Von Homegear umsteigen" if de else ("Overstappen vanuit Homegear" if nl else "Migrate from Homegear") }}</a>
         </div>
       </div>
       <div class="e3-hero__shot">
-        <img src="{{ ('assets/panel-hero-de.png' if de else 'assets/panel-hero-en.png') | url }}" alt="{{ 'Seite „eQ-3 MAX!“ in Home Assistant: Funkmodule, Gerätekarten nach Bereich' if de else 'The eQ-3 MAX! panel in Home Assistant: radio modules, device cards by area' }}">
+        <img src="{{ ('assets/panel-hero-de.png' if de else 'assets/panel-hero-en.png') | url }}" alt="{{ 'Seite „eQ-3 MAX!“ in Home Assistant: Funkmodule, Gerätekarten nach Bereich' if de else ('De pagina ‘eQ-3 MAX!’ in Home Assistant: radiomodules, apparaatkaarten per ruimte' if nl else 'The eQ-3 MAX! panel in Home Assistant: radio modules, device cards by area') }}">
       </div>
     </div>
   </section>
@@ -37,6 +42,82 @@
 
 {% block content %}
   {% set de = config.theme.language == "de" %}
+  {% set nl = config.theme.language == "nl" %}
+
+  {#- Neu in 0.12.0: Cube-Umstieg groß, die anderen Neuheiten darunter. -#}
+  {% set T = {
+    "de": {
+      "tag": "Neu in 0.12.0", "test": "Tester gesucht",
+      "h": "Dein MAX! Cube wird zum Funkmodul – kein Gerät muss neu angelernt werden",
+      "p": "Bisher hieß der Abschied von der eQ-3-Software: jedes Thermostat neu anlernen, jede Automation neu bauen. Jetzt nicht mehr. eq3_max liest den Cube aus, der Cube-Assistent flasht ihn im Browser, und Home Assistant übernimmt alles – mit derselben Funkadresse.",
+      "s1h": "Auslesen", "s1p": "Geräte, Räume, Konfiguration und Wochenprogramme aus dem Cube – solange er noch die eQ-3-Firmware hat.",
+      "s2h": "Flashen im Browser", "s2p": "Der Cube-Assistent führt Schritt für Schritt zu a-culfw: Firmware prüfen, Bootloader, Firmware, Netzprüfung.",
+      "s3h": "Weiterheizen", "s3p": "eq3_max sendet mit der Adresse des Cubes. Thermostate, Fensterkontakte und Wochenprogramme laufen weiter; Entity-IDs der Integration „MAX! Cube“ bleiben.",
+      "b1": "Zur Umstiegsanleitung", "b2": "Cube-Assistent",
+      "note": "Gebaut nach dem dokumentierten Cube-Protokoll und der a-culfw-Anleitung, aber noch nicht an einem echten Cube erprobt. Wer einen Original-Cube hat: bitte als Erste/r ausprobieren und in den Diskussionen berichten.",
+      "more": "Außerdem neu",
+      "m": [["🔥", "Wärmebedarf", "Ein Sensor zeigt, wie stark das Haus Wärme braucht – Kessel, Pelletofen oder Wärmepumpe danach schalten.", "handbuch/blaupausen/"],
+            ["🧩", "Blaupausen", "Wärmeerzeuger nach Bedarf, Absenken bei Abwesenheit, Urlaub – mit einem Klick importiert.", "handbuch/blaupausen/"],
+            ["📶", "Empfangsübersicht", "Welche Geräte schlecht empfangen werden und welches Funkmodul sie besser hört.", "handbuch/seite/"],
+            ["🇳🇱", "Nederlands", "Oberfläche, Karte, Meldungen und die ganze Dokumentation auf Niederländisch.", "neu/"]],
+    },
+    "nl": {
+      "tag": "Nieuw in 0.12.0", "test": "Testers gezocht",
+      "h": "Je MAX! Cube wordt een radiomodule – geen enkel apparaat hoeft opnieuw te worden ingeleerd",
+      "p": "Afscheid nemen van de eQ-3-software betekende tot nu toe: elke thermostaat opnieuw inleren, elke automatisering opnieuw bouwen. Nu niet meer. eq3_max leest de Cube uit, de Cube-assistent flasht hem in de browser, en Home Assistant neemt alles over – met hetzelfde radioadres.",
+      "s1h": "Uitlezen", "s1p": "Apparaten, kamers, configuratie en weekprogramma's uit de Cube – zolang hij nog de eQ-3-firmware heeft.",
+      "s2h": "Flashen in de browser", "s2p": "De Cube-assistent leidt stap voor stap naar a-culfw: firmware controleren, bootloader, firmware, netwerkcontrole.",
+      "s3h": "Doorverwarmen", "s3p": "eq3_max zendt met het adres van de Cube. Thermostaten, raamcontacten en weekprogramma's werken door; entiteits-ID's van de integratie ‘MAX! Cube’ blijven.",
+      "b1": "Naar de overstaphandleiding", "b2": "Cube-assistent",
+      "note": "Gebouwd volgens het gedocumenteerde Cube-protocol en de a-culfw-handleiding, maar nog niet op een echte Cube getest. Heb je een originele Cube? Probeer het als eerste en laat het weten in de discussies.",
+      "more": "Ook nieuw",
+      "m": [["🔥", "Warmtevraag", "Een sensor toont hoeveel warmte het huis nodig heeft – ketel, pelletkachel of warmtepomp daarop schakelen.", "handbuch/blaupausen/"],
+            ["🧩", "Blauwdrukken", "Warmtebron op vraag, verlagen bij afwezigheid, vakantie – met één klik geïmporteerd.", "handbuch/blaupausen/"],
+            ["📶", "Ontvangstoverzicht", "Welke apparaten slecht worden ontvangen en welke radiomodule ze beter hoort.", "handbuch/seite/"],
+            ["🇳🇱", "Nederlands", "Interface, kaart, meldingen en de hele documentatie in het Nederlands.", "neu/"]],
+    },
+    "en": {
+      "tag": "New in 0.12.0", "test": "Testers wanted",
+      "h": "Your MAX! Cube becomes a radio module – no device has to be paired again",
+      "p": "Until now, leaving the eQ-3 software meant pairing every thermostat again and rebuilding every automation. Not any more. eq3_max reads the Cube, the Cube assistant flashes it in the browser, and Home Assistant takes over everything – with the same radio address.",
+      "s1h": "Read out", "s1p": "Devices, rooms, configuration and week programs from the Cube – while it still runs the eQ-3 firmware.",
+      "s2h": "Flash in the browser", "s2p": "The Cube assistant leads step by step to a-culfw: check the firmware, bootloader, firmware, network check.",
+      "s3h": "Keep heating", "s3p": "eq3_max sends with the Cube's address. Thermostats, window contacts and week programs carry on; entity IDs of the \"MAX! Cube\" integration stay.",
+      "b1": "Read the migration guide", "b2": "Cube assistant",
+      "note": "Built after the documented Cube protocol and the a-culfw guide, but not yet tested on a real Cube. Got an original Cube? Be the first to try it and report in the discussions.",
+      "more": "Also new",
+      "m": [["🔥", "Heat demand", "A sensor shows how much heat the house needs – switch boiler, pellet stove or heat pump by it.", "handbuch/blaupausen/"],
+            ["🧩", "Blueprints", "Heat source on demand, setback while away, vacation – imported with one click.", "handbuch/blaupausen/"],
+            ["📶", "Reception overview", "Which devices are received poorly and which radio module hears them better.", "handbuch/seite/"],
+            ["🇳🇱", "Nederlands", "Interface, card, messages and the whole documentation in Dutch.", "neu/"]],
+    },
+  } %}
+  {% set t = T["de" if de else ("nl" if nl else "en")] %}
+  <div class="e3-spot">
+    <div class="e3-spot__head">
+      <span class="e3-spot__tag">{{ t.tag }}</span><span class="e3-spot__test">{{ t.test }}</span>
+    </div>
+    <h2>{{ t.h }}</h2>
+    <p class="e3-spot__lead">{{ t.p }}</p>
+    <div class="e3-spot__steps">
+      <div class="e3-spot__step"><span>1</span><h3>{{ t.s1h }}</h3><p>{{ t.s1p }}</p></div>
+      <div class="e3-spot__step"><span>2</span><h3>{{ t.s2h }}</h3><p>{{ t.s2p }}</p></div>
+      <div class="e3-spot__step"><span>3</span><h3>{{ t.s3h }}</h3><p>{{ t.s3p }}</p></div>
+    </div>
+    <div class="e3-hero__buttons">
+      <a class="e3-btn e3-btn--hot" href="{{ 'umstieg/cube/' | url }}">{{ t.b1 }}</a>
+      <a class="e3-btn" href="{{ 'loslegen/cube-flashen/' | url }}">{{ t.b2 }}</a>
+    </div>
+    <p class="e3-spot__note">{{ t.note }}</p>
+  </div>
+  <div class="e3-section">
+    <h2>{{ t.more }}</h2>
+    <div class="e3-grid e3-grid--4">
+      {% for icon, title, text, link in t.m %}
+      <a class="e3-card e3-card--link" href="{{ link | url }}"><div class="e3-card__icon">{{ icon }}</div><h3>{{ title }} <small>{{ "neu" if de else ("nieuw" if nl else "new") }}</small></h3><p>{{ text }}</p></a>
+      {% endfor %}
+    </div>
+  </div>
   {% if de %}
   <div class="e3-section">
     <h2>Was eq3_max kann</h2>
@@ -54,9 +135,9 @@
         <p>Alle Geräte nach Bereich, Funkmodule, Sendezeit und Anlernen auf einen Blick.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🛟</div><h3>Selbstheilung</h3>
         <p>Verlorene Befehle werden wiederholt, ein tauber Stick wird erkannt und neu geöffnet.</p></div>
-      <div class="e3-card"><div class="e3-card__icon">🌡️</div><h3>Thermostatkarte inklusive <small>neu</small></h3>
+      <div class="e3-card"><div class="e3-card__icon">🌡️</div><h3>Thermostatkarte inklusive</h3>
         <p>Ventil, Batterie, Funk und Fenster auf einen Blick, drei Layouts – kommt mit der Integration, nichts extra zu installieren.</p></div>
-      <div class="e3-card"><div class="e3-card__icon">🗂️</div><h3>Seite nach deinem Haus <small>neu</small></h3>
+      <div class="e3-card"><div class="e3-card__icon">🗂️</div><h3>Seite nach deinem Haus</h3>
         <p>Bereiche einklappen und anordnen, Symbole wie in Home Assistant – Türen als Türen, Fußbodenheizung mit eigenem Symbol.</p></div>
       <div class="e3-card"><div class="e3-card__icon">👻</div><h3>Virtuelle Geräte</h3>
         <p>Zigbee-Kontakt oder beliebiger Temperatursensor spielen gegenüber den Thermostaten Fensterkontakt oder Wandthermostat.</p></div>
@@ -97,6 +178,66 @@
     </div>
   </div>
 
+  {% elif nl %}
+  <div class="e3-section">
+    <h2>Wat eq3_max kan</h2>
+    <p>Alles wat de apparaten via de radio kunnen – in Home Assistant, met entiteiten en een eigen pagina.</p>
+    <div class="e3-grid">
+      <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Overstappen zonder opnieuw inleren</h3>
+        <p>Het centrale-adres, entiteits-ID's, geschiedenis, configuratie en koppelingen uit Homegear overnemen.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Meerdere radiomodules</h3>
+        <p>Eén stick of Cube per verdieping. Apparaten wisselen met één klik van module – op het apparaat verandert niets.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Koppelingen</h3>
+        <p>Raamcontacten, wandthermostaten en schakelaars met thermostaten koppelen, rechtstreeks vanuit de interface.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">⚙️</div><h3>Apparaatconfiguratie</h3>
+        <p>Comfort, eco, correctie, raam open, boost en ontkalking als entiteiten – met de herkomst van elke waarde.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🖥️</div><h3>Eigen pagina in HA</h3>
+        <p>Alle apparaten per ruimte, radiomodules, zendtijd en inleren in één oogopslag.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🛟</div><h3>Zelfherstel</h3>
+        <p>Verloren opdrachten worden herhaald, een dove stick wordt herkend en opnieuw geopend.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🌡️</div><h3>Thermostaatkaart inbegrepen</h3>
+        <p>Klep, batterij, radio en raam in één oogopslag, drie lay-outs – komt mee met de integratie, niets apart te installeren.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🗂️</div><h3>Een pagina naar jouw huis</h3>
+        <p>Ruimtes inklappen en ordenen, pictogrammen zoals in Home Assistant – deuren als deuren, vloerverwarming met een eigen pictogram.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">👻</div><h3>Virtuele apparaten</h3>
+        <p>Een Zigbee-contact of een willekeurige temperatuursensor speelt tegenover de thermostaten raamcontact of wandthermostaat.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🏠</div><h3>Ruimtes zoals bij de Cube</h3>
+        <p>Groeps-ID's, ruimtewaarden voor alle thermostaten, weergave gewenst/actueel op de wandthermostaat.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">🔒</div><h3>Rechten</h3>
+        <p>Instellingen en weekprogramma's voor het gezin vergrendelen – de temperatuur blijft voor iedereen vrij.</p></div>
+      <div class="e3-card"><div class="e3-card__icon">⏱️</div><h3>Zendtijd onder controle</h3>
+        <p>De 1%-regel wordt nageleefd, ongewijzigde weekdagen worden niet opnieuw verzonden, en de pagina toont wie er inhoudt.</p></div>
+    </div>
+    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ 'neu/' | url }}">Wat is er nieuw →</a></p>
+  </div>
+
+  <div class="e3-section">
+    <h2>De thermostaatkaart</h2>
+    <p>Voor het dashboard: alles over een thermostaat op één kaart – en de instellingen zonder van pagina te wisselen.</p>
+    <p><img src="{{ 'assets/karte/card-kompakt-en-light.png' | url }}" alt="Thermostaatkaart in de lay-out compact" style="max-width:100%;border-radius:14px"></p>
+    <p style="text-align:center"><a class="md-button" href="{{ 'handbuch/karte/' | url }}">Naar de thermostaatkaart →</a></p>
+  </div>
+
+  <div class="e3-section">
+    <h2>Zo hangt het samen</h2>
+    <p>eq3_max spreekt zelf MAX!-radio. Daartussen is alleen een radiomodule met culfw nodig.</p>
+    <div class="e3-flow">
+      <span class="box">Thermostaten · raamcontacten · schakelaars</span><span class="arrow">⇄ 868&nbsp;MHz ⇄</span>
+      <span class="box">nanoCUL (USB) of Cube met a-culfw (LAN)</span><span class="arrow">⇄</span>
+      <span class="box">eq3_max in Home Assistant</span>
+    </div>
+  </div>
+
+  <div class="e3-section">
+    <h2>In drie stappen</h2>
+    <p>Nieuw instellen of overstappen vanuit Homegear – de weg is dezelfde.</p>
+    <div class="e3-steps">
+      <div class="e3-step"><h3>Installeren</h3><p>Via HACS (daar zoeken naar ‘eQ-3 MAX!’) of handmatig in <code>custom_components</code>.</p></div>
+      <div class="e3-step"><h3>Radiomodule verbinden</h3><p>USB-stick of netwerk-CUL kiezen, het centrale-adres vastleggen – bij een overstap het bestaande.</p></div>
+      <div class="e3-step"><h3>Apparaten overnemen</h3><p>Uit een Homegear-export of door inleren. Entiteiten verschijnen meteen.</p></div>
+    </div>
+  </div>
+
   {% else %}
   <div class="e3-section">
     <h2>What eq3_max does</h2>
@@ -114,9 +255,9 @@
         <p>All devices by area, radio modules, transmit time and pairing at a glance.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🛟</div><h3>Self-healing</h3>
         <p>Lost commands are repeated, a deaf stick is detected and reopened.</p></div>
-      <div class="e3-card"><div class="e3-card__icon">🌡️</div><h3>Thermostat card included <small>new</small></h3>
+      <div class="e3-card"><div class="e3-card__icon">🌡️</div><h3>Thermostat card included</h3>
         <p>Valve, battery, radio and window at a glance, three layouts – ships with the integration, nothing extra to install.</p></div>
-      <div class="e3-card"><div class="e3-card__icon">🗂️</div><h3>A panel that fits your home <small>new</small></h3>
+      <div class="e3-card"><div class="e3-card__icon">🗂️</div><h3>A panel that fits your home</h3>
         <p>Collapse and arrange areas, icons as in Home Assistant – doors as doors, underfloor heating with its own icon.</p></div>
       <div class="e3-card"><div class="e3-card__icon">👻</div><h3>Virtual devices</h3>
         <p>A Zigbee contact or any temperature sensor acts as window contact or wall thermostat towards the thermostats.</p></div>
@@ -159,7 +300,7 @@
   {% endif %}
 
   <div class="e3-footer-cta">
-    <a class="e3-btn e3-btn--primary" href="{{ 'handbuch/' | url }}">{{ "Zum Handbuch" if de else "Read the manual" }}</a>
-    <p>{{ "Fragen und Fehler:" if de else "Questions and bugs:" }} <a href="{{ config.repo_url }}/issues">{{ "Issues auf GitHub" if de else "Issues on GitHub" }}</a></p>
+    <a class="e3-btn e3-btn--primary" href="{{ 'handbuch/' | url }}">{{ "Zum Handbuch" if de else ("Naar het handboek" if nl else "Read the manual") }}</a>
+    <p>{{ "Fragen und Fehler:" if de else ("Vragen en fouten:" if nl else "Questions and bugs:") }} <a href="{{ config.repo_url }}/issues">{{ "Issues auf GitHub" if de else ("Issues op GitHub" if nl else "Issues on GitHub") }}</a></p>
   </div>
 {% endblock %}

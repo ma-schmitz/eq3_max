@@ -483,3 +483,50 @@ def test_takeover_repair_translated():
         step = issue["fix_flow"]["step"]["confirm"]
         assert issue["title"] and "{entities}" in step["description"], path
         assert issue["fix_flow"]["abort"]["predecessor_active"], path
+
+
+async def test_takes_over_maxcube_predecessors(hass, entry, fake_hub):
+    """HA's "MAX! Cube" integration: serial for climate and window, serial_battery for the battery;
+    no devices, so the area sits on the entity."""
+    reg = er.async_get(hass)
+    area = ar.async_get(hass).async_create("Bad")
+    climate = old(reg, "climate", "maxcube", "MEQ9000007", "bad_thermostat")
+    reg.async_update_entity(climate.entity_id, area_id=area.id)
+    old(reg, "binary_sensor", "maxcube", "MEQ9000007_battery", "bad_thermostat_battery")
+    old(reg, "binary_sensor", "maxcube", "NEQ9000010", "bad_fensterkontakt")
+    old(reg, "binary_sensor", "maxcube", "NEQ9000010_battery", "bad_fensterkontakt_battery")
+    old(reg, "climate", "maxcube", "NEQ9000011", "wohnzimmer_wandthermostat")
+
+    await set_up(hass, entry)
+
+    new = reg.async_get("climate.bad_thermostat")
+    assert new.platform == DOMAIN and new.unique_id == "MEQ9000007_climate" and new.area_id == area.id
+    # The battery keeps its entity ID; our other entities follow the device's base.
+    assert reg.async_get("binary_sensor.bad_thermostat_battery").unique_id == "MEQ9000007_lowbat"
+    assert reg.async_get_entity_id("sensor", DOMAIN, "MEQ9000007_ventil") == "sensor.bad_thermostat_ventil"
+    assert reg.async_get("binary_sensor.bad_fensterkontakt").unique_id == "NEQ9000010_state"
+    assert reg.async_get("binary_sensor.bad_fensterkontakt_battery").unique_id == "NEQ9000010_lowbat"
+    assert reg.async_get("climate.wohnzimmer_wandthermostat").unique_id == "NEQ9000011_climate"
+    assert not [e for e in reg.entities.values() if e.platform == "maxcube"]
+
+
+async def test_blocked_while_maxcube_loaded(hass, entry, fake_hub):
+    reg = er.async_get(hass)
+    old(reg, "climate", "maxcube", "MEQ9000007", "bad_thermostat")
+    hass.config.components.add("maxcube")
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "maxcube_active") is not None
+    assert reg.async_get("climate.bad_thermostat").platform == "maxcube"
+
+
+def test_maxcube_issue_translated_and_after_dependency():
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).parents[2] / "custom_components/eq3_max"
+    assert "maxcube" in json.loads((base / "manifest.json").read_text())["after_dependencies"]
+    for path in (base / "strings.json", *sorted((base / "translations").glob("*.json"))):
+        issue = json.loads(path.read_text())["issues"]["maxcube_active"]
+        assert "`maxcube:`" in issue["description"], path
