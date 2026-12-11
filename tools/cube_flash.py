@@ -4,7 +4,7 @@
     python3 cube_flash.py              # opens http://127.0.0.1:<port>/ in the browser
     python3 cube_flash.py --no-browser # only print the address
 
-NOT YET TESTED ON A REAL CUBE. Built after the a-culfw guide for the Cube
+Tested on one real Cube so far (#25). Built after the a-culfw guide for the Cube
 (https://github.com/heliflieger/a-culfw/blob/master/culfw/Devices/CUBe/README.md):
 
 1. export devices, rooms and week programs first (tools/cube_export.py, built in here);
@@ -34,6 +34,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import webbrowser
 import zipfile
 from dataclasses import dataclass, field
@@ -309,6 +310,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path.split("?")[0] == "/":
             page = PAGE.replace("__TOKEN__", self.session.token).replace("__VERSION__", html.escape(FIRMWARE_ZIP))
+            page = page.replace("__WORK__", html.escape(str(self.session.work)))
             self._send(200, page.encode(), "text/html; charset=utf-8")
         else:
             self._send(404, b"not found", "text/plain")
@@ -334,8 +336,10 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 with self.session.lock:
                     result = handler(body)
-        except (OSError, ValueError, subprocess.SubprocessError) as err:
-            self._json({"error": str(err)}, 200)
+        except Exception as err:  # noqa: BLE001 - every failure goes back to the page, never silence
+            # The console shows the whole story; the page shows the line to report (#25).
+            traceback.print_exc()
+            self._json({"error": f"{type(err).__name__}: {err}"}, 200)
             return
         self._json(result)
 
@@ -415,6 +419,33 @@ class Handler(BaseHTTPRequestHandler):
         return {"ok": True}
 
 
+FALLBACK_WORK = "eq3_max-cube"
+
+
+def writable(folder: Path) -> bool:
+    """Whether files can be written there: created if missing, tried with a real file."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        probe = folder / f".cube_flash_{secrets.token_hex(4)}"
+        probe.write_bytes(b"")
+        probe.unlink()
+    except OSError:
+        return False
+    return True
+
+
+def choose_work(explicit: Path | None, cwd: Path, home: Path) -> Path | None:
+    """Work folder: the one asked for, else the current folder, else one in the user's home.
+    #25: started below the Python installation on Windows (C:\\Program Files), nothing could
+    be written and the upload failed. None: no writable folder."""
+    if explicit is not None:
+        return explicit.resolve() if writable(explicit) else None
+    for folder in (cwd, home / FALLBACK_WORK):
+        if writable(folder):
+            return folder.resolve()
+    return None
+
+
 def make_server(work: Path, bossac: str | None = None, port: int = 0) -> tuple[ThreadingHTTPServer, Session]:
     session = Session(token=secrets.token_urlsafe(24), work=work, bossac=find_bossac(bossac))
     handler = type("BoundHandler", (Handler,), {"session": session})
@@ -424,15 +455,21 @@ def make_server(work: Path, bossac: str | None = None, port: int = 0) -> tuple[T
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--work", type=Path, default=Path.cwd(), help="folder for export, dump and firmware")
+    parser.add_argument("--work", type=Path, help="folder for export, dump and firmware (default: the current "
+                        f"folder, if it cannot be written ~/{FALLBACK_WORK})")
     parser.add_argument("--bossac", help="path to bossac, if it is not found on its own")
     parser.add_argument("--port", type=int, default=0, help="port of the page (default: any free one)")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
-    args.work.mkdir(parents=True, exist_ok=True)
-    server, _ = make_server(args.work.resolve(), args.bossac, args.port)
+    work = choose_work(args.work, Path.cwd(), Path.home())
+    if work is None:
+        print(f"Kann im Arbeitsordner nicht schreiben / cannot write to the work folder: {args.work or Path.cwd()}"
+              " – anderen Ordner mit --work wählen / choose another one with --work", file=sys.stderr)
+        return 1
+    server, _ = make_server(work, args.bossac, args.port)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print("Cube-Assistent – NOCH NICHT AN EINEM ECHTEN CUBE ERPROBT / NOT YET TESTED ON A REAL CUBE")
+    print("Cube-Assistent – bisher an einem echten Cube erprobt / tested on one real Cube so far")
+    print(f"Arbeitsordner / work folder: {work}")
     print(f"Im Browser öffnen / open in the browser: {url}")
     print("Beenden mit Strg+C / quit with Ctrl+C")
     if not args.no_browser:
@@ -499,6 +536,7 @@ PAGE = r"""<!doctype html>
     <h2><span class="num">1</span><span data-t="s1"></span></h2>
     <ul>
       <li data-t="s1a"></li><li data-t="s1b"></li><li data-t="s1c"></li><li data-t="s1d"></li>
+      <li><span data-t="workDir"></span> <code>__WORK__</code></li>
     </ul>
     <div class="row"><label><input type="checkbox" id="understood"> <span data-t="s1ok"></span></label></div>
   </section>
@@ -563,7 +601,7 @@ const T = {
 de: {
   title: "Cube-Assistent für eq3_max",
   subtitle: "Vom MAX! Cube mit eQ-3-Firmware zum Funkmodul mit a-culfw – ohne ein Gerät neu anzulernen.",
-  untested: "<b>Noch nicht an einem echten Cube erprobt.</b> Gebaut nach der Anleitung von a-culfw. Das Flashen löscht die eQ-3-Firmware endgültig; sie lässt sich nicht wiederherstellen. Bitte erst die Schritte lesen und bei Unsicherheit in den <a href='https://github.com/ma-schmitz/eq3_max/discussions' target='_blank'>Diskussionen</a> fragen.",
+  untested: "<b>Bisher an einem echten Cube erprobt.</b> Gebaut nach der Anleitung von a-culfw. Das Flashen löscht die eQ-3-Firmware endgültig; sie lässt sich nicht wiederherstellen. Bitte erst die Schritte lesen und bei Unsicherheit in den <a href='https://github.com/ma-schmitz/eq3_max/discussions' target='_blank'>Diskussionen</a> fragen.",
   s1: "Vorab", s1a: "Danach laufen MAX!-Software, App und die HA-Integration „MAX! Cube“ nicht mehr mit diesem Cube.",
   s1b: "Für Schritt 4 wird der Cube geöffnet und auf der Platine die Kontakte <b>J1</b> kurz überbrückt.",
   s1c: "Firmware: das originale a-culfw von heliflieger, <b>nicht</b> fensoft/a-culfw (MQTT-Firmware, anderes Flash-Layout).",
@@ -609,14 +647,15 @@ de: {
   bootOk: "Bootloader geschrieben. USB abziehen und weiter mit Schritt 6.", bootFail: "bossac meldet einen Fehler (Ausgabe unten). Nicht weitermachen; in den Diskussionen mit der Ausgabe fragen.",
   noFirmware: "Erst in Schritt 3 die Firmware wählen.", noPort: "Anschluss wählen.",
   remembered: "Laufwerke gemerkt.", newDrive: "Neues Laufwerk: ", noNewDrive: "Kein neues Laufwerk. Knopf beim Anstecken gehalten? Blinkt D1 schnell? Notfalls das Laufwerk in der Liste selbst wählen.",
-  copied: "Kopiert nach ", wait: "Der Cube startet neu. Wenn D1 im Sekundentakt blinkt: weiter mit Schritt 7.", noDrive: "Laufwerk nicht mehr da.",
+  copied: "Kopiert nach ", wait: "Der Cube startet neu. Wenn D1 im Sekundentakt blinkt: weiter mit Schritt 7.", noDrive: "Laufwerk nicht mehr da.", workDir: "Arbeitsordner (Export, Firmware):",
+  failed: "Das hat nicht geklappt. Bitte diese Meldung und die Ausgabe im Konsolenfenster in den Diskussionen posten: ", noAnswer: "Der Assistent antwortet nicht – läuft das Konsolenfenster noch?",
   found: "a-culfw antwortet: ", notFound: "Kein Cube mit a-culfw gefunden. Netzwerkkabel? Ein paar Sekunden warten und erneut suchen, oder die IP aus dem Router eintragen.",
   neighbour: "Im Netz gesehen (MAC 00:80:41…): ", bye: "Assistent beendet. Fenster kann geschlossen werden.",
 },
 en: {
   title: "Cube assistant for eq3_max",
   subtitle: "From the MAX! Cube with eQ-3 firmware to a radio module with a-culfw – without pairing any device again.",
-  untested: "<b>Not yet tested on a real Cube.</b> Built after the a-culfw guide. Flashing erases the eQ-3 firmware for good; it cannot be restored. Please read the steps first and ask in the <a href='https://github.com/ma-schmitz/eq3_max/discussions' target='_blank'>discussions</a> if unsure.",
+  untested: "<b>Tested on one real Cube so far.</b> Built after the a-culfw guide. Flashing erases the eQ-3 firmware for good; it cannot be restored. Please read the steps first and ask in the <a href='https://github.com/ma-schmitz/eq3_max/discussions' target='_blank'>discussions</a> if unsure.",
   s1: "Before you start", s1a: "Afterwards the MAX! software, the app and Home Assistant's \"MAX! Cube\" integration no longer work with this Cube.",
   s1b: "For step 4 the Cube is opened and the contacts <b>J1</b> on the board are bridged briefly.",
   s1c: "Firmware: the original a-culfw by heliflieger, <b>not</b> fensoft/a-culfw (MQTT firmware, different flash layout).",
@@ -662,7 +701,8 @@ en: {
   bootOk: "Bootloader written. Unplug USB and go on with step 6.", bootFail: "bossac reports an error (output below). Do not go on; ask in the discussions with the output.",
   noFirmware: "Choose the firmware in step 3 first.", noPort: "Choose a port.",
   remembered: "Drives remembered.", newDrive: "New drive: ", noNewDrive: "No new drive. Button held while plugging in? Is D1 blinking fast? If need be choose the drive in the list yourself.",
-  copied: "Copied to ", wait: "The Cube restarts. When D1 blinks once a second: go on with step 7.", noDrive: "Drive is gone.",
+  copied: "Copied to ", wait: "The Cube restarts. When D1 blinks once a second: go on with step 7.", noDrive: "Drive is gone.", workDir: "Work folder (export, firmware):",
+  failed: "That did not work. Please post this message and the output of the console window in the discussions: ", noAnswer: "The assistant does not answer – is the console window still running?",
   found: "a-culfw answers: ", notFound: "No Cube with a-culfw found. Network cable? Wait a few seconds and search again, or enter the IP from the router.",
   neighbour: "Seen in the network (MAC 00:80:41…): ", bye: "Assistant stopped. You can close the window.",
 }};
@@ -677,9 +717,14 @@ const say = (id, text, cls = "") => { $(id).className = "msg " + cls; $(id).inne
 const done = (id) => $(id).classList.add("done");
 
 async function api(action, body, raw) {
-  const res = await fetch("/api/" + action, { method: "POST", headers: { "X-Token": TOKEN, "Content-Type": raw ? "application/zip" : "application/json" }, body: raw || JSON.stringify(body || {}) });
-  return res.json();
+  // Never fail silently (#25): a broken connection or an answer that is no JSON becomes an error.
+  let res;
+  try { res = await fetch("/api/" + action, { method: "POST", headers: { "X-Token": TOKEN, "Content-Type": raw ? "application/zip" : "application/json" }, body: raw || JSON.stringify(body || {}) }); }
+  catch (err) { return { error: t("noAnswer") + " (" + err + ")" }; }
+  try { return await res.json(); } catch (err) { return { error: "HTTP " + res.status }; }
 }
+// Anything still going wrong in a step shows up instead of doing nothing.
+window.addEventListener("unhandledrejection", (ev) => alert(t("failed") + (ev.reason && ev.reason.message || ev.reason)));
 async function busy(button, fn) { button.disabled = true; const label = button.innerHTML; button.innerHTML = t("busy"); try { await fn(); } finally { button.disabled = false; button.innerHTML = label; } }
 
 const steps = ["s2", "s3", "s4", "s5", "s6", "s7"];
@@ -701,6 +746,7 @@ $("zip").onchange = async () => {
   const file = $("zip").files[0]; if (!file) return;
   const r = await api("firmware", null, await file.arrayBuffer());
   if (r.error === "bad_zip") return say("zipMsg", t("badZip"), "err");
+  if (r.error && r.error !== "files_missing") return say("zipMsg", t("failed") + "<code>" + esc(r.error) + "</code>", "err");
   let text = r.sha_ok ? "<span class='ok'>" + t("shaOk") + "</span>" : "<span class='err'>" + t("shaBad") + "</span><br><code>" + esc(r.sha256) + "</code>";
   text += "<br>" + (r.error === "files_missing" ? "<span class='err'>" + t("filesMissing") + "</span>" : t("filesOk") + Object.values(r.files).map((f) => "<code>" + esc(f.member) + "</code>").join(", "));
   say("zipMsg", text);

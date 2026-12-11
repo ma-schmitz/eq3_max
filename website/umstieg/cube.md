@@ -4,16 +4,17 @@ For installations that still run on the **MAX! Cube with eQ-3's original firmwar
 software, app or Home Assistant's "MAX! Cube" integration). Overview and requirements:
 [Migration](index.md).
 
-!!! danger "New in 0.12.0 – not yet tested on a real Cube"
+!!! danger "New in 0.12.0 – tested on a real Cube, further reports welcome"
     The export is built after the documented Cube protocol and checked against the sample
-    data of the python-maxcube-api project. It has not run on a real Cube yet, because none
-    with original firmware is left to us.
+    data of the python-maxcube-api project. The first move from a real Cube (10 devices,
+    Windows 11) went through: export, flashing and takeover worked
+    ([report](https://github.com/ma-schmitz/eq3_max/discussions/25)). That is one Cube so far.
 
     **Flashing the Cube can practically not be undone.** If the export file is wrong, every
     device would have to be paired again afterwards. So: create the export, check the result
     (step 2) and preferably show it in a
     [discussion](https://github.com/ma-schmitz/eq3_max/discussions) before you flash.
-    Whoever tries it first helps everybody else – thank you!
+    Every report helps everybody else – thank you!
 
 ## Two roles of the Cube
 
@@ -49,7 +50,9 @@ as the Cube did.
 If you used Home Assistant's "MAX! Cube" integration (`maxcube:`), you keep your **entity
 IDs**: after setup a repair lists the old entities (thermostats, window contacts, battery);
 confirming it puts eq3_max's entities in their place, with area, name, icon, aliases and
-labels. Automations, dashboards and history keep working.
+labels. Automations, dashboards and history keep working. This also holds for
+[MassiPi/maxcube](https://github.com/MassiPi/maxcube), which replaces the built-in integration under the
+same name: its valve sensor (`…_valve_aperture`) and its link error (`…_link_error`) are taken over too.
 
 ## 1. Create the export file
 

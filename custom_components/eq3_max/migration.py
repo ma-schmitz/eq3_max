@@ -114,7 +114,15 @@ def specs_for(device: MaxDevice) -> list[EntitySpec]:
 
 # maxcube's unique IDs: the serial for the thermostat and the window contact, serial_battery
 # for the battery. It has no devices in the registry, so areas sit on the entities.
-_MAXCUBE_SUFFIX = {("climate", "climate"): "", ("binary_sensor", "state"): "", ("binary_sensor", "lowbat"): "_battery"}
+# MassiPi/maxcube replaces the built-in integration under the same domain and adds
+# serial_valve_aperture (valve) and serial_link_error (radio link problem).
+_MAXCUBE_SUFFIX = {
+    ("climate", "climate"): "",
+    ("binary_sensor", "state"): "",
+    ("binary_sensor", "lowbat"): "_battery",
+    ("sensor", "ventil"): "_valve_aperture",
+    ("binary_sensor", "funkfehler"): "_link_error",
+}
 
 
 def unique_id(serial: str, key: str) -> str:
@@ -171,7 +179,7 @@ def _area_id(hass: HomeAssistant, old_entry: er.RegistryEntry) -> str | None:
     return device.area_id if device is not None else None
 
 
-_NAME_SUFFIXES = (" STATE", " LOWBAT", " battery", " Ventil", " Fenster")
+_NAME_SUFFIXES = (" STATE", " LOWBAT", " battery", " valve aperture", " link error", " Ventil", " Fenster")
 
 
 def _needs_name(device: MaxDevice) -> bool:

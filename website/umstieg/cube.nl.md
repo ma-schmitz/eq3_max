@@ -4,16 +4,17 @@ Voor installaties die nog op de **MAX! Cube met de originele firmware van eQ-3**
 app of de integratie ‘MAX! Cube’ van Home Assistant). Overzicht en vereisten:
 [Overstappen](index.md).
 
-!!! danger "Nieuw in 0.12.0 – nog niet getest op een echte Cube"
+!!! danger "Nieuw in 0.12.0 – getest op een echte Cube, meer reacties welkom"
     De export is gebouwd volgens het gedocumenteerde Cube-protocol en gecontroleerd met de
-    voorbeeldgegevens van het project python-maxcube-api. Hij heeft nog niet op een echte Cube gedraaid, omdat we
-    er geen meer hebben met originele firmware.
+    voorbeeldgegevens van het project python-maxcube-api. De eerste overstap vanaf een echte Cube (10 apparaten,
+    Windows 11) is gelukt: export, flashen en overname werkten
+    ([verslag](https://github.com/ma-schmitz/eq3_max/discussions/25)). Dat is tot nu toe één Cube.
 
     **Het flashen van de Cube is praktisch niet terug te draaien.** Als het exportbestand niet klopt, zou
     daarna elk apparaat opnieuw moeten worden ingeleerd. Dus: maak de export aan, controleer het resultaat
     (stap 2) en laat het bij voorkeur zien in een
     [discussie](https://github.com/ma-schmitz/eq3_max/discussions) voordat je flasht.
-    Wie het als eerste probeert, helpt alle anderen – dank je wel!
+    Elke reactie helpt alle anderen – dank je wel!
 
 ## Twee rollen van de Cube
 
@@ -49,7 +50,9 @@ zendt als de Cube.
 Als je de integratie ‘MAX! Cube’ van Home Assistant (`maxcube:`) gebruikte, behoud je je **entiteits-ID's**:
 na het instellen toont een reparatie de oude entiteiten (thermostaten, raamcontacten, batterij);
 als je die bevestigt, nemen de entiteiten van eq3_max hun plaats in, met ruimte, naam, pictogram, aliassen en
-labels. Automatiseringen, dashboards en geschiedenis blijven werken.
+labels. Automatiseringen, dashboards en geschiedenis blijven werken. Dat geldt ook voor
+[MassiPi/maxcube](https://github.com/MassiPi/maxcube), dat de ingebouwde integratie onder dezelfde naam vervangt:
+de ventielsensor (`…_valve_aperture`) en de verbindingsstoring (`…_link_error`) worden ook overgenomen.
 
 ## 1. Het exportbestand aanmaken
 

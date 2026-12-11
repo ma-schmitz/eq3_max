@@ -4,11 +4,12 @@ A MAX! Cube with eQ-3's firmware becomes a radio module for eq3_max: with **a-cu
 speaks the same protocol as a nanoCUL, only over the network
 ([Hardware](hardware.md#max-cube-with-a-culfw-network)).
 
-!!! danger "New in 0.12.0 – not yet tested on a real Cube"
+!!! danger "New in 0.12.0 – tested on one real Cube"
     The Cube assistant is built after the
     [a-culfw guide for the Cube](https://github.com/heliflieger/a-culfw/blob/master/culfw/Devices/CUBe/README.md)
-    and tested without hardware. Flashing **erases the eQ-3 firmware for good**; it cannot be
-    restored. Whoever tries it first: please report in a
+    and has flashed a real Cube once (Windows 11,
+    [report](https://github.com/ma-schmitz/eq3_max/discussions/25)). Flashing **erases the eQ-3
+    firmware for good**; it cannot be restored. Please report how it went in a
     [discussion](https://github.com/ma-schmitz/eq3_max/discussions) – thank you!
 
 **Save the devices first.** Without an export every device has to be paired again after
@@ -46,7 +47,9 @@ python3 cube_flash.py
 
 The browser opens a page that leads through the steps. It runs on your own computer only
 (`127.0.0.1`). Export, raw data and unpacked firmware go to the folder the script was started
-in (otherwise: `--work <folder>`; bossac in an unusual place: `--bossac <path>`).
+in; if it cannot write there (e.g. below `C:\Program Files`), to `eq3_max-cube` in your user folder.
+The page and the console name the folder (another one: `--work <folder>`; bossac in an unusual place:
+`--bossac <path>`).
 
 1. **Before you start** – read the notes, confirm.
 2. **Save the devices** – enter the Cube's IP, export. Note the **hub address**.

@@ -4,12 +4,13 @@ Een MAX! Cube met de firmware van eQ-3 wordt een radiomodule voor eq3_max: met *
 spreekt hij hetzelfde protocol als een nanoCUL, alleen via het netwerk
 ([Hardware](hardware.md)).
 
-!!! danger "Nieuw in 0.12.0 – nog niet op een echte Cube getest"
+!!! danger "Nieuw in 0.12.0 – getest op een echte Cube"
     De Cube-assistent is gebouwd volgens de
     [a-culfw-handleiding voor de Cube](https://github.com/heliflieger/a-culfw/blob/master/culfw/Devices/CUBe/README.md)
-    en zonder hardware getest. Flashen **wist de eQ-3-firmware definitief**; die is niet te
-    herstellen. Wie het als eerste probeert: graag in een
-    [discussie](https://github.com/ma-schmitz/eq3_max/discussions) laten weten – dank je!
+    en heeft een echte Cube geflasht (Windows 11,
+    [verslag](https://github.com/ma-schmitz/eq3_max/discussions/25)). Flashen **wist de
+    eQ-3-firmware definitief**; die is niet te herstellen. Laat in een
+    [discussie](https://github.com/ma-schmitz/eq3_max/discussions) weten hoe het ging – dank je!
 
 **Eerst de apparaten veiligstellen.** Zonder export moeten na het flashen alle apparaten
 opnieuw worden ingeleerd. De assistent doet de export als stap 2; details in
@@ -46,8 +47,9 @@ python3 cube_flash.py
 
 De browser opent een pagina die je stap voor stap begeleidt (de pagina zelf is Duits of
 Engels). Ze draait alleen op je eigen computer (`127.0.0.1`). Export, ruwe gegevens en
-uitgepakte firmware komen in de map waarin het script gestart is (anders: `--work <map>`;
-bossac op een ongebruikelijke plek: `--bossac <pad>`).
+uitgepakte firmware komen in de map waarin het script gestart is; mag het daar niet schrijven
+(bijv. onder `C:\Program Files`), dan in `eq3_max-cube` in je gebruikersmap. Pagina en console noemen
+de map (anders: `--work <map>`; bossac op een ongebruikelijke plek: `--bossac <pad>`).
 
 1. **Vooraf** – aanwijzingen lezen, bevestigen.
 2. **Apparaten veiligstellen** – IP van de Cube invoeren, exporteren. Het **centrale-adres**

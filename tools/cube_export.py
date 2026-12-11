@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Export the MAX! devices of an original eQ-3 MAX! Cube (eQ-3 firmware) as JSON for eq3_max.
 
-!!! NOT YET TESTED ON A REAL CUBE. Built from the documented Cube LAN protocol and the
-!!! sample data of python-maxcube-api. Check the result before you flash the Cube, see
-!!! https://ma-schmitz.github.io/eq3_max/umstieg/cube/
+Tested on one real Cube so far (#25). Built from the documented Cube LAN protocol and the
+sample data of python-maxcube-api. Check the result before you flash the Cube, see
+https://ma-schmitz.github.io/eq3_max/umstieg/cube/
 
 Stand-alone, standard library only. The Cube must still run its original firmware: this
 reads what it tells every client on connect (port 62910) and sends nothing to it.
@@ -42,7 +42,7 @@ WEEKDAYS = ("Samstag", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag"
 DAY_BYTES = 26  # 13 points of 2 bytes per day
 DAY_END = 24 * 60
 METADATA_MAGIC = 0x56
-WARNING = ("ACHTUNG: noch nicht an einem echten Cube erprobt. Ergebnis prüfen, bevor der Cube "
+WARNING = ("Bisher an einem echten Cube erprobt. Ergebnis prüfen, bevor der Cube "
            "geflasht wird (Geräteanzahl, Räume, Zentralen-Adresse).")
 
 

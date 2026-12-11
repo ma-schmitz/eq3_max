@@ -13,7 +13,7 @@ Replaces Homegear and the legacy `homematic` integration.
 > `tools/cube_export.py` reads devices, rooms, configuration and week programs from the Cube with
 > eQ-3 firmware, the **Cube assistant** (`tools/cube_flash.py`) flashes it with a-culfw in the
 > browser, and eq3_max takes over everything with the same radio address – including the entity
-> IDs of the "MAX! Cube" integration. Not yet tested on a real Cube: **testers wanted!**
+> IDs of the "MAX! Cube" integration. **Tested on a real Cube** (10 devices) – more reports welcome!
 > [From the MAX! Cube](https://ma-schmitz.github.io/eq3_max/umstieg/cube/) ·
 > [Flashing the MAX! Cube](https://ma-schmitz.github.io/eq3_max/loslegen/cube-flashen/)
 

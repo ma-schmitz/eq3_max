@@ -154,4 +154,4 @@ def test_main_writes_file(tmp_path, capsys):
     assert data["source"] == "cube" and len(data["devices"]) == 3
     printed = capsys.readouterr().out
     assert "Zentralen-Adresse (Cube): 015D2A" in printed
-    assert "noch nicht an einem echten Cube erprobt" in printed
+    assert "an einem echten Cube erprobt" in printed

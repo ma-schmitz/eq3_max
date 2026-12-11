@@ -7,7 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.1] – 2026-12-11
+
+The first move from a real MAX! Cube worked (10 devices, Windows 11, #25): export, flashing and takeover. This
+release fixes the two things that test found; docs and tools now say "tested on one real Cube" instead of
+"not yet tested".
+
+### Added
+- **Takeover from MassiPi/maxcube:** this reworked "MAX! Cube" integration (same domain `maxcube`) adds a
+  valve sensor and a link error per device. eq3_max now takes those over as well (`…_valve_aperture` → valve,
+  `…_link_error` → radio error), so they keep entity ID and history. Reported by the first real Cube test (#25).
+
+### Fixed
+- **Cube assistant:** a failed firmware upload showed nothing below the file name, and the bootloader step then
+  asked for the firmware again (#25). Every error now shows up on the page, with a hint to post it, and the
+  console window prints the whole traceback; a lost connection to the assistant is reported too.
+- **Cube assistant, work folder:** the cause in #25 was a start folder the user may not write to (below the
+  Python installation under `C:\Program Files`). The assistant now checks the folder at start and, if it cannot
+  write there, uses `eq3_max-cube` in the user folder; console and page name the folder. A folder given with
+  `--work` that cannot be written stops the start with a clear message.
+
 ### Documentation
+- **Cube move:** the notes in the guides, on the home page, in the README and in `cube_export.py` /
+  `cube_flash.py` now name the first real test instead of "not yet tested"; the warning that flashing erases the
+  eQ-3 firmware for good stays.
 - **Comparison page** ([Comparison](https://ma-schmitz.github.io/eq3_max/vergleich/), DE/EN/NL): eq3_max next to
   the "MAX! Cube" integration, Homegear, FHEM and MAX-via-Cul – features, moving over without re-pairing,
   which way suits whom. Linked from the migration overview.

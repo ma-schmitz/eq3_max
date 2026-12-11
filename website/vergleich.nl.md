@@ -50,7 +50,7 @@ opnieuw instellen. Hier onderscheidt eq3_max zich:
 |---|---|---|
 | **Homegear** | neemt koppelingen, verbindingen en entiteits-ID's over ([handleiding](umstieg/homegear.md)) | opnieuw inleren |
 | **FHEM** | neemt koppelingen, verbindingen en weekprogramma's over ([handleiding](umstieg/fhem.md)) | opnieuw inleren |
-| **MAX! Cube (origineel)** | leest de Cube uit, flasht hem in de browser, behoudt de entiteits-ID's van de integratie "MAX! Cube" ([handleiding](umstieg/cube.md)) – *nieuw in 0.12.0, testers gezocht* | opnieuw inleren |
+| **MAX! Cube (origineel)** | leest de Cube uit, flasht hem in de browser, behoudt de entiteits-ID's van de integratie "MAX! Cube" ([handleiding](umstieg/cube.md)) – *nieuw in 0.12.0, getest op een echte Cube* | opnieuw inleren |
 
 ## Welke weg past bij wie?
 

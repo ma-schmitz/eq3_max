@@ -50,7 +50,7 @@ up every link again. This is where eq3_max is different:
 |---|---|---|
 | **Homegear** | takes over pairings, links and entity IDs ([guide](umstieg/homegear.md)) | pair again |
 | **FHEM** | takes over pairings, links and week programs ([guide](umstieg/fhem.md)) | pair again |
-| **MAX! Cube (original)** | reads the Cube, flashes it in the browser, keeps the entity IDs of the "MAX! Cube" integration ([guide](umstieg/cube.md)) – *new in 0.12.0, testers wanted* | pair again |
+| **MAX! Cube (original)** | reads the Cube, flashes it in the browser, keeps the entity IDs of the "MAX! Cube" integration ([guide](umstieg/cube.md)) – *new in 0.12.0, tested on a real Cube* | pair again |
 
 ## Which way suits whom?
 

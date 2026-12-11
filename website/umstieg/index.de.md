@@ -9,7 +9,7 @@ Erprobt ist der Weg von Homegear an einer Installation mit 24 Geräten.
 |---|---|---|---|
 | Homegear + legacy `homematic`-Integration | [Von Homegear](homegear.md) | nein | nach Bestätigung übernommen (Reparatur) |
 | FHEM mit CUL_MAX | [Von FHEM](fhem.md) | nein | – (neu) |
-| MAX! Cube mit Original-Firmware (MAX!-Software, Integration „MAX! Cube“) | [Vom MAX! Cube](cube.md) – neu, noch nicht an einem echten Cube erprobt | nein | aus „MAX! Cube“ nach Bestätigung übernommen (Reparatur) |
+| MAX! Cube mit Original-Firmware (MAX!-Software, Integration „MAX! Cube“) | [Vom MAX! Cube](cube.md) – neu, an einem echten Cube erprobt | nein | aus „MAX! Cube“ nach Bestätigung übernommen (Reparatur) |
 | nichts, Neuinstallation | [Einrichtung](../loslegen/einrichtung.md) | – | – |
 
 Unsicher, welcher Weg passt? Der [Vergleich](../vergleich.md) stellt eq3_max neben die Integration „MAX! Cube“ und MAX-via-Cul.

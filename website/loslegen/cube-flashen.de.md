@@ -4,12 +4,13 @@ Aus einem MAX! Cube mit der Firmware von eQ-3 wird ein Funkmodul für eq3_max: m
 spricht er dasselbe Protokoll wie ein nanoCUL, nur über das Netzwerk
 ([Hardware](hardware.md#max-cube-mit-a-culfw-netzwerk)).
 
-!!! danger "Neu in 0.12.0 – noch nicht an einem echten Cube erprobt"
+!!! danger "Neu in 0.12.0 – an einem echten Cube erprobt"
     Der Cube-Assistent ist nach der
     [a-culfw-Anleitung für den Cube](https://github.com/heliflieger/a-culfw/blob/master/culfw/Devices/CUBe/README.md)
-    gebaut und ohne Hardware getestet. Das Flashen **löscht die eQ-3-Firmware endgültig**; sie
-    lässt sich nicht wiederherstellen. Wer es als Erster probiert: bitte in einer
-    [Diskussion](https://github.com/ma-schmitz/eq3_max/discussions) berichten – danke!
+    gebaut und hat einen echten Cube geflasht (Windows 11,
+    [Bericht](https://github.com/ma-schmitz/eq3_max/discussions/25)). Das Flashen **löscht die
+    eQ-3-Firmware endgültig**; sie lässt sich nicht wiederherstellen. Bitte in einer
+    [Diskussion](https://github.com/ma-schmitz/eq3_max/discussions) berichten, wie es lief – danke!
 
 **Vorher die Geräte sichern.** Ohne Export müssen nach dem Flashen alle Geräte neu angelernt
 werden. Der Assistent macht den Export als Schritt 2 mit; Einzelheiten unter
@@ -46,8 +47,9 @@ python3 cube_flash.py
 
 Der Browser öffnet eine Seite, die Schritt für Schritt durchführt. Sie läuft nur auf dem
 eigenen Rechner (`127.0.0.1`). Export, Rohdaten und entpackte Firmware landen im Ordner, in dem
-das Skript gestartet wurde (anders: `--work <ordner>`; bossac an ungewöhnlichem Ort:
-`--bossac <pfad>`).
+das Skript gestartet wurde; darf es dort nicht schreiben (etwa unterhalb von `C:\Program Files`),
+in `eq3_max-cube` im Benutzerordner. Seite und Konsole nennen den Ordner (anders: `--work <ordner>`;
+bossac an ungewöhnlichem Ort: `--bossac <pfad>`).
 
 1. **Vorab** – Hinweise lesen, bestätigen.
 2. **Geräte sichern** – IP des Cubes eingeben, exportieren. Die **Zentralen-Adresse** notieren.

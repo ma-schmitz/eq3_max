@@ -7,7 +7,32 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.12.1] – 2026-12-11
+
+Der erste Umzug von einem echten MAX! Cube hat geklappt (10 Geräte, Windows 11, #25): Export, Flashen und
+Übernahme. Diese Version behebt die beiden Punkte, die der Test gefunden hat; Doku und Werkzeuge sagen jetzt
+„an einem echten Cube erprobt“ statt „noch nicht erprobt“.
+
+### Neu
+- **Übernahme von MassiPi/maxcube:** Diese überarbeitete „MAX! Cube“-Integration (gleiche Domain `maxcube`)
+  legt je Gerät zusätzlich einen Ventilsensor und eine Verbindungsstörung an. eq3_max übernimmt jetzt auch diese
+  (`…_valve_aperture` → Ventil, `…_link_error` → Funkfehler); Entity-ID und Verlauf bleiben. Gemeldet beim ersten
+  Test an einem echten Cube (#25).
+
+### Behoben
+- **Cube-Assistent:** Ein fehlgeschlagener Firmware-Upload zeigte unter dem Dateinamen nichts an, und der
+  Bootloader-Schritt verlangte danach erneut die Firmware (#25). Jeder Fehler erscheint jetzt auf der Seite, mit
+  dem Hinweis, ihn zu posten, und das Konsolenfenster zeigt den vollständigen Ablauf; auch eine abgerissene
+  Verbindung zum Assistenten wird gemeldet.
+- **Cube-Assistent, Arbeitsordner:** Ursache in #25 war ein Startordner ohne Schreibrecht (unterhalb der
+  Python-Installation in `C:\Program Files`). Der Assistent prüft den Ordner jetzt beim Start und weicht, wenn er
+  dort nicht schreiben darf, auf `eq3_max-cube` im Benutzerordner aus; Konsole und Seite nennen den Ordner. Ein
+  mit `--work` angegebener Ordner ohne Schreibrecht bricht den Start mit klarer Meldung ab.
+
 ### Dokumentation
+- **Cube-Umzug:** Die Hinweise in den Anleitungen, auf der Startseite, in der README und in `cube_export.py` /
+  `cube_flash.py` nennen jetzt den ersten echten Test statt „noch nicht erprobt“; die Warnung, dass das Flashen die
+  eQ-3-Firmware endgültig löscht, bleibt.
 - **Vergleichsseite** ([Vergleich](https://ma-schmitz.github.io/eq3_max/de/vergleich/), DE/EN/NL): eq3_max neben
   der Integration „MAX! Cube“, Homegear, FHEM und MAX-via-Cul – Funktionen, Umstieg ohne Neuanlernen,
   welcher Weg zu wem passt. Verlinkt aus der Umstiegs-Übersicht.

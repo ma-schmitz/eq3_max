@@ -50,7 +50,7 @@ neu einrichten. Hier unterscheidet sich eq3_max:
 |---|---|---|
 | **Homegear** | übernimmt Kopplungen, Verknüpfungen und Entity-IDs ([Anleitung](umstieg/homegear.md)) | neu anlernen |
 | **FHEM** | übernimmt Kopplungen, Verknüpfungen und Wochenprogramme ([Anleitung](umstieg/fhem.md)) | neu anlernen |
-| **MAX! Cube (original)** | liest den Cube aus, flasht ihn im Browser, behält die Entity-IDs der Integration „MAX! Cube“ ([Anleitung](umstieg/cube.md)) – *neu in 0.12.0, Tester gesucht* | neu anlernen |
+| **MAX! Cube (original)** | liest den Cube aus, flasht ihn im Browser, behält die Entity-IDs der Integration „MAX! Cube“ ([Anleitung](umstieg/cube.md)) – *neu in 0.12.0, an einem echten Cube erprobt* | neu anlernen |
 
 ## Welcher Weg passt zu wem?
 

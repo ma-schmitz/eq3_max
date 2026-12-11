@@ -200,6 +200,53 @@ def test_firmware_upload_and_bootloader_needs_bossac(assistant, tmp_path):
     assert post(base, "bootloader", {"port": "/dev/ttyACM0"}, session.token)["error"] == "no_bossac"
 
 
+def test_unexpected_error_reaches_the_page(assistant, monkeypatch, capsys):
+    """#25: the upload failed on Windows and the page showed nothing. Every failure comes back
+    as an error the page shows, with the traceback in the console."""
+    base, session = assistant
+
+    def boom(*_args):
+        raise RuntimeError("kaputt")
+
+    monkeypatch.setattr(cube_flash, "check_zip", boom)
+    result = post(base, "firmware", token=session.token, raw=b"PK")
+    assert result["error"] == "RuntimeError: kaputt"
+    assert "Traceback" in capsys.readouterr().err
+
+
+def test_work_folder_falls_back_when_not_writable(tmp_path, monkeypatch):
+    """#25: started in a folder the user may not write to (below Program Files)."""
+    locked, home = tmp_path / "locked", tmp_path / "home"
+    locked.mkdir()
+    real = cube_flash.writable
+    monkeypatch.setattr(cube_flash, "writable", lambda folder: folder != locked and real(folder))
+    assert cube_flash.choose_work(None, locked, home) == (home / cube_flash.FALLBACK_WORK).resolve()
+    assert cube_flash.choose_work(None, home, tmp_path) == home.resolve()
+    # Asked for explicitly: no silent switch to another folder.
+    assert cube_flash.choose_work(locked, home, tmp_path) is None
+
+
+def test_writable_tries_a_real_file(tmp_path):
+    assert cube_flash.writable(tmp_path / "neu") and not list((tmp_path / "neu").iterdir())
+    blocker = tmp_path / "datei"
+    blocker.write_text("x")
+    assert not cube_flash.writable(blocker)
+
+
+def test_page_names_the_work_folder(assistant):
+    base, session = assistant
+    with urllib.request.urlopen(base + "/", timeout=10) as resp:
+        page = resp.read().decode()
+    assert str(session.work) in page and "__WORK__" not in page
+
+
+def test_page_shows_every_upload_error():
+    page = cube_flash.PAGE
+    assert 'r.error !== "files_missing"' in page and "unhandledrejection" in page
+    for lang in ("failed:", "noAnswer:"):
+        assert page.count(lang) == 2
+
+
 def test_bootloader_runs_bossac(assistant, tmp_path):
     base, session = assistant
     z = make_zip(tmp_path / "up.zip", {"CUBe/bootloader_CUBE.bin": b"b", "CUBe/CUBE_BL.bin": b"f"})

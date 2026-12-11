@@ -510,6 +510,21 @@ async def test_takes_over_maxcube_predecessors(hass, entry, fake_hub):
     assert not [e for e in reg.entities.values() if e.platform == "maxcube"]
 
 
+async def test_takes_over_massipi_maxcube_extras(hass, entry, fake_hub):
+    """MassiPi/maxcube (same domain) adds serial_valve_aperture and serial_link_error: the
+    valve sensor and the radio error keep their entity IDs (#25)."""
+    reg = er.async_get(hass)
+    old(reg, "climate", "maxcube", "MEQ9000007", "bad_thermostat")
+    old(reg, "sensor", "maxcube", "MEQ9000007_valve_aperture", "bad_thermostat_valve_aperture")
+    old(reg, "binary_sensor", "maxcube", "MEQ9000007_link_error", "bad_thermostat_link_error")
+
+    await set_up(hass, entry)
+
+    assert reg.async_get("sensor.bad_thermostat_valve_aperture").unique_id == "MEQ9000007_ventil"
+    assert reg.async_get("binary_sensor.bad_thermostat_link_error").unique_id == "MEQ9000007_funkfehler"
+    assert not [e for e in reg.entities.values() if e.platform == "maxcube"]
+
+
 async def test_blocked_while_maxcube_loaded(hass, entry, fake_hub):
     reg = er.async_get(hass)
     old(reg, "climate", "maxcube", "MEQ9000007", "bad_thermostat")

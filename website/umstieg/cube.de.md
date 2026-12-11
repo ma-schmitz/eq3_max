@@ -4,16 +4,17 @@ Für Installationen, die heute noch am **MAX! Cube mit der Original-Firmware von
 (MAX!-Software, App oder die Home-Assistant-Integration „MAX! Cube“). Überblick und
 Voraussetzungen: [Umstieg](index.md).
 
-!!! danger "Neu in 0.12.0 – noch nicht an einem echten Cube erprobt"
+!!! danger "Neu in 0.12.0 – an einem echten Cube erprobt, weitere Rückmeldungen willkommen"
     Der Export ist nach dem dokumentierten Cube-Protokoll gebaut und mit den Beispieldaten
-    des Projekts python-maxcube-api geprüft. An einem echten Cube ist er noch nicht gelaufen,
-    weil uns keiner mit Original-Firmware mehr zur Verfügung steht.
+    des Projekts python-maxcube-api geprüft. Der erste Umzug von einem echten Cube (10 Geräte,
+    Windows 11) ist gelungen: Export, Flashen und Übernahme haben geklappt
+    ([Bericht](https://github.com/ma-schmitz/eq3_max/discussions/25)). Das ist bisher ein Cube.
 
     **Das Flashen des Cubes lässt sich praktisch nicht rückgängig machen.** Stimmt die
     Exportdatei nicht, müssten danach alle Geräte neu angelernt werden. Deshalb: Export
     erzeugen, Ergebnis prüfen (Schritt 2) und gern erst in einer
     [Diskussion](https://github.com/ma-schmitz/eq3_max/discussions) zeigen, bevor du flashst.
-    Wer es als Erster ausprobiert, hilft allen anderen – danke!
+    Jede Rückmeldung hilft allen anderen – danke!
 
 ## Zwei Rollen des Cubes
 
@@ -51,7 +52,9 @@ Wer bisher die Home-Assistant-Integration „MAX! Cube“ (`maxcube:`) hatte, be
 **Entity-IDs**: Nach der Einrichtung listet eine Reparatur die alten Entitäten (Thermostate,
 Fensterkontakte, Batterie); mit der Bestätigung treten die Entitäten von eq3_max an ihre Stelle,
 samt Bereich, Name, Symbol, Aliassen und Labels. Automationen, Dashboards und der Verlauf laufen
-weiter.
+weiter. Das gilt auch für [MassiPi/maxcube](https://github.com/MassiPi/maxcube), das die eingebaute
+Integration unter gleichem Namen ersetzt: Sein Ventilsensor (`…_valve_aperture`) und seine
+Verbindungsstörung (`…_link_error`) werden mit übernommen.
 
 ## 1. Exportdatei erzeugen
 
