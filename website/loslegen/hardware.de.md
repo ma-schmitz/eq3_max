@@ -1,6 +1,7 @@
 # Hardware
 
-eq3_max braucht ein **Funkmodul mit culfw** (868 MHz, MAX!-Unterstützung). Zwei Wege:
+eq3_max braucht ein **Funkmodul mit culfw** (868 MHz, MAX!-Unterstützung). Zwei Wege – und ab 0.13.0
+einen dritten zum Selbstbauen: [ESP32 + CC1101](#esp32-cc1101-selbstbau-ab-0130).
 
 | | nanoCUL | MAX! Cube mit a-culfw |
 |---|---|---|
@@ -95,3 +96,11 @@ mehr, hilft nur ein Neustart des Cubes – ein Neuverbinden setzt sein Funkmodul
 
 Ein Cube mit **Original-Firmware** geht nicht; er spricht ein eigenes Protokoll, dafür gibt
 es die HA-Integration `maxcube`.
+
+## ESP32 + CC1101 (Selbstbau, ab 0.13.0)
+
+Ein ESP32 mit CC1101-Funkmodul und der ESPHome-Komponente `eq3_max_radio` ist für eq3_max ein
+**Netzwerkmodul wie ein geflashter Cube** (WLAN, Port 2323). Als **Hauptmodul** quittiert er
+zusätzlich selbst für die [virtuellen Geräte](../handbuch/virtuelle-geraete.md), damit geht der
+virtuelle Wandthermostat auch ohne USB-Stick. Teile, Verkabelung für DevKit, S3 und ESP32-CAM,
+Firmware und Einbinden: [ESP32-Funkmodul bauen](esp32-funkmodul.md).

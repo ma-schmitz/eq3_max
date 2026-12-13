@@ -7,8 +7,8 @@
         "description": "Hoe is de CUL aangesloten?",
         "menu_options": {
           "usb": "USB-stick",
-          "network_search": "Netwerk doorzoeken (geflashte Cube, CUN)",
-          "network": "Netwerk: adres invoeren (CUN, geflashte Cube)"
+          "network_search": "Netwerk doorzoeken (geflashte Cube, CUN, ESP32)",
+          "network": "Netwerk: adres invoeren (CUN, geflashte Cube, ESP32)"
         }
       },
       "usb": {
@@ -121,8 +121,8 @@
         "description": "Het wijzigen van de verbinding start de integratie opnieuw.",
         "menu_options": {
           "connection_usb": "USB-stick",
-          "connection_search": "Netwerk doorzoeken (geflashte Cube, CUN)",
-          "connection_network": "Netwerk: adres invoeren (CUN, geflashte Cube)"
+          "connection_search": "Netwerk doorzoeken (geflashte Cube, CUN, ESP32)",
+          "connection_network": "Netwerk: adres invoeren (CUN, geflashte Cube, ESP32)"
         }
       },
       "connection_usb": {
@@ -162,8 +162,8 @@
         "description": "Extra CUL-sticks of geflashte Cubes gebruiken hetzelfde centrale-adres. Elk apparaat zendt via zijn toegewezen module; omschakelen vereist geen nieuwe inleerprocedure (pagina \"eQ-3 MAX!\" of de entiteit \"Radiomodule\").",
         "menu_options": {
           "radio_add_usb": "USB-stick toevoegen",
-          "radio_search": "Netwerk doorzoeken en toevoegen (geflashte Cube, CUN)",
-          "radio_add_network": "Netwerk-CUL toevoegen (CUN, geflashte Cube)",
+          "radio_search": "Netwerk doorzoeken en toevoegen (geflashte Cube, CUN, ESP32)",
+          "radio_add_network": "Netwerk-CUL toevoegen (CUN, geflashte Cube, ESP32)",
           "radio_rename": "Radiomodule hernoemen",
           "radio_remove": "Radiomodule verwijderen"
         }
@@ -764,6 +764,9 @@
     },
     "virtual_type": {
       "message": "Een virtueel apparaat kan alleen een raamcontact of een wandthermostaat zijn"
+    },
+    "virtual_zv_main_only": {
+      "message": "Met een ESP-radiomodule (eq3_max_radio) als hoofdmodule moeten de thermostaten van een virtuele wandthermostaat aan de hoofdmodule hangen"
     },
     "virtual_network_radio": {
       "message": "Een virtuele wandthermostaat werkt voorlopig alleen met thermostaten aan een radiomodule die via USB of serieel is aangesloten, niet aan een netwerkmodule"

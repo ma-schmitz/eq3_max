@@ -18,6 +18,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN
+from .registry_compat import find_device
 from .entity import MaxCulEntity, MaxCulHubEntity
 from .migration import specs_for
 from .protocol.devices import MaxDevice
@@ -210,7 +211,7 @@ class MaxHeatDemandSensor(MaxCulHubEntity, SensorEntity):
         areas = ar.async_get(self.hass)
         per_area: dict[str, int] = {}
         for device in valves:
-            entry = devices.async_get_device(identifiers={(DOMAIN, device.serial)})
+            entry = find_device(devices, self.coordinator.entry.entry_id, (DOMAIN, device.serial))
             area = areas.async_get_area(entry.area_id) if entry is not None and entry.area_id else None
             if area is not None:
                 per_area[area.name] = max(per_area.get(area.name, 0), device.valve)

@@ -107,6 +107,7 @@ class Virtuals(WallThermostats):
         dev.ensure_config_defaults()
         hub.devices[address] = dev
         hub._safe(hub._on_device_added, dev)
+        hub._sync_ack_table()
         return dev
 
     def _free_address(self) -> int:
@@ -258,6 +259,7 @@ class Virtuals(WallThermostats):
         self.removed_serials.add(dev.serial)
         _LOGGER.info("MAX! %s (%s): removed", dev.name or dev.serial, dev.serial)
         hub._safe(hub._on_device_removed, dev)
+        hub._sync_ack_table()
 
     def _drop_runtime(self, address: int) -> None:
         """Cancel what the device would still send of its own and forget its runtime state."""
@@ -278,6 +280,13 @@ class Virtuals(WallThermostats):
         self._cancel_forward(address)
         self._reports.pop(address, None)
         self._forget_wall(address)
+
+    def table_entry(self, dev: MaxDevice) -> tuple[bool, bytes]:
+        """(wall thermostat?, payload) of the device's entry in the acknowledgement table
+        of an eq3_max_radio module. Neither notifies nor sends."""
+        if dev.device_type is DeviceType.WALL_THERMOSTAT:
+            return True, self._wall_table_payload(dev)
+        return False, b"\x00"
 
     def ack_payload(self, dev: MaxDevice, frame: Frame) -> bytes:
         """What the virtual device answers to this telegram, computed at send time (once

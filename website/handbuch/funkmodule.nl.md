@@ -21,7 +21,7 @@ USB-sticks en geflashte Cubes (netwerk) kunnen worden gemengd.
       wijziging voor de hele kamer (wandthermostaat op de ene module, radiator op de andere) bij elke poging.
 
 **Een module toevoegen:** Configureren → ‘Radiomodules’ → ‘USB-stick toevoegen’, ‘Netwerk doorzoeken en
-toevoegen (geflashte Cube, CUN)’ (vanaf 0.7.0, toont de culfw-modules in je eigen netwerk) of ‘Netwerk-CUL toevoegen (CUN, geflashte Cube)’, met
+toevoegen (geflashte Cube, CUN, ESP32)’ (vanaf 0.7.0, toont de culfw-modules in je eigen netwerk) of ‘Netwerk-CUL toevoegen (CUN, geflashte Cube, ESP32)’, met
 een naam (bijv. ‘boven’). Een geflashte Cube die Home Assistant zelf heeft ontdekt, kan ook
 direct vanuit ‘Ontdekt’ als extra radiomodule worden toegevoegd. De module wordt met
 `V` getest, daarna wordt de integratie opnieuw geladen. De eerste module heet ‘Hoofdmodule’; dat is de

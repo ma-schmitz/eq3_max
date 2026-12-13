@@ -7,8 +7,8 @@
         "description": "Wie ist der CUL angeschlossen?",
         "menu_options": {
           "usb": "USB-Stick",
-          "network_search": "Im Netzwerk suchen (geflashter Cube, CUN)",
-          "network": "Netzwerk: Adresse eingeben (CUN, geflashter Cube)"
+          "network_search": "Im Netzwerk suchen (geflashter Cube, CUN, ESP32)",
+          "network": "Netzwerk: Adresse eingeben (CUN, geflashter Cube, ESP32)"
         }
       },
       "usb": {
@@ -121,8 +121,8 @@
         "description": "Eine geänderte Verbindung startet die Integration neu.",
         "menu_options": {
           "connection_usb": "USB-Stick",
-          "connection_search": "Im Netzwerk suchen (geflashter Cube, CUN)",
-          "connection_network": "Netzwerk: Adresse eingeben (CUN, geflashter Cube)"
+          "connection_search": "Im Netzwerk suchen (geflashter Cube, CUN, ESP32)",
+          "connection_network": "Netzwerk: Adresse eingeben (CUN, geflashter Cube, ESP32)"
         }
       },
       "connection_usb": {
@@ -162,8 +162,8 @@
         "description": "Weitere CUL-Sticks oder geflashte Cubes arbeiten mit derselben Zentralen-Adresse. Jedes Gerät sendet über das ihm zugeordnete Modul; Umstellen geht ohne Neuanlernen (Seite „eQ-3 MAX!“ oder Entität „Funkmodul“).",
         "menu_options": {
           "radio_add_usb": "USB-Stick hinzufügen",
-          "radio_search": "Im Netzwerk suchen und hinzufügen (geflashter Cube, CUN)",
-          "radio_add_network": "Netzwerk-CUL hinzufügen (CUN, geflashter Cube)",
+          "radio_search": "Im Netzwerk suchen und hinzufügen (geflashter Cube, CUN, ESP32)",
+          "radio_add_network": "Netzwerk-CUL hinzufügen (CUN, geflashter Cube, ESP32)",
           "radio_rename": "Funkmodul umbenennen",
           "radio_remove": "Funkmodul entfernen"
         }
@@ -764,6 +764,9 @@
     },
     "virtual_type": {
       "message": "Ein virtuelles Gerät kann nur ein Fensterkontakt oder ein Wandthermostat sein"
+    },
+    "virtual_zv_main_only": {
+      "message": "Mit einem ESP-Funkmodul (eq3_max_radio) als Hauptmodul müssen die Thermostate eines virtuellen Wandthermostats am Hauptmodul hängen"
     },
     "virtual_network_radio": {
       "message": "Ein virtuelles Wandthermostat geht vorerst nur mit Thermostaten an einem per USB oder seriell angeschlossenen Funkmodul, nicht an einem Netzwerkmodul"

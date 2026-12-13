@@ -25,3 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: home-assistant/actions/hassfest@master
+
+  esphome-core:
+    # Host tests of the ESPHome radio component's core (no ESPHome needed).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: make -C esphome/tests

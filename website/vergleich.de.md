@@ -1,6 +1,6 @@
 ---
 title: Vergleich
-description: eq3_max im Vergleich mit der Integration „MAX! Cube“, Homegear, FHEM und MAX-via-Cul – welcher Weg zu wem passt.
+description: eq3_max im Vergleich mit der Integration „MAX! Cube“, Homegear, FHEM, MAX-via-Cul und esphome-max – welcher Weg zu wem passt.
 ---
 
 # eq3_max im Vergleich
@@ -13,15 +13,17 @@ so fair wie möglich – Stand Dezember 2026. Ist etwas falsch oder veraltet, bi
 
 | | Funkhardware | Was läuft wo |
 |---|---|---|
-| **eq3_max** | CUL-Stick (USB oder Netzwerk) oder ein mit a-culfw geflashter MAX! Cube | Eine Integration in Home Assistant, die das MAX!-Funkprotokoll selbst spricht |
+| **eq3_max** | CUL-Stick (USB oder Netzwerk), ein mit a-culfw geflashter MAX! Cube oder ab 0.13.0 ein ESP32 mit CC1101 | Eine Integration in Home Assistant, die das MAX!-Funkprotokoll selbst spricht |
 | **„MAX! Cube“ (HA-Kern, `maxcube`)** | MAX! Cube mit Original-Firmware von eQ-3 | Der Cube ist die Zentrale, Home Assistant fragt ihn übers Netz ab |
 | **Homegear + `homematic`** | CUL-Stick | Homegear als eigener Dienst, angebunden über die Legacy-Integration `homematic` |
 | **FHEM** | CUL-Stick oder geflashter Cube | FHEM als eigenes Hausautomationssystem, Home Assistant höchstens daneben |
 | **[MAX-via-Cul](https://github.com/thnow/MAX-via-Cul)** | CUL/CUNO oder ein mit a-culfw geflashter MAX! Cube | Eine Integration in Home Assistant wie eq3_max – ein Schwesterprojekt |
+| **[esphome-max](https://github.com/sonic1772/esphome-max)** | ESP32 mit CC1101 | Das Funkprotokoll läuft auf dem ESP, die Gerätelogik in einer eigenen Integration in Home Assistant (ältere Variante: alles in der ESPHome-Konfiguration) |
 
 ## Funktionen
 
-Homegear und FHEM sind eigene Systeme mit eigenen Werkzeugen und fehlen deshalb hier.
+Homegear und FHEM sind eigene Systeme mit eigenen Werkzeugen und fehlen deshalb hier. esphome-max
+fehlt, weil es sich gerade schnell entwickelt; der aktuelle Stand steht in seiner README.
 
 | | eq3_max | MAX! Cube (Kern) | MAX-via-Cul |
 |---|:-:|:-:|:-:|
@@ -62,3 +64,9 @@ neu einrichten. Hier unterscheidet sich eq3_max:
   Karten für Wochenprogramm, Urlaub und Sommerbetrieb; eq3_max hat die eigene Seite, die
   Thermostatkarte, mehrere Funkmodule unter einer Adresse und den Wärmebedarf. Probier das aus,
   dessen Bilder dir besser gefallen – beide laufen lokal und kostenlos.
+- **Du willst ein ESP32-Funkmodul statt eines Sticks:** Beide gehen. esphome-max ist von Grund auf
+  für den ESP gebaut (GPL-3.0); bereits angelernte Geräte müssen dafür auf Werkseinstellungen
+  zurückgesetzt und neu angelernt werden. Bei eq3_max ist der ESP (Komponente `eq3_max_radio`, ab 0.13.0)
+  ein Funkmodul wie Stick oder Cube: Kopplungen bleiben, auch die Übernahme von Homegear, FHEM oder dem
+  Cube, und er lässt sich mit weiteren Modulen mischen. Die Hardware ist dieselbe
+  ([Bauanleitung](loslegen/esp32-funkmodul.md)).

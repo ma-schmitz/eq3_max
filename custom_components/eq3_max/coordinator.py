@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .connection import connection_target, connection_type, hub_connection
+from .registry_compat import find_device
 from .const import (
     CONF_MAIN_NAME,
     CONF_ADDRESS,
@@ -314,9 +315,9 @@ class MaxCulCoordinator:
         and the device registry, which takes its entities along; no reload."""
         async_forget_device(self.hass, self.entry, device.serial, reload=False)
         dev_reg = dr.async_get(self.hass)
-        device_entry = dev_reg.async_get_device(identifiers={(DOMAIN, device.serial)})
+        device_entry = find_device(dev_reg, self.entry.entry_id, (DOMAIN, device.serial))
         if device_entry is not None:
-            dev_reg.async_update_device(device_entry.id, remove_config_entry_id=self.entry.entry_id)
+            dev_reg.async_remove_device(device_entry.id)
         self._watch_sources()
         if self.hub is not None:
             self._store.async_delay_save(self._data_to_save, 10)

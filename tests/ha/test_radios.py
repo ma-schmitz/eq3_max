@@ -206,11 +206,13 @@ async def test_add_module_rejects_taken_name_and_target(hass, two_radios):
 
 
 async def test_add_usb_module_rejects_the_main_stick(hass, setup_entry):
-    r = await _radios_menu(hass, setup_entry)
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "radio_add_usb"})
-    r = await hass.config_entries.options.async_configure(
-        r["flow_id"], {"name": "Keller", "port": "/dev/serial/by-path/usb-0:13"}
-    )
+    # Independent of the serial adapters plugged into the machine running the tests.
+    with patch("custom_components.eq3_max.config_flow.list_serial_ports", return_value={}):
+        r = await _radios_menu(hass, setup_entry)
+        r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "radio_add_usb"})
+        r = await hass.config_entries.options.async_configure(
+            r["flow_id"], {"name": "Keller", "port": "/dev/serial/by-path/usb-0:13"}
+        )
     assert r["errors"] == {"base": "radio_in_use"}
 
 

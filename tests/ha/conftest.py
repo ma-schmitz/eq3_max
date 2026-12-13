@@ -19,6 +19,36 @@ WT = 0x1590B4
 
 
 @pytest.fixture(autouse=True)
+def no_deprecated_device_registry_calls():
+    """HA warns about these and drops them in 2027.8: async_get_device (identifiers are no
+    longer unique across entries) and async_update_device(remove_config_entry_id=...)."""
+    from homeassistant.helpers import device_registry as dr
+
+    import sys
+
+    real_get = dr.DeviceRegistry.async_get_device
+    real_update = dr.DeviceRegistry.async_update_device
+
+    def from_integration() -> bool:
+        return "custom_components/eq3_max/" in sys._getframe(2).f_code.co_filename.replace("\\", "/")
+
+    def get_device(self, *args, **kwargs):
+        if from_integration():
+            raise AssertionError("deprecated DeviceRegistry.async_get_device called")
+        return real_get(self, *args, **kwargs)
+
+    def update_device(self, device_id, *args, **kwargs):
+        if from_integration() and ("remove_config_entry_id" in kwargs or "add_config_entry_id" in kwargs):
+            raise AssertionError("deprecated async_update_device(remove/add_config_entry_id) called")
+        return real_update(self, device_id, *args, **kwargs)
+
+    with patch.object(dr.DeviceRegistry, "async_get_device", get_device), patch.object(
+        dr.DeviceRegistry, "async_update_device", update_device
+    ):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 

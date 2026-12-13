@@ -190,6 +190,9 @@ Verdeel meer kamers over meerdere radiomodules ([Meerdere radiomodules](funkmodu
   hangen die via **USB of serieel** is aangesloten, niet aan een netwerkmodule (bijvoorbeeld een
   geflashte MAX! Cube); anders weigert eq3_max de koppeling. Het virtuele **raamcontact** werkt met
   elke module.
+  **Vanaf 0.13.0** geldt een uitzondering: is de **hoofdmodule een ESP32-radiomodule** (component
+  `eq3_max_radio`), dan antwoordt die zelf voor de virtuele apparaten, ook via wifi. De thermostaten
+  van een virtuele wandthermostaat moeten dan aan de **hoofdmodule** hangen.
 - Een virtuele wandthermostaat heeft **geen eco-schakelaar**.
 - Een thermostaat kan maar **één** wandthermostaat hebben (echt of virtueel).
 

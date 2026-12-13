@@ -1,0 +1,82 @@
+# eq3_max radio module: ESP32-S3 (DevKitC-1 and clones, N8R8/N16R8, S3-Zero) + CC1101 868 MHz.
+# Not yet tested on an S3 (tested on an ESP32-CAM); the pins are the S3's default SPI pins.
+# eq3_max connects to it like to a flashed MAX! Cube ("host:2323").
+#
+# Wiring CC1101 -> ESP32:
+#   VCC  -> 3V3 (never 5 V)   GND  -> GND
+#   SCK  -> GPIO12            MOSI -> GPIO11
+#   MISO -> GPIO13            CSN  -> GPIO10
+#   GDO0 -> GPIO4             GDO2 -> not connected
+# Avoid GPIO0/3/45/46 (strapping), 19/20 (USB), 26-32 (flash), 33-37 (octal PSRAM on
+# R8 boards), 43/44 (console) and the RGB LED pin (mostly 48 or 38).
+# Use the 868 MHz version of the module and an antenna for 868 MHz.
+
+esphome:
+  name: eq3-max-radio-s3
+  friendly_name: eq3_max radio
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none   # keeps the acknowledgement delay short
+
+api:
+  encryption:
+    key: !secret api_key
+  # Without this ESPHome restarts the module every 15 minutes while no Home Assistant
+  # API client is connected (eq3_max talks to it over TCP 2323, not over the API).
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+logger:
+
+# Before a release, use a local copy: source: {type: local, path: <folder>/components}
+external_components:
+  - source:
+      type: git
+      url: https://github.com/ma-schmitz/eq3_max
+      ref: v0.13.0
+      path: esphome/components
+    components: [eq3_max_radio]
+
+mdns:
+  services:
+    - service: "_eq3max"
+      protocol: "_tcp"
+      port: 2323
+
+spi:
+  clk_pin: GPIO12
+  mosi_pin: GPIO11
+  miso_pin: GPIO13
+
+eq3_max_radio:
+  cs_pin: GPIO10
+  gdo0_pin: GPIO4
+  # frequency_offset: 0   # Hz, if the log shows a large deviation
+
+sensor:
+  - platform: eq3_max_radio
+    airtime_last_hour:
+      name: "Airtime last hour"
+    credit:
+      name: "Send credit"
+    received:
+      name: "Telegrams received"
+    sent:
+      name: "Telegrams sent"
+    rssi:
+      name: "Last RSSI"
+
+binary_sensor:
+  - platform: eq3_max_radio
+    connected:
+      name: "eq3_max connected"

@@ -1,6 +1,7 @@
 # Hardware
 
-eq3_max needs a **radio module with culfw** (868 MHz, MAX! support). Two options:
+eq3_max needs a **radio module with culfw** (868 MHz, MAX! support). Two options – and from 0.13.0 a
+third one to build yourself: [ESP32 + CC1101](#esp32-cc1101-build-your-own-from-0130).
 
 | | nanoCUL | MAX! Cube with a-culfw |
 |---|---|---|
@@ -96,3 +97,11 @@ anything, only restarting the Cube helps – reconnecting does not reset its rad
 
 A Cube with **original firmware** does not work; it speaks a protocol of its own, for that
 there is the HA integration `maxcube`.
+
+## ESP32 + CC1101 (build your own, from 0.13.0)
+
+An ESP32 with a CC1101 radio module and the ESPHome component `eq3_max_radio` is, to eq3_max, a
+**network module like a flashed Cube** (Wi-Fi, port 2323). As **main module** it also acknowledges
+for the [virtual devices](../handbuch/virtuelle-geraete.md) itself, so the virtual wall thermostat
+works without a USB stick too. Parts, wiring for DevKit, S3 and ESP32-CAM, firmware and adding it:
+[Building an ESP32 radio module](esp32-funkmodul.md).

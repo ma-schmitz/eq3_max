@@ -184,6 +184,9 @@ for two.** Spread more rooms over several radio modules ([Multiple radio modules
 - The **thermostats** you link with a virtual wall thermostat must be on a radio module
   connected by **USB or serial**, not on a network module (for example a flashed MAX! Cube);
   otherwise eq3_max refuses the link. The virtual **window contact** works with any module.
+  **From 0.13.0** there is an exception: if the **main module is an ESP32 radio module**
+  (component `eq3_max_radio`), it answers for the virtual devices itself, over Wi-Fi too. Then the
+  thermostats of a virtual wall thermostat must be on the **main module**.
 - There is **no eco button** at a virtual wall thermostat.
 - A thermostat can have only **one** wall thermostat (real or virtual).
 

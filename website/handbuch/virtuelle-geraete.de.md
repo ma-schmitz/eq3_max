@@ -195,6 +195,9 @@ Mehr Räume verteilen Sie auf mehrere Funkmodule ([Mehrere Funkmodule](funkmodul
   einem per **USB oder seriell** angeschlossenen Funkmodul hängen, nicht an einem
   Netzwerkmodul (z. B. einem geflashten Cube); eq3_max lehnt das Verknüpfen sonst ab. Der
   virtuelle **Fensterkontakt** geht mit jedem Modul.
+  **Ab 0.13.0** gilt eine Ausnahme: Ist das **Hauptmodul ein ESP32-Funkmodul** (Komponente
+  `eq3_max_radio`), quittiert es selbst für die virtuellen Geräte, auch über WLAN. Dann müssen die
+  Thermostate eines virtuellen Wandthermostats am **Hauptmodul** hängen.
 - Am virtuellen Wandthermostat gibt es **keinen Eco-Taster**.
 - Ein Thermostat kann nur **ein** Wandthermostat haben (echt oder virtuell).
 

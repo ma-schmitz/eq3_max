@@ -7,8 +7,8 @@
         "description": "How is the CUL connected?",
         "menu_options": {
           "usb": "USB stick",
-          "network_search": "Search the network (flashed Cube, CUN)",
-          "network": "Network: enter the address (CUN, flashed Cube)"
+          "network_search": "Search the network (flashed Cube, CUN, ESP32)",
+          "network": "Network: enter the address (CUN, flashed Cube, ESP32)"
         }
       },
       "usb": {
@@ -121,8 +121,8 @@
         "description": "Changing the connection restarts the integration.",
         "menu_options": {
           "connection_usb": "USB stick",
-          "connection_search": "Search the network (flashed Cube, CUN)",
-          "connection_network": "Network: enter the address (CUN, flashed Cube)"
+          "connection_search": "Search the network (flashed Cube, CUN, ESP32)",
+          "connection_network": "Network: enter the address (CUN, flashed Cube, ESP32)"
         }
       },
       "connection_usb": {
@@ -162,8 +162,8 @@
         "description": "More CUL sticks or flashed Cubes use the same central address. Every device sends through its assigned module; switching needs no re-pairing (page \"eQ-3 MAX!\" or the \"Funkmodul\" entity).",
         "menu_options": {
           "radio_add_usb": "Add USB stick",
-          "radio_search": "Search the network and add (flashed Cube, CUN)",
-          "radio_add_network": "Add network CUL (CUN, flashed Cube)",
+          "radio_search": "Search the network and add (flashed Cube, CUN, ESP32)",
+          "radio_add_network": "Add network CUL (CUN, flashed Cube, ESP32)",
           "radio_rename": "Rename a radio module",
           "radio_remove": "Remove radio module"
         }
@@ -764,6 +764,9 @@
     },
     "virtual_type": {
       "message": "A virtual device can only be a window contact or a wall thermostat"
+    },
+    "virtual_zv_main_only": {
+      "message": "With an ESP radio module (eq3_max_radio) as main module, the thermostats of a virtual wall thermostat must be on the main module"
     },
     "virtual_network_radio": {
       "message": "A virtual wall thermostat only works with thermostats on a radio module connected by USB or serial for now, not on a network module"

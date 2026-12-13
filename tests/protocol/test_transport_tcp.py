@@ -19,8 +19,11 @@ VERSION = "V 1.26.08 a-culfw Build: private build (unknown) CUBE (F-Band: 868MHz
 class FakeTcpCul:
     """Local asyncio TCP server speaking the culfw text protocol (CRLF like a-culfw)."""
 
-    def __init__(self, *, answer_version: bool = True, preamble: list[str] | None = None) -> None:
+    def __init__(
+        self, *, answer_version: bool = True, preamble: list[str] | None = None, version: str = VERSION
+    ) -> None:
         self.answer_version = answer_version
+        self.version = version
         # Answer to a bare "X" (report flags and send credit), None: stays silent.
         self.x_answer: str | None = "21  1800"
         self.preamble = preamble or []
@@ -60,7 +63,7 @@ class FakeTcpCul:
                 if text == "V" and self.answer_version:
                     for extra in self.preamble:
                         writer.write((extra + "\r\n").encode())
-                    writer.write((VERSION + "\r\n").encode())
+                    writer.write((self.version + "\r\n").encode())
                     await writer.drain()
         except (ConnectionError, OSError):
             pass
@@ -358,6 +361,62 @@ async def test_first_reconnect_after_a_loss_comes_quickly():
         await until(lambda: t.connected)
         cul.drop_client()
         await until(lambda: cul.connections == 2 and t.connected)
+    finally:
+        await t.stop()
+        await cul.stop()
+
+
+RADIO_VERSION = "V 0.13.0 eq3_max_radio caps=zv"
+
+
+async def test_caps_parsed():
+    cul = FakeTcpCul(version=RADIO_VERSION)
+    await cul.start()
+    t, _ = make("127.0.0.1", cul.port)
+    try:
+        assert t.caps == frozenset()
+        await t.start()
+        await until(lambda: t.connected)
+        assert t.caps == frozenset({"zv"})
+    finally:
+        await t.stop()
+        await cul.stop()
+    assert t.caps == frozenset({"zv"})  # the last known state stays
+
+
+async def test_caps_empty_for_culfw():
+    cul = FakeTcpCul()
+    await cul.start()
+    t, _ = make("127.0.0.1", cul.port)
+    try:
+        await t.start()
+        await until(lambda: t.connected)
+        assert t.caps == frozenset()
+    finally:
+        await t.stop()
+        await cul.stop()
+
+
+async def test_init_lines_after_za():
+    cul = FakeTcpCul(version=RADIO_VERSION)
+    await cul.start()
+    calls = []
+
+    def init_lines():
+        calls.append(t.caps)
+        return ["Zv-", "Zv1A2B3C00"]
+
+    t, ev = make("127.0.0.1", cul.port, reconnect_delay=0.01, init_lines=init_lines)
+    try:
+        await t.start()
+        await until(lambda: t.connected)
+        await until(lambda: cul.received[0][-1:] == ["Zv1A2B3C00"])
+        assert cul.received[0] == ["V", "X21", "Zr", "ZaC0FFEE", "Zv-", "Zv1A2B3C00"]
+        assert calls == [frozenset({"zv"})]  # called with the capabilities already known
+        cul.drop_client()
+        await until(lambda: cul.connections == 2 and t.connected)
+        await until(lambda: cul.received[1][-1:] == ["Zv1A2B3C00"])
+        assert cul.received[1] == ["V", "X21", "Zr", "ZaC0FFEE", "Zv-", "Zv1A2B3C00"]
     finally:
         await t.stop()
         await cul.stop()

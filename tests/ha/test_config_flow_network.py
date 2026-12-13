@@ -289,8 +289,8 @@ def test_connection_steps_translated():
     de = json.loads((base / "translations/de.json").read_text())
     assert de["config"]["step"]["user"]["menu_options"] == {
         "usb": "USB-Stick",
-        "network_search": "Im Netzwerk suchen (geflashter Cube, CUN)",
-        "network": "Netzwerk: Adresse eingeben (CUN, geflashter Cube)",
+        "network_search": "Im Netzwerk suchen (geflashter Cube, CUN, ESP32)",
+        "network": "Netzwerk: Adresse eingeben (CUN, geflashter Cube, ESP32)",
     }
     assert de["options"]["step"]["init"]["menu_options"]["connection"] == "Verbindung ändern"
 

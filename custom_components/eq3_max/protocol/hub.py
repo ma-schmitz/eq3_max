@@ -369,6 +369,8 @@ ACKNOWLEDGED_TYPES = frozenset(
 # Another module's copy of the same transmission arrives within this time and must not
 # be answered a second time; a repeat by the device comes seconds later and is.
 ACK_GUARD_S = 0.5
+# Entries the acknowledgement table of an eq3_max_radio module holds.
+ACK_TABLE_CAPACITY = 32
 # A device telling a time further off than this gets ours, at most once per pause.
 TIME_TOLERANCE_S = 60.0
 TIME_CORRECTION_PAUSE_S = 600.0
@@ -474,6 +476,10 @@ class MaxHub:
         # arrive 80-160 ms late, too late for a window contact, so there the firmware
         # keeps answering by itself ("Za", 20 ms after the telegram), as up to 0.6.x.
         self._firmware_ack = bool(getattr(open_connection, "network", False))
+        # An eq3_max_radio main module ("caps=zv") also answers for the virtual devices,
+        # from a table the hub keeps: address -> the line last written for it.
+        self._zv_sent: dict[int, str] = {}
+        self._zv_full_warned = False
         # Main module first: it answers for everything the device assignment does not cover.
         self._radios: dict[str, _Radio] = {}
         for spec in (RadioSpec(MAIN_RADIO, port, open_connection), *radios):
@@ -520,6 +526,7 @@ class MaxHub:
             # Exactly one answer per telegram. Extra modules never answer in firmware;
             # the main module does only when it is a network module (see _acknowledge).
             auto_ack=spec.id == MAIN_RADIO and self._firmware_ack,
+            init_lines=self._zv_init_lines if spec.id == MAIN_RADIO else (lambda rid=spec.id: self._zv_clear_lines(rid)),
             on_frame=lambda text: self._on_line(text, spec.id),
             on_lovf=lambda: radio.scheduler.on_lovf(),
             on_connection=self._on_connection,
@@ -660,6 +667,63 @@ class MaxHub:
         radio = self._radios.get(radio_id)
         return radio is not None and radio.transport.connected
 
+    @property
+    def zv_active(self) -> bool:
+        """The main module is an eq3_max_radio module that keeps the acknowledgement table."""
+        main = self._radios[MAIN_RADIO]
+        return main.network and "zv" in main.transport.caps
+
+    def _zv_desired(self) -> dict[int, str]:
+        lines: dict[int, str] = {}
+        for dev in self.devices.values():
+            if not dev.virtual:
+                continue
+            if len(lines) == ACK_TABLE_CAPACITY:
+                if not self._zv_full_warned:
+                    self._zv_full_warned = True
+                    _LOGGER.warning(
+                        "The radio module's acknowledgement table holds %d virtual devices; the others are not answered",
+                        ACK_TABLE_CAPACITY,
+                    )
+                break
+            wall, payload = self.virtual.table_entry(dev)
+            lines[dev.address] = f"Zv{'W' if wall else ''}{dev.address:06X}{payload.hex().upper()}"
+        return lines
+
+    def _zv_init_lines(self) -> list[str]:
+        """Written by the main module's transport after every connect: the whole table."""
+        if not self.zv_active:
+            self._zv_sent = {}
+            return []
+        self._zv_sent = self._zv_desired()
+        return ["Zv-", *self._zv_sent.values()]
+
+    def _zv_clear_lines(self, radio_id: str) -> list[str]:
+        """An extra eq3_max_radio module keeps the table it got as main module across a
+        disconnect; only the main module answers for the virtual devices, so it is cleared."""
+        radio = self._radios.get(radio_id)
+        if radio is not None and "zv" in radio.transport.caps:
+            return ["Zv-"]
+        return []
+
+    def _sync_ack_table(self) -> None:
+        """Bring the module's table in line with the virtual devices (only what changed)."""
+        main = self._radios[MAIN_RADIO]
+        if not self.zv_active or not main.transport.connected:
+            return
+        desired = self._zv_desired()
+        lines = [f"Zv-{address:06X}" for address in self._zv_sent if address not in desired]
+        lines += [text for address, text in desired.items() if self._zv_sent.get(address) != text]
+        if not lines:
+            return
+        try:
+            for text in lines:
+                main.transport.write_now(text)
+        except ConnectionError as err:
+            _LOGGER.debug("acknowledgement table not written: %s", err)
+            return  # the next connect writes the whole table
+        self._zv_sent = desired
+
     def radio_is_network(self, radio_id: str) -> bool:
         """The module is reached over the network (its lines arrive late)."""
         radio = self._radios.get(radio_id)
@@ -738,6 +802,10 @@ class MaxHub:
                 self.virtual.tick()  # room temperature of virtual wall thermostats
             except Exception:  # noqa: BLE001 - keep polling
                 _LOGGER.exception("room temperature of virtual wall thermostats failed")
+            try:
+                self._sync_ack_table()
+            except Exception:  # noqa: BLE001 - keep polling
+                _LOGGER.exception("acknowledgement table of the radio module failed")
 
     async def stop(self) -> None:
         self.virtual.stop()
@@ -1469,6 +1537,16 @@ class MaxHub:
         """A thermostat of a virtual wall thermostat stays off network modules: it waits
         for the wall thermostat's acknowledgement a few tens of milliseconds, a network
         module's line arrives 80-160 ms late."""
+        main = self._radios[MAIN_RADIO]
+        if main.network and "zv" in main.transport.caps:
+            # The main module answers for the wall thermostat; another module does not.
+            if dev.is_heating_thermostat and radio_id != MAIN_RADIO:
+                raise FrameError(
+                    f"{dev.name or dev.serial} is on module {radio_id!r}: with an eq3_max_radio main module "
+                    "the thermostats of a virtual wall thermostat must be on the main module",
+                    key="virtual_zv_main_only",
+                )
+            return
         if dev.is_heating_thermostat and self.radio_is_network(radio_id):
             raise FrameError(
                 f"{dev.name or dev.serial} is on network module {radio_id!r}: no virtual wall thermostat there",
@@ -2249,6 +2327,8 @@ class MaxHub:
         if frame.src in self.devices:
             history = self.raw_history.setdefault(frame.src, deque(maxlen=RAW_HISTORY_LEN))
             history.append(text)
+        if frame.dst in self.devices and self.devices[frame.dst].virtual:
+            self._sync_ack_table()
 
     def _acknowledge(self, frame: Frame, radio_id: str) -> None:
         """Answer a telegram to the central: once, through the module that delivered it
@@ -2276,10 +2356,18 @@ class MaxHub:
             if not time_told and (kind not in ACKNOWLEDGED_TYPES or self._firmware_ack):
                 # Not to be answered, or the main module's firmware answers it.
                 return
+            if time_told and self.zv_active:
+                return  # an eq3_max_radio module answers it too
         now = time.monotonic()
         self._acknowledged = {k: t for k, t in self._acknowledged.items() if now - t < self._ack_guard}
         key = (frame.src, frame.counter, int(frame.msg_type))
         if key in self._acknowledged:
+            return
+        if virtual is not None and self.zv_active:
+            # The main module answered from its table; what the answer does to the
+            # device (a setpoint taken) still happens here, then the table follows.
+            self._acknowledged[key] = now
+            self.virtual.ack_payload(virtual, frame)
             return
         radio = self._radios.get(radio_id)
         if radio is None or not radio.transport.connected:
@@ -2320,6 +2408,8 @@ class MaxHub:
             self._on_update(dev)
         except Exception:
             _LOGGER.exception("on_update callback failed")
+        if dev is None or dev.virtual:
+            self._sync_ack_table()
 
     def _is_repeated_press(self, frame: Frame) -> bool:
         """A press the button sends again because it missed our acknowledgement."""

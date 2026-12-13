@@ -2,6 +2,14 @@
 
 The main additions of the last versions – all details in the [changelog](changelog.md).
 
+## 0.13 – ESP32 as radio module
+
+| New | What for | More |
+|---|---|---|
+| **ESP32 + CC1101 as radio module** | a home-built radio module for a few euros, connected over Wi-Fi like a flashed Cube; ESPHome component `eq3_max_radio` from this repository, examples for DevKit, S3 and ESP32-CAM | [Building an ESP32 radio module](loslegen/esp32-funkmodul.md) |
+| **Virtual wall thermostat without USB** | as main module the ESP acknowledges for the virtual devices itself – so the virtual wall thermostat works over Wi-Fi too | [Virtual devices](handbuch/virtuelle-geraete.md) |
+| **Comparison with esphome-max** | which ESP route suits whom | [Comparison](vergleich.md) |
+
 ## 0.11 – Thermostat card included
 
 ![Thermostat card](assets/karte/card-kompakt-en-light.png#only-light)

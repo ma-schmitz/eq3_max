@@ -235,6 +235,18 @@ class WallThermostats:
         """Linked on both sides (a real device's side once it acknowledged)."""
         return other.serial in dev.links and dev.serial in other.links
 
+    @staticmethod
+    def _wall_table_payload(dev: MaxDevice) -> bytes:
+        """The wall thermostat's answer as an eq3_max_radio module keeps it ("ZvW"): mode
+        and target as they are now. The module answers a setpoint with the setpoint and
+        takes the target from here for a boost or automatic mode without a target. The
+        periodic tick refreshes the state (end of boost, switch points) and notifies,
+        which rewrites the entry."""
+        target = dev.target
+        if target is not None and OFF_TEMPERATURE <= target <= MAX_TEMPERATURE:
+            return encode_wall_ack(dev.mode or Mode.AUTO, target)
+        return b"\x00"
+
     def _wall_ack_payload(self, dev: MaxDevice, frame: Frame) -> bytes:
         """A setpoint is taken first, so the answer carries it; one not taken is answered
         with itself (the thermostat is satisfied, the room unchanged). Without a usable

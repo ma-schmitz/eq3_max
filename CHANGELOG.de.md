@@ -7,6 +7,41 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.13.0] – 2026-12-13
+
+Ein selbstgebautes Funkmodul aus ESP32 und CC1101 ersetzt Stick oder Cube – und quittiert als Hauptmodul
+selbst für die virtuellen Geräte, sodass der virtuelle Wandthermostat auch über WLAN geht.
+
+### Neu
+- **ESP32 + CC1101 als Funkmodul:** eigene ESPHome-Komponente `eq3_max_radio` im Repo
+  (`esphome/components`). Der ESP ist für eq3_max ein Netzwerkmodul wie ein geflashter Cube und quittiert
+  zusätzlich für die **virtuellen Geräte** – damit geht der virtuelle Wandthermostat auch über WLAN, wenn der
+  ESP Hauptmodul ist. eq3_max erkennt das an der Versionszeile (`caps=zv`), schickt die Quittungs-Tabelle nach
+  jedem Verbindungsaufbau und hält die Sollwerte darin aktuell. Gemessen: Quittung 21 ms nach dem Telegramm.
+  Die Beispielkonfigurationen setzen `reboot_timeout: 0s` bei `api:` – sonst startet ESPHome das Modul alle
+  15 Minuten neu, solange es nicht in Home Assistant eingebunden ist (im Dauertest gefunden).
+  Beispiele für ESP32-DevKit, ESP32-S3 und ESP32-CAM; erprobt ist bisher die ESP32-CAM.
+  Nach einer unabhängigen Code-Prüfung zusätzlich abgesichert: Der Empfangspuffer des CC1101 wird vor dem Senden
+  geleert und je Signal ganz abgearbeitet, ein hängender Funkchip setzt sich selbst zurück, eine fällige Quittung
+  geht vor einem Befehl raus, und ein ESP als Zusatzmodul quittiert nicht mehr aus einer alten Tabelle.
+- Virtueller Wandthermostat: Mit einem ESP-Funkmodul als Hauptmodul entfällt die Sperre „nur an USB“; die
+  Thermostate müssen dann am Hauptmodul hängen.
+- Die Menüs zum Hinzufügen eines Netzwerk-Funkmoduls nennen jetzt auch den ESP32.
+
+### Behoben
+- Zwei Aufrufe der Geräteverwaltung, die Home Assistant als veraltet meldet und mit 2027.8 entfernt
+  (Wärmebedarf-Sensor, Entfernen virtueller und zurückgesetzter Geräte).
+
+### Dokumentation
+- **Neue Seite „ESP32-Funkmodul bauen“** (DE/EN/NL): Bauanleitung Schritt für Schritt mit Teileliste,
+  Schaltbild, Verkabelung für DevKit, S3 und ESP32-CAM, Firmware, Prüfen und Einbinden, mit den Fallen aus
+  dem Test; die Hardware-Seite verweist darauf. **Vergleich:** esphome-max aufgenommen.
+- **Neue Seite „MAX! weiter nutzen“** (DE/EN/NL): was eQ-3 2020 abgekündigt und 2023 abgeschaltet hat (nur die
+  Cloud), welche Wege es mit Home Assistant gibt und Antworten auf typische Fragen (App zeigt nichts mehr, Cube
+  defekt, gebrauchte Geräte).
+- FAQ: Der Eintrag zum Cube sagte noch, ein Cube mit Original-Firmware gehe nicht; er verweist jetzt auf den
+  Umstieg vom Cube.
+
 ## [0.12.1] – 2026-12-11
 
 Der erste Umzug von einem echten MAX! Cube hat geklappt (10 Geräte, Windows 11, #25): Export, Flashen und

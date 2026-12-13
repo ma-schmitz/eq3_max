@@ -2,8 +2,13 @@
 
 # eq3_max
 
+**Alles, was MAX! kann. Und mehr, als der Cube je konnte.**
+Lokal in Home Assistant – Umzug ohne Neuanlernen, virtuelle Fensterkontakte und Wandthermostate,
+mehrere Funkmodule, und ab 0.13.0 ein ESP32 mit CC1101 als Funkmodul.
+
 Home-Assistant-Integration für eQ-3 MAX! über einen CUL mit culfw: USB-Stick (z. B. nanoCUL868)
-oder im Netzwerk (a-culfw auf CUN oder geflashtem MAX! Cube).
+oder im Netzwerk (a-culfw auf CUN oder geflashtem MAX! Cube, ab 0.13.0 auch ein ESP32 mit CC1101
+und der ESPHome-Komponente `eq3_max_radio` aus diesem Repository).
 Ersetzt Homegear und die legacy `homematic`-Integration.
 
 ![Rundgang: Seite „eQ-3 MAX!“, Empfangsübersicht, Thermostatkarte, Wochenprogramm](website/assets/tour-de.gif)
@@ -91,7 +96,7 @@ Der erste Einrichtungsschritt fragt nach der Anbindung:
 - **Im Netzwerk suchen**: fragt das eigene Netz auf Port 2323 ab und listet die
   culfw-Module zur Auswahl. Einen geflashten MAX! Cube meldet Home Assistant auch von
   selbst unter „Entdeckt“.
-- **Netzwerk: Adresse eingeben (CUN, geflashter Cube)**: Host und Port (Standard 2323). a-culfw auf
+- **Netzwerk: Adresse eingeben (CUN, geflashter Cube, ESP32)**: Host und Port (Standard 2323). a-culfw auf
   einem CUN oder einem mit a-culfw geflashten MAX! Cube spricht dort dasselbe
   Textprotokoll wie der Stick. Vor dem Weiter wird `V` gesendet; ohne Antwort
   „V …“ binnen 5 s erscheint „Dort antwortet keine culfw“.
@@ -286,9 +291,11 @@ verknüpft, nicht nur mit den Thermostaten; fehlt das, zeigt die Seite einen Hin
 - **Quelle.** Eine Temperaturquelle, die sich 3 Stunden lang nicht gemeldet hat, gilt als
   nicht verfügbar. Sensoren, die nur bei einer Änderung neu schreiben (Template- oder
   Hilfssensoren), fallen deshalb zeitweise aus; besser ein Gerätesensor, der regelmäßig meldet.
-- **Nur am seriellen Funkmodul.** Die mit einem virtuellen Wandthermostat verknüpften
-  Thermostate müssen in 0.10.0 an einem per USB oder seriell angeschlossenen Funkmodul
-  hängen, nicht an einem Netzwerkmodul (z. B. geflashter Cube). Der virtuelle Fensterkontakt geht mit jedem Modul.
+- **Serielles Funkmodul oder ESP als Hauptmodul.** Die mit einem virtuellen Wandthermostat
+  verknüpften Thermostate müssen an einem per USB oder seriell angeschlossenen Funkmodul
+  hängen, nicht an einem Netzwerkmodul (z. B. geflashter Cube). Ab 0.13.0 geht auch ein
+  ESP32-Funkmodul (`eq3_max_radio`) als Hauptmodul; die Thermostate müssen dann am
+  Hauptmodul hängen. Der virtuelle Fensterkontakt geht mit jedem Modul.
   Einen Eco-Taster gibt es am virtuellen Wandthermostat nicht, und ein Thermostat kann nur
   ein Wandthermostat haben (echt oder virtuell).
 - **Home Assistant läuft nicht** (oder die Integration ist nicht geladen: Funkmodul fehlt,

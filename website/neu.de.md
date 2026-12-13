@@ -2,6 +2,14 @@
 
 Die wichtigsten Neuerungen der letzten Versionen – alle Details im [Changelog](changelog.md).
 
+## 0.13 – ESP32 als Funkmodul
+
+| Neu | Wozu | Mehr |
+|---|---|---|
+| **ESP32 + CC1101 als Funkmodul** | ein selbstgebautes Funkmodul für wenige Euro, per WLAN angebunden wie ein geflashter Cube; ESPHome-Komponente `eq3_max_radio` aus diesem Repository, Beispiele für DevKit, S3 und ESP32-CAM | [ESP32-Funkmodul bauen](loslegen/esp32-funkmodul.md) |
+| **Virtueller Wandthermostat ohne USB** | ist der ESP Hauptmodul, quittiert er selbst für die virtuellen Geräte – der virtuelle Wandthermostat geht damit auch über WLAN | [Virtuelle Geräte](handbuch/virtuelle-geraete.md) |
+| **Vergleich mit esphome-max** | wann welcher ESP-Weg passt | [Vergleich](vergleich.md) |
+
 ## 0.11 – Thermostatkarte inklusive
 
 ![Thermostatkarte](assets/karte/card-kompakt-de-light.png#only-light)

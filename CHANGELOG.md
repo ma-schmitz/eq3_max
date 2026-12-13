@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.0] – 2026-12-13
+
+A home-built radio module made of an ESP32 and a CC1101 replaces a stick or Cube – and as main module it
+acknowledges for the virtual devices itself, so the virtual wall thermostat works over Wi-Fi too.
+
+### New
+- **ESP32 + CC1101 as radio module:** own ESPHome component `eq3_max_radio` in the repository
+  (`esphome/components`). To eq3_max the ESP is a network module like a flashed Cube, and it also acknowledges
+  for the **virtual devices** – so the virtual wall thermostat works over Wi-Fi too when the ESP is the main
+  module. eq3_max recognises it by its version line (`caps=zv`), sends the acknowledgement table after every
+  connect and keeps the setpoints in it up to date. Measured: acknowledgement 21 ms after the telegram.
+  The example configurations set `reboot_timeout: 0s` under `api:` – otherwise ESPHome restarts the module
+  every 15 minutes while it is not added to Home Assistant (found in the long-run test).
+  Examples for ESP32 DevKit, ESP32-S3 and ESP32-CAM; tested so far on the ESP32-CAM.
+  Hardened after an independent code review: the CC1101 receive buffer is flushed before sending and drained
+  completely per signal, a stuck radio chip resets itself, a due acknowledgement goes out before a command, and
+  an ESP used as extra module no longer answers from an old table.
+- Virtual wall thermostat: with an ESP radio module as main module the "USB only" restriction no longer
+  applies; the thermostats then have to be on the main module.
+- The menus for adding a network radio module now mention the ESP32 as well.
+
+### Fixed
+- Two device registry calls that Home Assistant reports as deprecated and removes in 2027.8 (heat demand
+  sensor, removing virtual and reset devices).
+
+### Documentation
+- **New page "Building an ESP32 radio module"** (DE/EN/NL): step-by-step build guide with parts list,
+  diagram, wiring for DevKit, S3 and ESP32-CAM, firmware, checking and adding it, with the pitfalls found
+  in testing; the hardware page points to it. **Comparison:** esphome-max added.
+- **New page "Keep using MAX!"** (DE/EN/NL): what eQ-3 discontinued in 2020 and shut down in 2023 (only the
+  cloud), which ways there are with Home Assistant, and answers to typical questions (app shows nothing, broken
+  Cube, used devices).
+- FAQ: the Cube entry still said a Cube with original firmware does not work; it now points to moving from the
+  Cube.
+
 ## [0.12.1] – 2026-12-11
 
 The first move from a real MAX! Cube worked (10 devices, Windows 11, #25): export, flashing and takeover. This

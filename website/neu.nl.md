@@ -2,6 +2,14 @@
 
 De belangrijkste toevoegingen van de laatste versies – alle details in de [changelog](changelog.md).
 
+## 0.13 – ESP32 als radiomodule
+
+| Nieuw | Waarvoor | Meer |
+|---|---|---|
+| **ESP32 + CC1101 als radiomodule** | een zelfgebouwde radiomodule voor een paar euro, via wifi aangesloten zoals een geflashte Cube; ESPHome-component `eq3_max_radio` uit deze repository, voorbeelden voor DevKit, S3 en ESP32-CAM | [ESP32-radiomodule bouwen](loslegen/esp32-funkmodul.md) |
+| **Virtuele wandthermostaat zonder USB** | als hoofdmodule antwoordt de ESP zelf voor de virtuele apparaten – de virtuele wandthermostaat werkt zo ook via wifi | [Virtuele apparaten](handbuch/virtuelle-geraete.md) |
+| **Vergelijking met esphome-max** | welke ESP-weg bij wie past | [Vergelijking](vergleich.md) |
+
 ## 0.11 – Thermostaatkaart meegeleverd
 
 ![Thermostaatkaart](assets/karte/card-kompakt-en-light.png#only-light)

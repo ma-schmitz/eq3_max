@@ -111,12 +111,14 @@ plugins:
             Home: Start
             "What's new": Was ist neu
             Comparison: Vergleich
+            Keep using MAX!: MAX! weiter nutzen
             Thermostat card: Thermostatkarte
             Getting started: Loslegen
             Installation: Installation
             Setup: Einrichtung
             Hardware: Hardware
             Flashing the MAX! Cube: MAX! Cube flashen
+            Building an ESP32 radio module: ESP32-Funkmodul bauen
             Migration: Umstieg
             From Homegear: Von Homegear
             From FHEM: Von FHEM
@@ -158,12 +160,14 @@ plugins:
             Home: Start
             "What's new": Wat is er nieuw
             Comparison: Vergelijking
+            Keep using MAX!: MAX! blijven gebruiken
             Thermostat card: Thermostaatkaart
             Getting started: Aan de slag
             Installation: Installatie
             Setup: Instellen
             Hardware: Hardware
             Flashing the MAX! Cube: MAX! Cube flashen
+            Building an ESP32 radio module: ESP32-radiomodule bouwen
             Migration: Overstappen
             From Homegear: Vanuit Homegear
             From FHEM: Vanuit FHEM
@@ -190,11 +194,13 @@ nav:
   - Home: index.md
   - What's new: neu.md
   - Comparison: vergleich.md
+  - Keep using MAX!: weiter-nutzen.md
   - Getting started:
       - Installation: loslegen/installation.md
       - Setup: loslegen/einrichtung.md
       - Hardware: loslegen/hardware.md
       - Flashing the MAX! Cube: loslegen/cube-flashen.md
+      - Building an ESP32 radio module: loslegen/esp32-funkmodul.md
   - Migration:
       - umstieg/index.md
       - From Homegear: umstieg/homegear.md

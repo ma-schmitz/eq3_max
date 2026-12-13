@@ -46,9 +46,14 @@
 ??? question "Does this also work with a flashed MAX! Cube?"
     Yes. Flashed with a-culfw, the Cube is the second possible radio module besides the nanoCUL,
     via network (port 2323) or via USB; flashed Cubes run in two further
-    installations. A Cube with
-    original firmware does not work, for that there is `maxcube`. Details:
+    installations. A Cube with original firmware is read out and flashed first, and the devices
+    stay paired: [Moving from the Cube](umstieg/cube.md). Details on the radio module:
     [Hardware](loslegen/hardware.md).
+
+??? question "eQ-3 discontinued MAX!. How long will my devices keep working?"
+    The devices need no cloud, only a central unit; what was shut down in 2023 is just the cloud
+    for the app and remote access. What that means and which ways there are:
+    [Keep using MAX!](weiter-nutzen.md).
 
 ??? question "Why does a set command sometimes take up to 10 seconds?"
     Every telegram needs a 1 s wake-up preamble. If the acknowledgement does not arrive within 3 s,

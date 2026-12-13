@@ -18,15 +18,17 @@
   <section class="e3-hero">
     <div class="e3-hero__inner">
       <div>
-        <a class="e3-new" href="{{ 'umstieg/cube/' | url }}"><span class="e3-new__tag">{{ "Neu" if de else ("Nieuw" if nl else "New") }} · 0.12</span>{{ "Vom MAX! Cube umsteigen – ohne Neuanlernen" if de else ("Overstappen vanaf de MAX! Cube – zonder opnieuw inleren" if nl else "Move from the MAX! Cube – without pairing again") }} →</a>
+        <a class="e3-new" href="{{ 'loslegen/esp32-funkmodul/' | url }}"><span class="e3-new__tag">{{ "Neu" if de else ("Nieuw" if nl else "New") }} · 0.13</span>{{ "ESP32 mit CC1101 als Funkmodul – selbst gebaut" if de else ("ESP32 met CC1101 als radiomodule – zelf gebouwd" if nl else "ESP32 with CC1101 as radio module – build your own") }} →</a>
         <div class="e3-hero__kicker">{{ "Home-Assistant-Integration" if de else ("Home Assistant-integratie" if nl else "Home Assistant integration") }} · v{{ config.extra.version }}</div>
-        <h1>{{ "eQ-3 MAX! direkt in Home&nbsp;Assistant" if de else ("eQ-3 MAX! rechtstreeks in Home&nbsp;Assistant" if nl else "eQ-3 MAX! directly in Home&nbsp;Assistant") }}</h1>
-        <p>{% if de %}Heizkörper- und Wandthermostate, Fensterkontakte und Eco-Taster über einen CUL-Stick
-          oder einen geflashten MAX! Cube – ohne Homegear, ohne Cloud, ohne Umweg.{% elif nl %}Radiator- en
-          wandthermostaten, raamcontacten en eco-schakelaars via een CUL-stick of een geflashte MAX! Cube –
-          zonder Homegear, zonder cloud, zonder omweg.{% else %}Radiator and
-          wall thermostats, window contacts and eco buttons through a CUL stick or a flashed MAX! Cube –
-          no Homegear, no cloud, no detour.{% endif %}</p>
+        <h1>{{ "Alles, was MAX! kann. Und mehr, als der Cube je konnte." if de else ("Alles wat MAX! kan. En meer dan de Cube ooit kon." if nl else "Everything MAX! can do. And more than the Cube ever could.") }}</h1>
+        <p>{% if de %}eQ-3 MAX! lokal in Home&nbsp;Assistant – Umzug ohne Neuanlernen, virtuelle Fensterkontakte
+          und Wandthermostate, mehrere Funkmodule, und ab 0.13.0 ein ESP32 mit CC1101 als Funkmodul. Ohne
+          Homegear, ohne Cloud.{% elif nl %}eQ-3 MAX! lokaal in Home&nbsp;Assistant – overstappen zonder
+          opnieuw inleren, virtuele raamcontacten en wandthermostaten, meerdere radiomodules, en vanaf 0.13.0
+          een ESP32 met CC1101 als radiomodule. Zonder Homegear, zonder cloud.{% else %}eQ-3 MAX! locally in
+          Home&nbsp;Assistant – migration without re-pairing, virtual window contacts and wall thermostats,
+          multiple radio modules, and from 0.13.0 an ESP32 with CC1101 as radio module. No Homegear, no
+          cloud.{% endif %}</p>
         <div class="e3-hero__buttons">
           <a class="e3-btn e3-btn--primary" href="{{ 'loslegen/installation/' | url }}">{{ "Installieren" if de else ("Installeren" if nl else "Install") }}</a>
           <a class="e3-btn e3-btn--hot" href="{{ 'umstieg/cube/' | url }}">{{ "Vom MAX! Cube umsteigen" if de else ("Overstappen vanaf de MAX! Cube" if nl else "Move from the MAX! Cube") }}</a>

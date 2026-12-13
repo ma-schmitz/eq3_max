@@ -2,8 +2,13 @@
 
 # eq3_max
 
+**Everything MAX! can do. And more than the Cube ever could.**
+Local in Home Assistant – migration without re-pairing, virtual window contacts and wall
+thermostats, multiple radio modules, and from 0.13.0 an ESP32 with CC1101 as radio module.
+
 Home Assistant integration for eQ-3 MAX! via a CUL with culfw: USB stick (e.g. nanoCUL868)
-or on the network (a-culfw on a CUN or a flashed MAX! Cube).
+or on the network (a-culfw on a CUN or a flashed MAX! Cube, or from 0.13.0 an ESP32 with CC1101
+and the ESPHome component `eq3_max_radio` from this repository).
 Replaces Homegear and the legacy `homematic` integration.
 
 ![Tour: the "eQ-3 MAX!" panel, reception overview, thermostat card, week program](website/assets/tour-en.gif)
@@ -90,7 +95,7 @@ The first setup step asks for the connection:
 - **"Search the network"**: queries the own network on port 2323 and lists the
   culfw modules to choose from. Home Assistant also reports a flashed MAX! Cube by
   itself under "Discovered".
-- **"Network: enter the address (CUN, flashed Cube)"**: host and port (default 2323). a-culfw on
+- **"Network: enter the address (CUN, flashed Cube, ESP32)"**: host and port (default 2323). a-culfw on
   a CUN or on a MAX! Cube flashed with a-culfw speaks the same
   text protocol there as the stick. Before continuing, `V` is sent; without an answer
   "V …" within 5 s, "No culfw answered (no reply to V)." appears.
@@ -290,9 +295,11 @@ thermostats; the panel shows a hint if that is missing.
   unavailable. Sensors that only write a new state when the value changes (template or
   helper sensors) therefore drop out at times; better use a device sensor that reports
   regularly.
-- **Serial radio modules only.** In 0.10.0 the thermostats linked with a virtual wall
+- **Serial radio modules or an ESP main module.** The thermostats linked with a virtual wall
   thermostat must be on a radio module connected by USB or serial, not on a network module
-  (for example a flashed Cube). The virtual window contact works with any module. There is no
+  (for example a flashed Cube). From 0.13.0 an ESP32 radio module (`eq3_max_radio`) as main
+  module also works; the thermostats then have to be on the main module. The virtual window
+  contact works with any module. There is no
   eco button at a virtual wall thermostat, and a thermostat can have only one wall
   thermostat (real or virtual).
 - **Home Assistant not running** (or the integration not loaded: radio module missing,

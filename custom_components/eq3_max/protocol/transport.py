@@ -8,7 +8,7 @@ import logging
 import re
 import socket
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 
 _LOGGER = logging.getLogger(__name__)
 # Every line to (->) and from (<-) the stick, at INFO so it reaches home-assistant.log
@@ -81,6 +81,14 @@ HEALTH_TIMEOUT_S = 5.0
 _X_ANSWER = re.compile(r"^([0-9A-Fa-f]{2})\s+(\d+)$")
 
 
+def _parse_caps(version: str) -> frozenset[str]:
+    """"V 0.13.0 eq3_max_radio caps=zv" -> {"zv"}; culfw names none."""
+    for token in version.split():
+        if token.startswith("caps="):
+            return frozenset(cap for cap in token[5:].split(",") if cap)
+    return frozenset()
+
+
 class CulTransport:
     """Owns the CUL connection: init, reading, reconnect, deaf-stick watchdog.
 
@@ -108,6 +116,7 @@ class CulTransport:
         health_timeout: float = HEALTH_TIMEOUT_S,
         first_retry_delay: float = 3.0,
         auto_ack: bool = True,
+        init_lines: Callable[[], Iterable[str]] | None = None,
     ) -> None:
         self._port = port
         self._address = address
@@ -130,6 +139,11 @@ class CulTransport:
         # culfw acknowledges telegrams to the central address itself ("Za<address>").
         # Only one module may do that: two acknowledgements at once collide.
         self._auto_ack = auto_ack
+        # Lines written after the module's own init on every connect (the
+        # acknowledgement table of an eq3_max_radio module).
+        self._init_lines = init_lines
+        # Extensions named in the version line ("caps=zv"); the last known state.
+        self._caps: frozenset[str] = frozenset()
         self._health_task: asyncio.Task | None = None
         # Any line from the module (frames, answers); reset on connect.
         self._last_line: float | None = None
@@ -154,6 +168,11 @@ class CulTransport:
         self._down_since: float | None = None
         self._port_lost_reported = False
         self._stick_deaf_reported = False
+
+    @property
+    def caps(self) -> frozenset[str]:
+        """Extensions the module announced ("caps=a,b" in its version line)."""
+        return self._caps
 
     @property
     def connected(self) -> bool:
@@ -293,7 +312,11 @@ class CulTransport:
     async def _connect(self) -> None:
         self._reader, self._writer = await self._open(self._port)
         self._version = await self._handshake()
-        for cmd in ("X21", "Zr", f"Za{self._address:06X}" if self._auto_ack else "Za000000"):
+        self._caps = _parse_caps(self._version)
+        lines = ["X21", "Zr", f"Za{self._address:06X}" if self._auto_ack else "Za000000"]
+        if self._init_lines is not None:
+            lines.extend(self._init_lines())
+        for cmd in lines:
             self._writer.write((cmd + "\n").encode())
             await self._writer.drain()
         self._last_tx = None

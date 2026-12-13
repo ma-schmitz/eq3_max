@@ -1,6 +1,6 @@
 ---
 title: Comparison
-description: eq3_max compared with the "MAX! Cube" integration, Homegear, FHEM and MAX-via-Cul – which way suits whom.
+description: eq3_max compared with the "MAX! Cube" integration, Homegear, FHEM, MAX-via-Cul and esphome-max – which way suits whom.
 ---
 
 # eq3_max compared
@@ -13,15 +13,17 @@ the [Discussions](https://github.com/ma-schmitz/eq3_max/discussions).
 
 | | Radio hardware | What runs where |
 |---|---|---|
-| **eq3_max** | CUL stick (USB or network) or a MAX! Cube flashed with a-culfw | One integration in Home Assistant that speaks the MAX! radio protocol itself |
+| **eq3_max** | CUL stick (USB or network), a MAX! Cube flashed with a-culfw or, from 0.13.0, an ESP32 with CC1101 | One integration in Home Assistant that speaks the MAX! radio protocol itself |
 | **"MAX! Cube" (HA core, `maxcube`)** | MAX! Cube with its original eQ-3 firmware | The Cube is the central, Home Assistant polls it over the network |
 | **Homegear + `homematic`** | CUL stick | Homegear as a separate service, linked through the legacy `homematic` integration |
 | **FHEM** | CUL stick or flashed Cube | FHEM as its own home automation system, Home Assistant at most alongside |
 | **[MAX-via-Cul](https://github.com/thnow/MAX-via-Cul)** | CUL/CUNO or a MAX! Cube flashed with a-culfw | One integration in Home Assistant, like eq3_max – a sister project |
+| **[esphome-max](https://github.com/sonic1772/esphome-max)** | ESP32 with CC1101 | The radio protocol runs on the ESP, the device logic in an integration of its own in Home Assistant (older variant: everything in the ESPHome configuration) |
 
 ## Features
 
-Homegear and FHEM are separate systems with their own tools and are left out here.
+Homegear and FHEM are separate systems with their own tools and are left out here. esphome-max is
+left out because it is developing quickly; its README has the current state.
 
 | | eq3_max | MAX! Cube (core) | MAX-via-Cul |
 |---|:-:|:-:|:-:|
@@ -62,3 +64,9 @@ up every link again. This is where eq3_max is different:
   ready-made cards for week programs, vacation and summer mode; eq3_max has its own panel, the
   thermostat card, several radio modules under one address and the heat demand sensor. Try the one
   whose screenshots you like better – both are local and free.
+- **You want an ESP32 radio module instead of a stick:** both work. esphome-max is built for the ESP
+  from the ground up (GPL-3.0); devices that are already paired have to be reset to factory settings
+  and paired again. With eq3_max the ESP (component `eq3_max_radio`, from 0.13.0) is a radio module
+  like a stick or a Cube: pairings stay, including the takeover from Homegear, FHEM or the Cube, and
+  it can be mixed with other modules. The hardware is the same
+  ([build guide](loslegen/esp32-funkmodul.md)).

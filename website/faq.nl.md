@@ -46,9 +46,14 @@
 ??? question "Werkt dit ook met een geflashte MAX! Cube?"
     Ja. Geflasht met a-culfw is de Cube naast de nanoCUL de tweede mogelijke radiomodule,
     via het netwerk (poort 2323) of via USB; geflashte Cubes draaien in twee verdere
-    installaties. Een Cube met
-    originele firmware werkt niet, daarvoor is er `maxcube`. Details:
-    [Hardware](loslegen/hardware.md).
+    installaties. Een Cube met originele firmware wordt eerst uitgelezen en geflasht, de
+    apparaten blijven daarbij ingeleerd: [Vanaf de MAX! Cube](umstieg/cube.md). Details over de
+    radiomodule: [Hardware](loslegen/hardware.md).
+
+??? question "eQ-3 is met MAX! gestopt. Hoe lang werken mijn apparaten nog?"
+    De apparaten hebben geen cloud nodig, alleen een centrale; in 2023 is alleen de cloud voor de
+    app en toegang op afstand uitgeschakeld. Wat dat betekent en welke wegen er zijn:
+    [MAX! blijven gebruiken](weiter-nutzen.md).
 
 ??? question "Waarom duurt een instelopdracht soms tot 10 seconden?"
     Elk telegram heeft een wekpreambule van 1 s nodig. Komt de bevestiging niet binnen 3 s,

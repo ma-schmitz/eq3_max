@@ -45,9 +45,14 @@
 ??? question "Geht das auch mit einem geflashten MAX! Cube?"
     Ja. Mit a-culfw geflasht ist der Cube neben dem nanoCUL das zweite mögliche Funkmodul,
     per Netzwerk (Port 2323) oder per USB; geflashte Cubes laufen in zwei weiteren
-    Installationen. Ein Cube mit
-    Original-Firmware geht nicht, dafür gibt es `maxcube`. Details:
+    Installationen. Ein Cube mit Original-Firmware wird vorher ausgelesen und geflasht, die
+    Geräte bleiben dabei angelernt: [Umstieg vom Cube](umstieg/cube.md). Details zum Funkmodul:
     [Hardware](loslegen/hardware.md).
+
+??? question "eQ-3 hat MAX! eingestellt. Wie lange funktionieren meine Geräte noch?"
+    Die Geräte brauchen keine Cloud, nur eine Zentrale; abgeschaltet wurde 2023 nur die Cloud
+    für App und Fernzugriff. Was das heißt und welche Wege es gibt:
+    [MAX! weiter nutzen](weiter-nutzen.md).
 
 ??? question "Warum dauert ein Stellbefehl manchmal bis zu 10 Sekunden?"
     Jedes Telegramm braucht 1 s Weckpräambel. Kommt die Quittung nicht innerhalb von 3 s,

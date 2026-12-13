@@ -148,7 +148,7 @@ async def _async_factory_reset(call: ServiceCall) -> None:
     if result is not ResetResult.ACKED:
         raise failed("reset_not_acknowledged")
     async_forget_device(hass, entry, max_device.serial)
-    dev_reg.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+    dev_reg.async_remove_device(device.id)
 
 
 def resolve_max_device(hass: HomeAssistant, device_id: str, hub_key: str = "hub_cannot_link"):
