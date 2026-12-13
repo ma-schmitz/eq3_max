@@ -6,7 +6,7 @@
 - Ein **Funkmodul** mit MAX!-Unterstützung, siehe [Hardware](hardware.md):
   ein nanoCUL per USB, ein mit a-culfw geflashter MAX! Cube im Netzwerk oder ein ESP32 mit
   CC1101 per WLAN ([ESP32-Funkmodul bauen](esp32-funkmodul.md)).
-- Wer von Homegear oder einer älteren Installation kommt: vorher [Umstieg](../umstieg/index.md) lesen.
+- Wer von Homegear, FHEM oder dem MAX! Cube kommt: vorher [Umstieg](../umstieg/index.md) lesen.
 
 ## Installieren
 

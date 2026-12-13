@@ -1,7 +1,8 @@
 # Umstieg auf eq3_max
 
 So zieht eine bestehende MAX!-Installation auf die Integration **eq3_max** („eQ-3 MAX!“) um.
-Erprobt ist der Weg von Homegear an einer Installation mit 24 Geräten.
+Erprobt sind der Weg von Homegear an einer Installation mit 24 Geräten und der vom MAX! Cube an einem echten Cube
+mit 10 Geräten; der FHEM-Konverter ist einmal an einer echten Installation gelaufen.
 
 ## Welche Anleitung passt?
 

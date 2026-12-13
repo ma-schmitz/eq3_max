@@ -9,7 +9,7 @@ thermostats, multiple radio modules, and from 0.13.0 an ESP32 with CC1101 as rad
 Home Assistant integration for eQ-3 MAX! via a CUL with culfw: USB stick (e.g. nanoCUL868)
 or on the network (a-culfw on a CUN or a flashed MAX! Cube, or from 0.13.0 an ESP32 with CC1101
 and the ESPHome component `eq3_max_radio` from this repository).
-Replaces Homegear and the legacy `homematic` integration.
+Replaces Homegear with the legacy `homematic` integration, FHEM (CUL_MAX) or the MAX! Cube with the "MAX! Cube" integration.
 
 ![Tour: the "eQ-3 MAX!" panel, reception overview, thermostat card, week program](website/assets/tour-en.gif)
 
@@ -34,7 +34,7 @@ Also since 0.12.0: **heat demand** sensor with ready-made [blueprints](https://m
 
 ![Thermostat card](website/assets/karte/card-kompakt-en-light.png)
 
-**Documentation:** https://ma-schmitz.github.io/eq3_max/ – installation, migration from Homegear,
+**Documentation:** https://ma-schmitz.github.io/eq3_max/ – installation, migration from Homegear, FHEM or the Cube,
 manual and FAQ. Source in the folder `website/` (Material for MkDocs, locally:
 `uv venv .venv-docs && uv pip install -p .venv-docs -r requirements_docs.txt &&
 .venv-docs/bin/mkdocs serve`).
@@ -44,7 +44,8 @@ manual and FAQ. Source in the folder `website/` (Material for MkDocs, locally:
 - Radiator and wall thermostats as `climate`, valve position as a separate sensor
 - Window contacts, eco buttons (as event entities), battery, RSSI, radio errors
 - State survives restarts, lost commands are detected and repeated
-- Takes over existing Homegear pairings without re-pairing; entity IDs after confirmation (repair)
+- Takes over existing pairings from Homegear, FHEM or the MAX! Cube without re-pairing; entity IDs (Homegear,
+  "MAX! Cube" integration) after confirmation (repair)
 - Airtime sensor and brake at 1 % (36 s per hour, on for new entries)
 - Presets "Comfort", "Eco" and "Away" (temporary with end time), factory reset and deleting devices
 - A setpoint acts as at the device, depending on the mode: in **Auto** a change holds until the

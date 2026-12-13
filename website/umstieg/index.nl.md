@@ -1,7 +1,8 @@
 # Overstappen op eq3_max
 
 Zo verhuist een bestaande MAX!-installatie naar de integratie **eq3_max** (‘eQ-3 MAX!’).
-De weg vanuit Homegear is beproefd op een installatie met 24 apparaten.
+De weg vanuit Homegear is beproefd op een installatie met 24 apparaten en die vanaf de MAX! Cube op een echte Cube
+met 10 apparaten; de FHEM-converter is één keer op een echte installatie gedraaid.
 
 ## Welke handleiding past?
 

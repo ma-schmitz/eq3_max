@@ -9,7 +9,7 @@ mehrere Funkmodule, und ab 0.13.0 ein ESP32 mit CC1101 als Funkmodul.
 Home-Assistant-Integration für eQ-3 MAX! über einen CUL mit culfw: USB-Stick (z. B. nanoCUL868)
 oder im Netzwerk (a-culfw auf CUN oder geflashtem MAX! Cube, ab 0.13.0 auch ein ESP32 mit CC1101
 und der ESPHome-Komponente `eq3_max_radio` aus diesem Repository).
-Ersetzt Homegear und die legacy `homematic`-Integration.
+Ersetzt Homegear mit der legacy `homematic`-Integration, FHEM (CUL_MAX) oder den MAX! Cube samt Integration „MAX! Cube“.
 
 ![Rundgang: Seite „eQ-3 MAX!“, Empfangsübersicht, Thermostatkarte, Wochenprogramm](website/assets/tour-de.gif)
 
@@ -34,7 +34,7 @@ Außerdem seit 0.12.0: Sensor **Wärmebedarf** mit fertigen [Blaupausen](https:/
 
 ![Thermostatkarte](website/assets/karte/card-kompakt-de-light.png)
 
-**Dokumentation:** https://ma-schmitz.github.io/eq3_max/de/ – Installation, Umstieg von Homegear,
+**Dokumentation:** https://ma-schmitz.github.io/eq3_max/de/ – Installation, Umstieg von Homegear, FHEM oder dem Cube,
 Handbuch und FAQ. Quelle im Ordner `website/` (Material for MkDocs, lokal:
 `uv venv .venv-docs && uv pip install -p .venv-docs -r requirements_docs.txt &&
 .venv-docs/bin/mkdocs serve`).
@@ -44,7 +44,8 @@ Handbuch und FAQ. Quelle im Ordner `website/` (Material for MkDocs, lokal:
 - Heizkörper- und Wandthermostate als `climate`, Ventilstellung als eigener Sensor
 - Fensterkontakte, Eco-Taster (als Event-Entitäten), Batterie, RSSI, Funkfehler
 - Zustand übersteht Neustarts, verlorene Befehle werden erkannt und wiederholt
-- Übernahme bestehender Homegear-Kopplungen ohne Neuanlernen; Entity-IDs nach Bestätigung (Reparatur)
+- Übernahme bestehender Kopplungen aus Homegear, FHEM oder dem MAX! Cube ohne Neuanlernen; Entity-IDs (Homegear,
+  Integration „MAX! Cube“) nach Bestätigung (Reparatur)
 - Sendezeit-Sensor und Bremse auf 1 % (36 s pro Stunde, bei neuen Einträgen an)
 - Presets „Komfort“, „Eco“ und „Abwesend“ (temporär mit Endzeit), Werksreset und Löschen von Geräten
 - Ein Sollwert wirkt je nach Modus wie am Gerät: in **Automatik** gilt eine Änderung bis zum

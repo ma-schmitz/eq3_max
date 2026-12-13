@@ -6,7 +6,7 @@
 - A **radio module** with MAX! support, see [Hardware](hardware.md):
   a nanoCUL via USB, a MAX! Cube flashed with a-culfw on the network or an ESP32 with CC1101
   over Wi-Fi ([Building an ESP32 radio module](esp32-funkmodul.md)).
-- Coming from Homegear or an older installation: read [Migration](../umstieg/index.md) first.
+- Coming from Homegear, FHEM or the MAX! Cube: read [Migration](../umstieg/index.md) first.
 
 ## Installing
 

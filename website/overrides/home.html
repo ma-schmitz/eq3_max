@@ -32,7 +32,7 @@
         <div class="e3-hero__buttons">
           <a class="e3-btn e3-btn--primary" href="{{ 'loslegen/installation/' | url }}">{{ "Installieren" if de else ("Installeren" if nl else "Install") }}</a>
           <a class="e3-btn e3-btn--hot" href="{{ 'umstieg/cube/' | url }}">{{ "Vom MAX! Cube umsteigen" if de else ("Overstappen vanaf de MAX! Cube" if nl else "Move from the MAX! Cube") }}</a>
-          <a class="e3-btn" href="{{ 'umstieg/homegear/' | url }}">{{ "Von Homegear umsteigen" if de else ("Overstappen vanuit Homegear" if nl else "Migrate from Homegear") }}</a>
+          <a class="e3-btn" href="{{ 'umstieg/' | url }}">{{ "Von Homegear oder FHEM umsteigen" if de else ("Overstappen vanuit Homegear of FHEM" if nl else "Migrate from Homegear or FHEM") }}</a>
         </div>
       </div>
       <div class="e3-hero__shot">
@@ -129,7 +129,7 @@
     <p>Alles, was die Geräte per Funk können – in Home Assistant, mit Entitäten und eigener Seite.</p>
     <div class="e3-grid">
       <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Umstieg ohne Neuanlernen</h3>
-        <p>Kopplungen, Entity-IDs, Verlauf, Konfiguration und Verknüpfungen aus Homegear übernehmen.</p></div>
+        <p>Von Homegear, FHEM oder vom MAX! Cube umziehen: Kopplungen, Konfiguration und Verknüpfungen kommen mit, Entity-IDs und Verlauf aus Home Assistant bleiben.</p></div>
       <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Mehrere Funkmodule</h3>
         <p>Ein Funkmodul pro Etage – Stick, Cube oder ESP32. Geräte wechseln das Modul per Klick – am Gerät passiert nichts.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Verknüpfungen</h3>
@@ -175,11 +175,11 @@
 
   <div class="e3-section">
     <h2>In drei Schritten</h2>
-    <p>Neu einrichten oder von Homegear umziehen – der Weg ist derselbe.</p>
+    <p>Neu einrichten oder von Homegear, FHEM oder dem Cube umziehen – der Weg ist derselbe.</p>
     <div class="e3-steps">
       <div class="e3-step"><h3>Installieren</h3><p>Über HACS (dort nach „eQ-3 MAX!“ suchen) oder per Hand nach <code>custom_components</code>.</p></div>
       <div class="e3-step"><h3>Funkmodul verbinden</h3><p>USB-Stick oder Netzwerk-CUL wählen, Zentralen-Adresse festlegen – bei Umzug die bisherige.</p></div>
-      <div class="e3-step"><h3>Geräte übernehmen</h3><p>Aus Homegear-Export oder per Anlernen. Entitäten erscheinen sofort.</p></div>
+      <div class="e3-step"><h3>Geräte übernehmen</h3><p>Aus dem Export von Homegear, FHEM oder dem Cube, oder per Anlernen. Entitäten erscheinen sofort.</p></div>
     </div>
   </div>
 
@@ -189,7 +189,7 @@
     <p>Alles wat de apparaten via de radio kunnen – in Home Assistant, met entiteiten en een eigen pagina.</p>
     <div class="e3-grid">
       <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Overstappen zonder opnieuw inleren</h3>
-        <p>Het centrale-adres, entiteits-ID's, geschiedenis, configuratie en koppelingen uit Homegear overnemen.</p></div>
+        <p>Overstappen vanuit Homegear, FHEM of de MAX! Cube: koppelingen, configuratie en verbindingen gaan mee, entiteits-ID's en geschiedenis uit Home Assistant blijven.</p></div>
       <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Meerdere radiomodules</h3>
         <p>Eén radiomodule per verdieping – stick, Cube of ESP32. Apparaten wisselen met één klik van module – op het apparaat verandert niets.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Koppelingen</h3>
@@ -235,11 +235,11 @@
 
   <div class="e3-section">
     <h2>In drie stappen</h2>
-    <p>Nieuw instellen of overstappen vanuit Homegear – de weg is dezelfde.</p>
+    <p>Nieuw instellen of overstappen vanuit Homegear, FHEM of de Cube – de weg is dezelfde.</p>
     <div class="e3-steps">
       <div class="e3-step"><h3>Installeren</h3><p>Via HACS (daar zoeken naar ‘eQ-3 MAX!’) of handmatig in <code>custom_components</code>.</p></div>
       <div class="e3-step"><h3>Radiomodule verbinden</h3><p>USB-stick of netwerk-CUL kiezen, het centrale-adres vastleggen – bij een overstap het bestaande.</p></div>
-      <div class="e3-step"><h3>Apparaten overnemen</h3><p>Uit een Homegear-export of door inleren. Entiteiten verschijnen meteen.</p></div>
+      <div class="e3-step"><h3>Apparaten overnemen</h3><p>Uit de export van Homegear, FHEM of de Cube, of door inleren. Entiteiten verschijnen meteen.</p></div>
     </div>
   </div>
 
@@ -249,7 +249,7 @@
     <p>Everything the devices can do over the air – in Home Assistant, with entities and its own panel.</p>
     <div class="e3-grid">
       <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Migrate without re-pairing</h3>
-        <p>Take over pairings, entity IDs, history, configuration and links from Homegear.</p></div>
+        <p>Move from Homegear, FHEM or the MAX! Cube: pairings, configuration and links come along, entity IDs and history in Home Assistant stay.</p></div>
       <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Multiple radio modules</h3>
         <p>One radio module per floor – stick, Cube or ESP32. Devices switch modules with a click – nothing happens on the device.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Links</h3>
@@ -295,11 +295,11 @@
 
   <div class="e3-section">
     <h2>In three steps</h2>
-    <p>New setup or moving from Homegear – the path is the same.</p>
+    <p>New setup or moving from Homegear, FHEM or the Cube – the path is the same.</p>
     <div class="e3-steps">
       <div class="e3-step"><h3>Install</h3><p>Through HACS (search for &quot;eQ-3 MAX!&quot; there) or by hand into <code>custom_components</code>.</p></div>
       <div class="e3-step"><h3>Connect the radio module</h3><p>Choose a USB stick or network CUL and set the central address – when migrating, the existing one.</p></div>
-      <div class="e3-step"><h3>Take over devices</h3><p>From a Homegear export or by pairing. Entities appear right away.</p></div>
+      <div class="e3-step"><h3>Take over devices</h3><p>From the export of Homegear, FHEM or the Cube, or by pairing. Entities appear right away.</p></div>
     </div>
   </div>
   {% endif %}
