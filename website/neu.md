@@ -10,6 +10,18 @@ The main additions of the last versions – all details in the [changelog](chang
 | **Virtual wall thermostat without USB** | as main module the ESP acknowledges for the virtual devices itself – so the virtual wall thermostat works over Wi-Fi too | [Virtual devices](handbuch/virtuelle-geraete.md) |
 | **Comparison with esphome-max** | which ESP route suits whom | [Comparison](vergleich.md) |
 
+## 0.12 – Moving from the MAX! Cube
+
+| New | What for | More |
+|---|---|---|
+| **Moving from the MAX! Cube** | `cube_export.py` reads devices, rooms, configuration and week programs from the Cube with original firmware; then flash the Cube with a-culfw, no device paired again; entity IDs of the "MAX! Cube" integration stay | [From the MAX! Cube](umstieg/cube.md) |
+| **Cube assistant** | `cube_flash.py` leads through export, flashing with a-culfw and the check in the browser | [Flashing the MAX! Cube](loslegen/cube-flashen.md) |
+| **Heat demand and blueprints** | `sensor.eq3_max_waermebedarf` shows how much heat the house needs; ready-made blueprints switch the heat source by it, set back while away and handle vacations | [Blueprints](handbuch/blaupausen.md) |
+| **Reception overview** | which devices are received poorly and which radio module hears them better | [Panel](handbuch/seite.md) |
+| **Dutch** | setup, entities, messages, the “eQ-3 MAX!” panel, the thermostat card and the whole documentation in Dutch | [Home](index.md) |
+| **Takeover from MassiPi/maxcube** (0.12.1) | valve sensor and link error of this reworked “MAX! Cube” integration are taken over too, entity ID and history stay | [From the MAX! Cube](umstieg/cube.md) |
+| **Comparison** (0.12.1) | eq3_max next to the “MAX! Cube” integration and MAX-via-Cul | [Comparison](vergleich.md) |
+
 ## 0.11 – Thermostat card included
 
 ![Thermostat card](assets/karte/card-kompakt-en-light.png#only-light)
@@ -21,10 +33,6 @@ The main additions of the last versions – all details in the [changelog](chang
 | **Icons from Home Assistant** | an icon of your own (say, for underfloor heating) and "Show as" door or garage door appear on the panel and in the card | [Panel](handbuch/seite.md) |
 | **Collapse and arrange areas** | sort the "eQ-3 MAX!" panel to match your home, keep only the rooms open on the phone that you need | [Panel](handbuch/seite.md) |
 | **"Radio module waiting for airtime"** | shows whether the integration holds back or the radio module itself refuses | [Panel](handbuch/seite.md) |
-| **Moving from the MAX! Cube** (0.12.0, tested on one real Cube – reports welcome) | `cube_export.py` reads devices, rooms, configuration and week programs from the Cube with original firmware; then flash the Cube with a-culfw, no device paired again; entity IDs of the "MAX! Cube" integration stay | [From the MAX! Cube](umstieg/cube.md) |
-| **Cube assistant** (0.12.0, tested on one real Cube – reports welcome) | `cube_flash.py` leads through export, flashing with a-culfw and the check in the browser | [Flashing the MAX! Cube](loslegen/cube-flashen.md) |
-| **Heat demand and blueprints** (0.12.0) | `sensor.eq3_max_waermebedarf` shows how much heat the house needs; ready-made blueprints switch the heat source by it, set back while away and handle vacations | [Blueprints](handbuch/blaupausen.md) |
-| **Reception overview** (0.12.0) | which devices are received poorly and which radio module hears them better | [Panel](handbuch/seite.md) |
 | **Moving from FHEM** (0.11.2, 0.11.4) | `fhem_export.py` creates the export file including configuration and week programs; those who already moved fetch the programs with `eq3_max.import_week_profile` | [From FHEM](umstieg/fhem.md) |
 
 !!! info "Card installed through HACS so far?"
