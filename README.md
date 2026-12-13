@@ -164,8 +164,8 @@ the device page):
 minimum, window-open temperature/duration, boost duration/valve, decalcification day/hour,
 maximum valve opening and valve offset.)
 
-The entity_ids follow the device, e.g. `number.ht_bad_unten_komfort` or
-`select.ht_bad_unten_entkalkung_tag`.
+The entity_ids follow the device, e.g. `number.ht_bad_komfort` or
+`select.ht_bad_entkalkung_tag`.
 
 - The devices only accept whole sets (temperatures: telegram 0x11, valve:
   0x12). Changing one value sends the whole set with the other
@@ -393,7 +393,7 @@ WebSocket commands (all administrators only; errors with translated text):
 ```yaml
 action: eq3_max.set_away
 target:
-  entity_id: climate.ht_bad_unten
+  entity_id: climate.ht_bad
 data:
   temperature: 16
   until: "2026-10-12 18:00:00"

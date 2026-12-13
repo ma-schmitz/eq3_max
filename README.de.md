@@ -161,8 +161,8 @@ der Geräteseite):
 | `ventil_max`, `ventil_offset` | ja | – | 0–100 % |
 | `anzeige` (Auswahl) | – | ja | Soll-/Ist-Temperatur im Display; meldet das Gerät selbst |
 
-Die entity_ids folgen dem Gerät, z. B. `number.ht_bad_unten_komfort` oder
-`select.ht_bad_unten_entkalkung_tag`.
+Die entity_ids folgen dem Gerät, z. B. `number.ht_bad_komfort` oder
+`select.ht_bad_entkalkung_tag`.
 
 - Die Geräte nehmen nur ganze Sätze (Temperaturen: Telegramm 0x11, Ventil:
   0x12). Wer einen Wert ändert, schickt den ganzen Satz mit den übrigen
@@ -388,7 +388,7 @@ WebSocket-Befehle (alle nur für Administratoren; Fehler in der Sprache des Benu
 ```yaml
 action: eq3_max.set_away
 target:
-  entity_id: climate.ht_bad_unten
+  entity_id: climate.ht_bad
 data:
   temperature: 16
   until: "2026-10-12 18:00:00"

@@ -699,6 +699,428 @@ The pairing warning and cancelling requests were contributed by @BSass (#14, #15
   or computer restarts again and again during radio operation (bug in a-culfw);
   it belongs on a power supply.
 
-## Earlier versions
+## [0.6.4] – 2026-11-10
 
-Versions up to 0.6.4 are documented in German: [CHANGELOG.de.md](https://github.com/ma-schmitz/eq3_max/blob/main/CHANGELOG.de.md).
+### Fixed
+
+- **Week program stopped after a few days** (GitHub #2). On the nanoCUL/CUL, culfw/a-culfw
+  allows at most 9 s of airtime in one go (on the Cube 36 s; the first version of this entry
+  stated 9 s across the board) and then rejects with `LOVF` until time has built up again
+  (10 ms per second). A whole week needs more; the service gave up after 10 minutes and left
+  out the remaining days. Now there is no time limit any more: writing continues as a job of
+  the integration, even if the page is closed or the caller no longer waits, and with an empty
+  reserve it simply takes a quarter of an hour and more.
+- On `LOVF` the integration asked again every second and wrote a warning to the log each time.
+  Now it waits 10 s and reports it once per command. A rejected telegram no longer counts as
+  airtime or as a send attempt.
+- "Write factory program" sent weekdays and weekend as two jobs one after the other from the
+  page; if the page was closed in between, the weekend was missing. Now it is one job.
+- Additional radio modules were still linked with the deprecated parameter `via_device` when
+  created; Home Assistant reported "deprecated `via_device` parameter … stops working in
+  2027.8.0" on every start. The radio module is now placed under the main module directly with
+  `via_device_id`. (Thanks to BSass, GitHub #3.)
+
+### Added
+
+- Tab "Week program": shows a running write (days still open, also after reopening the page)
+  and the reason if the last write was aborted.
+- Radio module tile: "waiting for airtime" while a command is held back because of the 1 % rule
+  (the integration's brake or the firmware's `LOVF`).
+- Overview (WebSocket): `week_profile_writing`, `week_profile_error` per device,
+  `waiting_budget` per radio module; `eq3_max/set_week_profile` takes its own program per
+  weekday with `days`.
+
+### Changed
+
+- While a week program is being written to a thermostat, a second write for the same device is
+  rejected ("being written").
+
+## [0.6.3] – 2026-11-09
+
+### Added
+
+- Tab "Week program", section **Clear** with two buttons (each with a confirmation, all seven
+  days): **Write factory program** (the program ex works, as stored in FHEM) and **Write fixed
+  temperature** (one point until 24:00). The overview delivers the factory program as
+  `factory_week_profile`; the services documentation shows the same programs as YAML.
+
+## [0.6.2] – 2026-11-09
+
+### Removed
+
+- "Forget week program" from 0.6.1 (service `eq3_max.forget_week_profile`, ✕ per day and
+  "Forget all" in the tab) removed again: it only cleared the integration's memory and looked
+  like deleting, although the device kept its program. A thermostat always has a program;
+  whoever wants to "delete" it writes a new one.
+
+## [0.6.1] – 2026-11-09
+
+### Added
+
+- Forget week program: service `eq3_max.forget_week_profile` and in the tab "Week program" an ✕
+  per stored day as well as "Forget all" – only discards the integration's memory, nothing is
+  sent. A thermostat always has a program; "deleting" on the device means: write a single point
+  (e.g. 17 °C until 24:00).
+
+### Changed
+
+- Tab "Week program": until-time without keyboard restriction, the colon comes by itself after
+  two digits (`06` → `06:`, `0600` → `06:00`), the cursor position survives a rebuild of the
+  page; "Forget all" asks for confirmation first.
+
+## [0.6.0] – 2026-11-09
+
+### Added
+
+- **Write week programs** (GitHub #2): service `eq3_max.set_week_profile` writes whole days
+  (up to 13 points "temperature until time", 5-minute steps, last point until 24:00) to one or
+  more thermostats and waits for the acknowledgements (telegram 0x10 `ConfigWeekProfile`, one
+  or two parts per day, as FHEM does). `eq3_max.copy_week_profile` transfers the program stored
+  for one thermostat to others. The devices do not report their program; the integration
+  remembers the last acknowledged days per device (diagnostics, "eQ-3 MAX!" page as
+  `week_profile`).
+- "eQ-3 MAX!" page: tab **Week program** in a thermostat's side window with the stored days,
+  an editor (tick days, points with temperature and until-time, "To the editor" takes over a
+  stored day) and "Copy to other thermostats"; WebSocket commands `eq3_max/set_week_profile`
+  and `eq3_max/copy_week_profile`.
+- Telegram trace: the logger `custom_components.eq3_max.trace` logs at level `info` every line
+  to and from the radio module (`-> Zs…`, `<- Z…`) and the send window of sleeping devices –
+  the log needed for "device does not respond". Switch on with
+  `logger: logs: custom_components.eq3_max: debug` (or only the trace logger at `info`).
+  Deliberately `info`, because Home Assistant OS does not write `debug` lines to
+  `home-assistant.log`.
+
+### Changed
+
+- Link with window contact or push button (GitHub #1): the fast send attempt (`Zf`) went out
+  to it 80 ms after the contact's telegram to us – in the middle of its burst, because the
+  contact then also reports to every partner thermostat (40–110 ms apart, capture of
+  09.11.2026) and only listens after that. Now every telegram from or to the contact restarts
+  the waiting time, so the attempt goes out after the last telegram of the burst; a repeat
+  attempt of the contact to an unreachable partner is an opportunity as well. If the contact
+  transmits while our fast attempt is still waiting for an acknowledgement, the attempt is
+  abandoned immediately (it cannot have been heard) and sent again after the burst. No more
+  fallback to the wake-up preamble (`Zs`): a contact listens only for a moment after its own
+  transmission, a `Zs` telegram always comes too late after its 1 s preamble (twelve attempts
+  on 09.11.2026 without acknowledgement) and blocks the next opportunities while doing so.
+  Confirmed in the maintainer's installation: link acknowledged after a window event.
+- A second radio module now also recognises the same transmission by its destination (contact
+  to two partners with the same counter and content are two telegrams).
+
+### Documentation
+
+- MAX! Cube with a-culfw: confirmed in two further installations with flashed Cubes
+  (November 2026); the notes "not yet tested on a real Cube" are gone.
+
+## [0.5.1] – 2026-11-09
+
+### Fixed
+
+- Home Assistant 2026.11 reported three deprecated climate properties at startup
+  (`_attr_temperature_unit`, `current_temperature`, `target_temperature`; removal with
+  HA 2027.11). The thermostats now deliver current and target temperature through the new
+  `native_*` properties; the old names remain as aliases for HA 2026.8 to 2026.10.
+
+## [0.5.0] – 2026-10-21
+
+### Fixed
+
+- Integration can only be set up through the UI, declared as `CONFIG_SCHEMA` (hint from
+  hassfest); an `eq3_max:` block in `configuration.yaml` is now skipped with a warning.
+- A single unreachable device made the deafness detection think the stick was deaf: after
+  every heard telegram of another device the port could be reopened "quickly" again, and after
+  every reconnect the failed command went out again – a loop of sending, no acknowledgement and
+  reopening (seen on 19.10.2026 with a thermostat at −90 dBm). If the module hears other
+  devices after reopening, the device now counts as silent: its commands no longer reopen the
+  port and only go out again with its next report; one-time warning "does not respond … check
+  device".
+- The warning "port is being reopened" now only appears when the port is really reopened
+  (before, also when the radio connection refused the reopening).
+- After a restart a pending command that had already failed once went out twice: once at
+  startup and again on the first connect, because according to the store it still counted as
+  failed.
+
+### Changed
+
+- "eQ-3 MAX!" page redesigned: header with status pill and one tile per radio module, key
+  figure bar (thermostats, currently heating, window open, battery low, conspicuous), section
+  headings with count, cards with coloured state (orange = valve or window open, red =
+  problem), large current temperature, target as a pill and a footer with icons; side window
+  with coloured device icon, properties as chips and tabs as a toggle. Colours from the HA
+  theme (light/dark), motion can be switched off via "reduced motion".
+
+- New entries start with the airtime brake switched on (1 % = 36 s per hour per module);
+  existing entries without a stored option continue unchanged.
+
+### Added
+
+- Checks for HACS: GitHub workflow with HACS action and hassfest; manifest keys sorted.
+- MIT licence; README with trademark notice, note on the 1 % limit and sources of inspiration.
+
+### Documentation
+
+- README and project website without the former name `max_cul` (migration guide stays in the
+  internal wiki; the migration itself keeps working).
+- Radio budget described neutrally (standard culfw, brake on); no more reference to culfw builds
+  without budget check as proven firmware.
+
+- Project website with Material for MkDocs (folder `website/`, `mkdocs.yml`): home page with
+  feature overview and screenshot, docs in "Getting started", "Migration", "Manual" (split into
+  individual pages), FAQ and changelog; search, light/dark, fonts served locally (privacy
+  plugin). Published via GitHub Pages (`.github/workflows/pages.yml`), versions pinned in
+  `requirements_docs.txt`.
+- `docs/handbuch.md` and `docs/migration.md` are dropped, the website is now the source. The
+  Gitea wiki remains as the internal version.
+- "eQ-3 MAX!" page: radio module indication on the cards with a smaller icon on the text line.
+
+## [0.4.0] – 2026-10-19
+
+Several radio modules with one central address; devices can be assigned to another module
+without re-pairing. Not yet tried on real radio with two modules.
+
+### Added
+
+- Several radio modules in one entry, all with the same central address (like the interfaces
+  in Homegear): options → "Radio modules" adds USB sticks or network CULs with a name (checked
+  with `V`) or removes them (their devices go back to the main module).
+- Every device has an assigned radio module (`radio` in the entry data, empty = main module).
+  All commands to the device go through it; reception is through all modules. Switching sends
+  nothing to the device, waiting commands move along. New devices stay on the module that
+  heard their registration first.
+- A telegram that a second module hears within 1 s is not evaluated again; the signal strength
+  per module is stored in the device (`rssi_by_radio`). The RSSI entity shows the assigned
+  module.
+- Entity `select.<device>_funkmodul` (only with more than one module) with the attributes
+  `rssi_<module>`; "eQ-3 MAX!" page: modules in the entry's header, module on every card, tab
+  "Radio module" with signal strength per module and "Assign"; WebSocket command
+  `eq3_max/set_radio`.
+- Every additional module is an HA device of its own; the MAX! devices are placed under their
+  module.
+- Own radio budget, own repair issues (`port_lost_<id>`, `stick_deaf_<id>`) and own deafness
+  detection per module. `binary_sensor.eq3_max_verbunden` is on when all modules are
+  connected; `sensor.eq3_max_sendezeit_1h` shows the most loaded one,
+  `sensor.eq3_max_warteschlange` the sum, each with the attribute `funkmodule`. Diagnostics
+  with modules and their state.
+
+### Changed
+
+- Pairing now only needs any connected module, a factory reset only the device's module.
+- All modules share one telegram counter (an acknowledgement never matches commands of two
+  modules). "CUL stick receives nothing" only disappears when exactly this module receives
+  again.
+- Removing a module: its devices move to the main module immediately (no writing back until
+  reload), its repair issues and RSSI values go with it, its ID is never assigned again.
+
+- Homegear host no longer has a default (setup dialog and `tools/homegear_export.py`, where
+  `--host` is now required).
+
+### Documentation
+
+- README: installation via HACS (custom repository), reference to the migration guide.
+- Migration guide Homegear → eq3_max extended: table of what becomes of what (entities,
+  configuration, links, push button events) and what stays at the factory default
+  (window-open duration, maximum valve, valve offset); determining the central address from the
+  Homegear log; live source "Homegear" in the setup dialog; acceptance via the "eQ-3 MAX!" page;
+  two new pitfalls.
+- Migration restructured (overview, Homegear, max_cul; in the wiki as separate pages with a
+  sidebar).
+- Manual section 6a "Several radio modules", README section on it.
+- MAX! Cube with a-culfw described as a second radio module next to the nanoCUL (wiki:
+  hardware, setup, migration, FAQ): interchangeable without re-pairing, because the central
+  address is what counts; check with `nc` and `V`; switch on the airtime brake because of
+  `LOVF`.
+
+## [0.3.0] – 2026-10-09
+
+"eQ-3 MAX!" page in the sidebar: overview of all devices by area, radio module status with
+airtime and pairing, links and device configuration in the side window. Reviewed by the
+maintainer in a real HA (2026.9.4). Also: device lookup without the deprecated
+`async_get_device`.
+
+### Added
+- **"eQ-3 MAX!"** page in the sidebar (administrators only): header per radio module
+  (connection, airtime against 36 s, queue, pairing with countdown), device cards by HA area,
+  side window with links (state, unlink, add partner only with permitted devices, hints for
+  window contact/push button) and device configuration per set (source, pending, the
+  integration's grid, note on factory defaults sent along, one telegram per set). Vanilla
+  custom element without build and third-party libraries, light/dark, narrow screens.
+- WebSocket commands `eq3_max/overview`, `subscribe` (debounced 250 ms), `link`, `unlink`,
+  `pair`, `set_config` (all for administrators only, errors with German text).
+- Hub method `set_config_set`: several values of a set at once, exactly one telegram; returns
+  the factory defaults sent along.
+- `configuration_url` on the radio module and on all devices leads to the page.
+
+### Changed
+- Manifest: `dependencies` `http` and `websocket_api`, `after_dependencies` additionally
+  `frontend` and `panel_custom`.
+- Ranges and grid of the configuration values are in a shared table (`config_defs.py`) for
+  entities and page.
+
+## [0.2.0] – 2026-10-09
+
+On the same day after 0.1.0: preset "away" and factory reset (block 1), device configuration
+(block 2), links (block 3), CUL over the network (block 4), plus corrections from operation.
+All rolled out in the maintainer's installation; network CUL only tested simulated (no device
+connected).
+
+### Measured
+- Links accepted on the thermostat side on 09.10.2026: wall thermostat ↔ a radiator
+  thermostat unlinked and created again. The wall thermostat acknowledged the unlinking, **the
+  radiator thermostat rejected removing the wall thermostat (NAK)**; both acknowledged adding
+  it again. Window contacts were deliberately not tested.
+
+### Added
+- CUL over the network: besides the USB stick, a CUL can be connected via TCP (a-culfw on a
+  CUN or a flashed MAX! Cube, default port 2323). The first setup step asks "USB stick" or
+  "Network (CUN, flashed Cube)"; network checks host and port with `V` (answer within 5 s,
+  otherwise "No culfw answers there"). Connection setup with 10 s timeout, TCP keepalive and
+  TCP_USER_TIMEOUT 120 s (where available); interruptions are reconnected after 30 s as with
+  the stick. The host must be a plain host name or IP address ("Only enter a host name or IP
+  address …"), a manually entered serial port a path under `/dev/`.
+- Options: menu "Settings" / "Change connection". The connection can be switched between USB
+  and network without creating a new entry (checked as during setup); a changed connection
+  reloads the integration, away values still do not. The connection currently in use is not
+  checked (the integration holds it); saved unchanged, the dialog ends without a check and
+  without a restart.
+- Diagnostics contain `connection` with type (`usb`/`network`) and target (path or
+  `host:port`).
+- Preset "Away" (`away`) switches the MAX! mode temporarily with an end time: away temperature
+  and duration come from the new options (default 18.0 °C, 24 h), the end is rounded up to the
+  next full or half hour (started minutes count). The end reported by the device is in the
+  attribute `bis` (local time with time zone offset). Changing the away values does not
+  restart the integration. A pending command whose end has already passed is discarded
+  instead of repeated.
+- Service `eq3_max.set_away`: set thermostats to a temperature until a point in time (without
+  a temperature the away temperature applies).
+- Service `eq3_max.factory_reset`: factory reset of a device by radio; only on acknowledgement
+  is it removed from the integration. Without a connected radio module it is rejected; the
+  reset goes out for at most 30 s. Error messages: "Factory reset not sent" or "Device did not
+  acknowledge the factory reset – it may have been reset anyway" (then remove it via "Delete
+  device" and pair it again).
+- Devices can be deleted on the device page ("Delete device"); this only forgets them, without
+  radio. The radio module is excluded.
+- Device configuration as entities of the category "Configuration": comfort, eco, maximum,
+  minimum and window-open temperature, temperature offset and window-open duration for radiator
+  and wall thermostats (telegram 0x11), additionally boost duration and valve position,
+  decalcification day and hour, maximum valve position and valve offset for radiator
+  thermostats only (0x12). `number`/`select`, entity_id `<platform>.<base>_<key>` (e.g.
+  `number.<base>_komfort`, `select.<base>_entkalkung_tag`); the migration also creates them
+  for existing devices.
+  Devices only take whole sets: a change sends the whole set with the other values. The
+  devices do not report their configuration back; shown is the last acknowledged value, a sent
+  but not yet acknowledged one is in the attribute `ausstehend` and goes out again like
+  control commands (next status after failure, reconnect, start; the newest wins). Attribute
+  `quelle`: `homegear` (taken over), `werksvorgabe` (assumed) or `gesetzt` (sent from HA and
+  acknowledged; applies to all values of the acknowledged set). An unacknowledged set also
+  shows on the radio error sensor; the failure applies per set, a change to the other set does
+  not clear it. If assumed factory defaults are sent along, the log warns ("Sending assumed
+  factory defaults along: …"). Boost duration is offered as "5 min" etc.; invalid values are
+  rejected with a German message ("Value must be between 4.5 and 30.5 in steps of 0.5").
+- Homegear takeover reads the configuration from the export (`COMFORT_TEMPERATURE`,
+  `ECO_TEMPERATURE`, `MAX_TEMPERATURE`, `TEMPERATURE_OFFSET`, `WINDOW_OPEN_TEMPERATURE`,
+  `BOOST_POSITION`, `BOOST_TIME_PERIOD`, `DECALCIFICATION_WEEKDAY`, `DECALCIFICATION_TIME`);
+  missing values (minimum temperature, window-open duration, valve maximum, valve offset) count
+  as factory default. Newly paired devices and existing entries without configuration get the
+  factory defaults (21.0 / 17.0 / 30.5 / 4.5 °C, offset 0.0 K, window 12.0 °C for 15 min,
+  boost 5 min at 80 %, decalcification Saturday 12:00, valve 100 % / 0 %).
+- Creating and removing links: services `eq3_max.link` and `eq3_max.unlink` (fields
+  `device_id`, `partner_device_id`, device selection) with the telegrams 0x20 AddLinkPartner
+  and 0x21 RemoveLinkPartner (partner address + device type, after FHEM
+  `associate`/`deassociate`). Each of the two devices gets the other as partner and
+  acknowledges separately; the pair only counts as complete when both have acknowledged.
+  Permitted are window contact and eco button with radiator or wall thermostat, wall
+  thermostat with radiator thermostat and radiator thermostats among each other; other pairs,
+  self-links, already existing or non-existing links and changes already requested are
+  rejected with a German message. The services return immediately after queueing.
+- Sleeping devices (window contacts, eco buttons) only get their job after their next telegram
+  to the central (not to their thermostats), 80 ms after the last one of a sequence, without
+  wake-up preamble (`Zf`, airtime without the 1 s): one attempt, at the latest 0.3 s after the
+  trigger, 0.5 s acknowledgement wait. Missed or unacknowledged, the job waits for the next
+  telegram again; after two unacknowledged `Zf` attempts the next one goes with preamble
+  (`Zs`). Until then the link shows "waiting for window contact – please open and close the
+  window once" (push button: "waiting for eco button – please press the button once (or the
+  pairing button)"). Waiting jobs survive restarts. Unacknowledged jobs to thermostats go out
+  again like configuration sets (next status, reconnect, start); a rejection (NAK) is final
+  ("failed (rejected)"), only a new service call sends again.
+- Diagnostic sensor `sensor.<base>_verknuepfungen` for all devices: number of complete links,
+  attributes `partner` (names) and `ausstehend` ("<partner>: pending / waiting … / failed /
+  failed (rejected) / one-sided"). The migration also creates it for existing devices.
+- Acknowledged links (`links`, partner serial numbers) are stored in the config entry and in
+  the store, open jobs only in the store.
+- Homegear takeover reads the links via `getLinks` (none on error).
+- An acknowledged factory reset also removes the device from the links of the other devices
+  and discards open link jobs with it; partners that knew it as acknowledged get
+  RemoveLinkPartner (shown as pending unlink, sleepers at their next telegram).
+
+### Changed
+- Existing entries without `connection` count as USB and run unchanged over the serial port.
+  New entries store `connection` (`usb` or `network` with `host`/`port`).
+- The repair issue is called "CUL not reachable" and names the target (path or `host:port`);
+  "CUL stick receives nothing" advises restarting the device for a network CUL.
+- The handshake skips lines before the answer to `V` (over TCP culfw keeps receiving between
+  sessions) instead of using up an attempt for them.
+- The window-open temperature is now the configuration value `fenster_temperatur` (one value
+  for display, sending and recognising the comfort temperature); the old field
+  `window_open_temperature` in the entry is taken over at startup. "Heat" without a remembered
+  comfort temperature takes the configured comfort temperature, only after that 21.0 °C.
+- A deaf radio stick is reopened immediately: if a control command or factory reset remains
+  unacknowledged after all repetitions and the stick has received nothing at all since this
+  command was first sent, the port is reopened right away (warning "CUL receives nothing after
+  sending – port is being reopened") instead of only after 600 s of radio silence – at most
+  once per radio silence; only a received telegram allows the next one. After that the
+  watchdog takes over. Pending commands go out again after reconnecting. The quick reopening
+  does not trigger a "stick deaf" repair issue (an unreachable device should not create one).
+  Rejection (NAK), expired and unsent commands, time answers and pairing answers do not
+  trigger it.
+- Reopening by the watchdog reports the stick as disconnected immediately.
+
+### Fixed
+- "Heat" (also switching on and preset "none") from "Away" or "Boost" restores the last comfort
+  temperature again instead of fixing the away or boost temperature manually. The comfort
+  temperature is the last manual target above 4.5 °C, sent from HA or reported by the device
+  (the latest applies); it survives restarts (device store), otherwise 21.0 °C applies. The
+  window-open temperature (default 12.0 °C, taken over from Homegear
+  `WINDOW_OPEN_TEMPERATURE`) does not count as comfort temperature.
+- Device and entity names after takeover: the Homegear takeover gets the name from the
+  Homegear metadata (`NAME`) instead of taking the serial number. If there is still only the
+  serial number (or nothing) in the entry, the migration takes over the name of the
+  predecessor entity (`homematic`/`max_cul`, without suffixes like " STATE" or " LOWBAT") and
+  stores it in the entry. At startup the device names in the device registry are aligned with
+  the names in the entry, unless the user has renamed the device themselves.
+
+## [0.1.0] – 2026-10-09
+
+First production version. Since 09.10.2026 ~14:10 the integration replaces Homegear and the
+legacy `homematic` integration in the maintainer's installation (24 devices).
+
+### Added
+- Protocol layer without HA dependency: telegrams (layout after FHEM `14_CUL_MAX`/`10_MAX`),
+  serial transport with watchdog (deaf stick, lost port), radio scheduler (one telegram in
+  flight, acknowledgement via sender+counter, repetition, airtime), device model, hub.
+- HA integration: setup dialog with takeover from Homegear (live or JSON), takeover of the
+  entity IDs from `homematic`, platforms climate, sensor, binary_sensor, event, button,
+  diagnostics, repair issues.
+- Logo (icon and logo, light and dark) under `custom_components/eq3_max/brand/`, generated
+  with `tools/make_brand.py`; HA from 2026.9 loads it directly from the integration.
+- Tools `tools/homegear_export.py`, `tools/mitschnitt_umwandeln.py`, `tools/make_brand.py`.
+
+### Changed
+- Renamed max_cul → eq3_max (on the same day, after the switchover): domain `eq3_max`, name
+  "eQ-3 MAX!", hub device "eQ-3 MAX! Funkmodul" with fixed entity_ids `*.eq3_max_*`, store
+  `eq3_max.devices.<entry_id>`, export file `eq3_max_export.json`. Entities of `max_cul` are
+  taken over like those of `homematic` with the same entity_id; as long as `max_cul` is
+  loaded, setup aborts with the repair issue `max_cul_active`.
+- Control commands go to all devices without a group (group 00, flags 00); Homegear had used
+  group 01 for three thermostats.
+
+### Fixed
+- Deprecated parameter `via_device` (breaks in HA 2027.8) replaced: devices are linked to the
+  radio module via `via_device_id` after the platform setup.
+
+### Measured
+- Capture of the radio traffic (1.5 h, 94 telegrams), see `docs/mitschnitt.md`: 0x60/0x70 are
+  broadcasts without acknowledgement; 0x30/0x40/0x50 to the central are acknowledged by culfw
+  with `Za`.
+- Switchover and acceptance, see `docs/umschaltung.md`: acknowledgement after 2–10 s
+  (incl. 1 s wake-up preamble), group 0 commands work, two lost acknowledgements with
+  simultaneous operation.

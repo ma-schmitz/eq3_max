@@ -986,7 +986,7 @@ Verknüpfungen (Block 3), CUL über Netzwerk (Block 4), dazu Korrekturen aus dem
 Haus eingespielt; Netzwerk-CUL nur simuliert getestet (kein Gerät angeschlossen).
 
 ### Gemessen
-- Verknüpfungen am 09.10.2026 an der Thermostatseite abgenommen: Wandthermostat ↔ ht-wohnzimmer1
+- Verknüpfungen am 09.10.2026 an der Thermostatseite abgenommen: Wandthermostat ↔ ein Heizkörperthermostat
   gelöst und neu angelegt. Der Wandthermostat quittierte das Lösen, **der Heizkörperthermostat
   lehnte das Entfernen des Wandthermostats ab (NAK)**; das erneute Hinzufügen quittierten beide.
   Fensterkontakte wurden bewusst nicht getestet.
@@ -1032,7 +1032,7 @@ Haus eingespielt; Netzwerk-CUL nur simuliert getestet (kein Gerät angeschlossen
   zusätzlich Boost-Dauer und -Ventilstellung, Entkalkungstag und -stunde,
   maximale Ventilstellung und Ventil-Offset nur für Heizkörperthermostate
   (0x12). `number`/`select`, entity_id `<plattform>.<basis>_<schlüssel>`
-  (z. B. `number.ht_bad_unten_komfort`, `select.ht_bad_unten_entkalkung_tag`);
+  (z. B. `number.<basis>_komfort`, `select.<basis>_entkalkung_tag`);
   die Migration legt sie auch für bestehende Geräte an.
   Geräte nehmen nur ganze Sätze: Eine Änderung schickt den ganzen Satz mit
   den übrigen Werten. Die Geräte melden ihre Konfiguration nicht zurück;
