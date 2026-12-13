@@ -25,9 +25,10 @@ On the "eQ-3 MAX!" panel choose **"Create virtual device"** (admins only) and en
    thermostat (device class temperature or unit °C, °F or K).
 
 You do not choose a radio module: a virtual device sends through the radio module of the
-thermostat concerned and answers through the module that heard a telegram first. The
-thermostats of a virtual wall thermostat must be on a radio module connected by **USB or
-serial** (see [Limits](#limits-in-0100)); eq3_max checks this when you link.
+thermostat concerned and answers through the module that heard a telegram first. If the main
+module is an ESP32 with CC1101, the ESP acknowledges itself. The thermostats of a virtual wall
+thermostat must be on a radio module connected by **USB or serial** or, from 0.13.0, on an ESP32
+main module (see [Limits](#limits-in-0100)); eq3_max checks this when you link.
 
 !!! tip "Which source?"
 
@@ -149,7 +150,7 @@ the "eQ-3 MAX!" panel.
 
 Radio in the 868 MHz band may only transmit **1 % of the time** per device, which is **36
 seconds per hour per radio module**. With its telegram every 5 minutes a virtual wall
-thermostat needs about **13 s per hour**. With the option **"Limit airtime to 36 s"**
+thermostat needs about **13 s per hour**. With the option **"Limit airtime to 36 s per hour"**
 switched on, 10 s of the hour are kept free for commands, and a temperature telegram that
 would eat into this reserve is skipped; without the option the radio module itself decides.
 

@@ -14,7 +14,7 @@ vanaf de helft, rood vanaf 80 %). Een klik op **‘Wachtrij N’** klapt de lijs
 (vanaf 0.9.3): apparaat, soort opdracht en status (‘wordt verzonden’, ‘wacht op zendtijd’,
 ‘wacht’), in verzendvolgorde. ‘radiomodule wacht op zendtijd’ (vanaf 0.11.0) betekent dat niet
 de integratie de opdracht tegenhoudt, maar de radiomodule zelf: zijn firmware houdt zich aan
-de 1%-regel, en de instelling ‘Zendtijd begrenzen’ verandert daar niets aan. Het getal telt de wachtende opdrachten; de opdracht die in de lucht is,
+de 1%-regel, en de instelling ‘Zendtijd begrenzen tot 36 s per uur’ verandert daar niets aan. Het getal telt de wachtende opdrachten; de opdracht die in de lucht is,
 wordt daarnaast vermeld. **‘Ontvangst’** ernaast (vanaf 0.12.0) klapt het ontvangstoverzicht open:
 alle apparaten, zwakste eerst, met signaalsterkte (bij meerdere radiomodules per module, ● =
 toegewezen) en een oordeel: ‘niet gehoord’, ‘zwak’ (onder −85 dBm op de beste module), ‘beter via …’

@@ -106,7 +106,7 @@ data:
 | `comfort` | Komforttemperatur aus der Gerätekonfiguration; in Automatik bis zum nächsten Schaltpunkt |
 | `eco` | Eco-Temperatur aus der Gerätekonfiguration; in Automatik bis zum nächsten Schaltpunkt |
 | `boost` | Ventil für die Boost-Dauer weit auf, danach zurück |
-| `away` | Abwesend-Temperatur aus den Optionen für die Abwesend-Dauer (Vorgabe 18 °C, 24 h) |
+| `away` | Urlaubstemperatur aus den Optionen für die Urlaubsdauer (Vorgabe 18 °C, 24 h) |
 | `none` | beendet Abwesend oder Boost (zurück zum letzten manuellen Wert); in Automatik zurück zum reinen Programm |
 
 ```yaml
@@ -133,7 +133,7 @@ vorherigen Modus zurück – auch wenn Home Assistant dann nicht läuft. Gut fü
 |---|---|---|
 | Ziel | ja | eine oder mehrere `climate`-Entitäten von eq3_max |
 | `until` | ja | Datum und Uhrzeit; wird auf die nächste volle oder halbe Stunde **aufgerundet** und muss danach in der Zukunft liegen |
-| `temperature` | nein | 4,5 bis 30,5 °C; ohne Angabe die Abwesend-Temperatur aus den Optionen |
+| `temperature` | nein | 4,5 bis 30,5 °C; ohne Angabe die Urlaubstemperatur aus den Optionen |
 
 ```yaml
 action: eq3_max.set_away

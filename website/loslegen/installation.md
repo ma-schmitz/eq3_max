@@ -3,8 +3,9 @@
 ## Requirements
 
 - **Home Assistant 2026.8** or newer (the integration's own logo appears from 2026.9).
-- A **radio module with culfw** and MAX! support, see [Hardware](hardware.md):
-  a nanoCUL via USB or a MAX! Cube flashed with a-culfw on the network.
+- A **radio module** with MAX! support, see [Hardware](hardware.md):
+  a nanoCUL via USB, a MAX! Cube flashed with a-culfw on the network or an ESP32 with CC1101
+  over Wi-Fi ([Building an ESP32 radio module](esp32-funkmodul.md)).
 - Coming from Homegear or an older installation: read [Migration](../umstieg/index.md) first.
 
 ## Installing

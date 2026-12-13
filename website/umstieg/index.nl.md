@@ -28,10 +28,12 @@ Twijfel je welke weg past? De [vergelijking](../vergleich.md) zet eq3_max naast 
 ## Vereisten
 
 - Home Assistant **2026.8 of nieuwer** (logo in de gebruikersinterface vanaf 2026.9).
-- Een radiomodule met culfw, een van beide (details onder [Hardware](../loslegen/hardware.md)):
-  - **nanoCUL** via USB op de HA-box (beproefd), of
+- Een radiomodule, een van deze (details onder [Hardware](../loslegen/hardware.md)):
+  - **nanoCUL** via USB op de HA-box (beproefd),
   - **MAX! Cube met a-culfw** in het netwerk (poort 2323) of via USB (in gebruik in verdere
-    installaties).
+    installaties), of
+  - **ESP32 met CC1101** via wifi (vanaf 0.13.0, zelf te bouwen:
+    [ESP32-radiomodule bouwen](../loslegen/esp32-funkmodul.md)).
 
   Voor de overstap maakt het niet uit welke: het gaat om het centrale-adres, niet om
   de module.

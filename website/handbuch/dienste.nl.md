@@ -23,6 +23,7 @@ verbinding start de integratie opnieuw, de instellingen niet.
 | Afwezigheidsduur (uren) | 24 u | voor de preset ‘Afwezig’ |
 | Gebruikers zonder beheerdersrechten mogen apparaatinstellingen wijzigen | aan | comfort/eco, correctie, raam, boost, klep, display (entiteiten, thermostaatkaart); vanaf 0.8.0 |
 | Gebruikers zonder beheerdersrechten mogen weekprogramma's wijzigen | aan | `set_week_profile`, `copy_week_profile`, thermostaatkaart; vanaf 0.8.0 |
+| Doeltemperaturen 4,5 en 30,5 °C tonen als “Uit” en “Aan” | uit | alleen op de pagina ‘eQ-3 MAX!’, zoals op het display van de apparaten; de thermostaatentiteiten melden nog steeds de temperatuur; vanaf 0.9.1 |
 
 ## Wie mag wat (vanaf 0.8.0)
 

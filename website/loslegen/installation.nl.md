@@ -3,8 +3,9 @@
 ## Vereisten
 
 - **Home Assistant 2026.8** of nieuwer (het eigen logo van de integratie verschijnt vanaf 2026.9).
-- Een **radiomodule met culfw** en MAX!-ondersteuning, zie [Hardware](hardware.md):
-  een nanoCUL via USB of een met a-culfw geflashte MAX! Cube in het netwerk.
+- Een **radiomodule** met MAX!-ondersteuning, zie [Hardware](hardware.md):
+  een nanoCUL via USB, een met a-culfw geflashte MAX! Cube in het netwerk of een ESP32 met
+  CC1101 via wifi ([ESP32-radiomodule bouwen](esp32-funkmodul.md)).
 - Afkomstig van Homegear of een oudere installatie: lees eerst [Overstappen](../umstieg/index.md).
 
 ## Installeren

@@ -18,6 +18,10 @@ fragt der Reihe nach:
     Module fehlen in der Liste. Nicht gefunden wird ein Modul in einem anderen Netz (VLAN)
     oder mit geändertem Port; dafür gibt es die Eingabe von Hand.
 
+    Auch ein **ESP32 mit CC1101** (ESPHome-Komponente `eq3_max_radio`, ab 0.13.0) wird so
+    gefunden; er antwortet mit `V 0.13.0 eq3_max_radio caps=zv`. Bauanleitung:
+    [ESP32-Funkmodul bauen](esp32-funkmodul.md).
+
     Einen **geflashten MAX! Cube meldet Home Assistant auch von selbst** unter
     Einstellungen → Geräte & Dienste → „Entdeckt“ (er ist an seiner Netzwerkadresse
     `00:80:41:…` zu erkennen). Gibt es schon einen Eintrag eQ-3 MAX!, lässt sich der Cube
@@ -34,15 +38,16 @@ fragt der Reihe nach:
 Sechs Hexziffern, Standard `C0FFEE`. MAX!-Geräte merken sich die Adresse ihrer Zentrale.
 
 !!! important "Beim Umzug die bisherige Adresse übernehmen"
-    Wer von Homegear oder FHEM kommt, trägt **dieselbe Adresse** ein wie bisher. Dann muss
+    Wer von Homegear, FHEM oder dem Cube kommt, trägt **dieselbe Adresse** ein wie bisher. Dann muss
     kein Gerät neu angelernt werden. Wie man sie findet, steht unter
-    [Von Homegear](../umstieg/homegear.md#vorbereiten) bzw. [Von FHEM](../umstieg/fhem.md).
+    [Von Homegear](../umstieg/homegear.md#vorbereiten), [Von FHEM](../umstieg/fhem.md) bzw.
+    [Vom MAX! Cube](../umstieg/cube.md).
 
 ## 3. Geräte übernehmen
 
 | Quelle | Wann |
 |---|---|
-| **JSON** | Exportdatei aus Homegear, FHEM (`tools/fhem_export.py`) oder einer früheren Installation (empfohlen beim Umzug) |
+| **JSON** | Exportdatei aus Homegear, FHEM (`tools/fhem_export.py`), dem MAX! Cube (`tools/cube_export.py`) oder einer früheren Installation (empfohlen beim Umzug) |
 | **Homegear** | Homegear direkt abfragen, solange es noch läuft |
 | **keine** | Neuinstallation, Geräte werden danach [angelernt](../handbuch/anlernen.md) |
 
@@ -54,9 +59,9 @@ Später unter **Konfigurieren**:
 
 | Menüpunkt | Inhalt |
 |---|---|
-| Einstellungen | Sendezeit-Bremse (36 s pro Stunde und Modul, bei neuen Einträgen an), Abwesend-Temperatur (18,0 °C) und -Dauer (24 h), ab 0.8.0 die Freigaben für Benutzer ohne Admin-Rechte |
+| Einstellungen | „Sendezeit auf 36 s pro Stunde begrenzen“ (je Modul, bei neuen Einträgen an), „Urlaubstemperatur“ (18,0 °C) und „Urlaubsdauer (Stunden)“ (24 h), ab 0.8.0 die Freigaben für Benutzer ohne Admin-Rechte, ab 0.9.1 die Anzeige von 4,5 und 30,5 °C als „Off“ und „On“ |
 | Verbindung ändern | USB ↔ Netzwerk oder anderer Port/Host, ohne die Integration neu anzulegen |
-| Funkmodule | weitere Sticks oder Cubes hinzufügen und entfernen, siehe [Mehrere Funkmodule](../handbuch/funkmodule.md) |
+| Funkmodule | weitere Funkmodule (Stick, Cube, ESP32) hinzufügen und entfernen, siehe [Mehrere Funkmodule](../handbuch/funkmodule.md) |
 
 Eine geänderte Verbindung wird wie bei der Einrichtung mit `V` geprüft und lädt die
 Integration neu; die Einstellungen wirken ohne Neustart.

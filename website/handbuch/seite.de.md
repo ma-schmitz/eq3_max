@@ -14,7 +14,7 @@ Ein Klick auf **„Warteschlange N“** klappt die Liste der anstehenden Befehle
 Gerät, Art des Befehls und Zustand („wird gesendet“, „wartet auf Sendezeit“, „wartet“), in
 Sendereihenfolge. Steht dort „Funkmodul wartet auf Sendezeit“ (ab 0.11.0), hält nicht die
 Integration den Befehl zurück, sondern das Funkmodul selbst: Seine Firmware hält die
-1-%-Regel ein, die Einstellung „Sendezeit begrenzen“ ändert daran nichts. Die Zahl zählt die wartenden Befehle; der Befehl, der gerade auf Sendung
+1-%-Regel ein, die Einstellung „Sendezeit auf 36 s pro Stunde begrenzen“ ändert daran nichts. Die Zahl zählt die wartenden Befehle; der Befehl, der gerade auf Sendung
 ist, steht zusätzlich in der Liste.
 **„Empfang“** daneben (ab 0.12.0) klappt die Empfangsübersicht auf: alle Geräte, die
 schwächsten zuerst, mit Empfangsstärke (bei mehreren Funkmodulen je Modul, ● = zugeordnet) und

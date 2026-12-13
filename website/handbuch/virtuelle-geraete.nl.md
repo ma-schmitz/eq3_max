@@ -25,9 +25,11 @@ Kies op de pagina ‘eQ-3 MAX!’ **‘Virtueel apparaat aanmaken’** (alleen b
    wandthermostaat (apparaatklasse temperatuur of eenheid °C, °F of K).
 
 Je kiest geen radiomodule: een virtueel apparaat zendt via de radiomodule van de betreffende
-thermostaat en antwoordt via de module die als eerste een telegram heeft gehoord. De
-thermostaten van een virtuele wandthermostaat moeten aan een radiomodule hangen die via **USB of
-serieel** is aangesloten (zie [Beperkingen](#beperkingen-in-0100)); eq3_max controleert dit bij het koppelen.
+thermostaat en antwoordt via de module die als eerste een telegram heeft gehoord. Is de
+hoofdmodule een ESP32 met CC1101, dan bevestigt de ESP zelf. De thermostaten van een virtuele
+wandthermostaat moeten aan een radiomodule hangen die via **USB of serieel** is aangesloten of,
+vanaf 0.13.0, aan een ESP32-hoofdmodule (zie [Beperkingen](#beperkingen-in-0100)); eq3_max
+controleert dit bij het koppelen.
 
 !!! tip "Welke bron?"
 

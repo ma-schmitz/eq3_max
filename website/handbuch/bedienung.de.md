@@ -42,7 +42,7 @@ Seite neu laden.
 | **Abwesend** | feste Temperatur bis zu einer Endzeit (Modus „temporär“) |
 
 **Abwesend** aus dem Thermostat-Dialog nutzt die Optionen der Integration:
-Abwesend-Temperatur (Standard **18,0 °C**) und Dauer (Standard **24 h**). Die Endzeit wird
+„Urlaubstemperatur“ (Standard **18,0 °C**) und „Urlaubsdauer (Stunden)“ (Standard **24 h**). Die Endzeit wird
 auf die nächste volle oder halbe Stunde **aufgerundet** (die Geräte kennen nur :00 und :30).
 Nach Ablauf kehrt das Gerät selbst in seinen vorherigen Modus zurück.
 

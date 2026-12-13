@@ -114,6 +114,9 @@ De apparaten blijven ingeleerd: ook de ESP zendt met het centrale adres van eq3_
   start) en weigert te zenden als het op is (`LOVF`). Laat de rem in eq3_max aan.
 - **Eén verbinding:** de ESP accepteert maar één verbinding op poort 2323; een nieuwe verdringt de
   oude, eq3_max verbindt daarna vanzelf opnieuw.
+- **Virtuele apparaten:** als hoofdmodule bevestigt de ESP uit een tabel die eq3_max na elke
+  verbindingsopbouw stuurt. Die biedt plaats aan tot 32 virtuele apparaten. Als extra module
+  bevestigt de ESP niet.
 - **Veiligheid:** net als bij de Cube heeft poort 2323 geen wachtwoord. Gebruik de ESP alleen in je
   thuisnetwerk.
 - **Licentie:** de component valt onder MIT, net als eq3_max. De gebouwde firmware bevat ESPHome

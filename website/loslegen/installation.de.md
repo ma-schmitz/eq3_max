@@ -3,8 +3,9 @@
 ## Voraussetzungen
 
 - **Home Assistant 2026.8** oder neuer (das eigene Logo erscheint ab 2026.9).
-- Ein **Funkmodul mit culfw** und MAX!-Unterstützung, siehe [Hardware](hardware.md):
-  ein nanoCUL per USB oder ein mit a-culfw geflashter MAX! Cube im Netzwerk.
+- Ein **Funkmodul** mit MAX!-Unterstützung, siehe [Hardware](hardware.md):
+  ein nanoCUL per USB, ein mit a-culfw geflashter MAX! Cube im Netzwerk oder ein ESP32 mit
+  CC1101 per WLAN ([ESP32-Funkmodul bauen](esp32-funkmodul.md)).
 - Wer von Homegear oder einer älteren Installation kommt: vorher [Umstieg](../umstieg/index.md) lesen.
 
 ## Installieren

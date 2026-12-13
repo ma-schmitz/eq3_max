@@ -1,6 +1,6 @@
 # Hardware
 
-eq3_max heeft een **radiomodule met culfw** nodig (868 MHz, MAX!-ondersteuning). Twee mogelijkheden – en
+eq3_max heeft een **radiomodule** nodig (868 MHz, MAX!-ondersteuning). Twee mogelijkheden – en
 vanaf 0.13.0 een derde om zelf te bouwen: [ESP32 + CC1101](#esp32-cc1101-zelfbouw-vanaf-0130).
 
 | | nanoCUL | MAX! Cube met a-culfw |
@@ -11,9 +11,9 @@ vanaf 0.13.0 een derde om zelf te bouwen: [ESP32 + CC1101](#esp32-cc1101-zelfbou
 | Zendbudget (1 %) | eq3_max remt af tot 36 s per uur (standaard); culfw met budgetcontrole weigert daarnaast zelf (`LOVF`) | a-culfw handhaaft het zelf (`LOVF`) |
 | Status | beproefd in continu bedrijf | in gebruik in twee verdere installaties met geflashte Cubes |
 
-!!! info "Beide zijn uitwisselbaar – en te combineren"
+!!! info "Alle zijn uitwisselbaar – en te combineren"
     De apparaten onthouden niet de radiomodule maar het **centrale-adres**, en
-    eq3_max stelt dat bij het starten in (`Za<address>`). Wisselen nanoCUL ↔ Cube: opties →
+    eq3_max stelt dat bij het starten in (`Za<address>`). Wisselen nanoCUL ↔ Cube ↔ ESP32: opties →
     ‘Verbinding wijzigen’, niets hoeft opnieuw te worden ingeleerd. Meerdere tegelijk, bijv. één per verdieping:
     zie [Meerdere radiomodules](../handbuch/funkmodule.md).
 
@@ -95,8 +95,8 @@ Valt de verbinding weg, dan merkt eq3_max dat na ongeveer 90 s en maakt opnieuw 
 minuten verschijnt de reparatiemelding ‘CUL niet bereikbaar’. Ontvangt de Cube niets
 meer, dan helpt alleen een herstart van de Cube – opnieuw verbinden reset zijn radiomodule niet.
 
-Een Cube met **originele firmware** werkt niet; die spreekt een eigen protocol, daarvoor
-is er de HA-integratie `maxcube`.
+Een Cube met **originele firmware** wordt eerst uitgelezen en daarna geflasht; de apparaten
+blijven daarbij ingeleerd: [Vanaf de MAX! Cube](../umstieg/cube.md).
 
 ## ESP32 + CC1101 (zelfbouw, vanaf 0.13.0)
 

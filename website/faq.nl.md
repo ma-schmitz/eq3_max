@@ -17,7 +17,8 @@
     wandthermostaat 0x40, schakelaar 0x50), heeft een bevestiging nodig. Tot en met 0.6.x gaf de culfw
     die zelf (`Za<address>`). Sinds 0.7.0 bevestigt bij een USB-hoofdmodule de integratie,
     precies één keer en via de module die het bericht als eerste afleverde;
-    bij een netwerk-hoofdmodule doet de firmware dat nog steeds. Waarom: zie
+    bij een netwerk-hoofdmodule doet de firmware dat nog steeds. Een ESP32 met CC1101 als
+    hoofdmodule (vanaf 0.13.0) bevestigt daarnaast voor de virtuele apparaten. Waarom: zie
     [Meerdere radiomodules](handbuch/funkmodule.md). 0x60/0x70 zijn broadcasts en worden
     niet bevestigd.
 
@@ -44,7 +45,8 @@
     blauwdruk ‘Advanced Heating Control’ helpt de optie *Legacy restore*.
 
 ??? question "Werkt dit ook met een geflashte MAX! Cube?"
-    Ja. Geflasht met a-culfw is de Cube naast de nanoCUL de tweede mogelijke radiomodule,
+    Ja. Geflasht met a-culfw is de Cube een van de mogelijke radiomodules (naast de nanoCUL en
+    een ESP32 met CC1101),
     via het netwerk (poort 2323) of via USB; geflashte Cubes draaien in twee verdere
     installaties. Een Cube met originele firmware wordt eerst uitgelezen en geflasht, de
     apparaten blijven daarbij ingeleerd: [Vanaf de MAX! Cube](umstieg/cube.md). Details over de
@@ -60,7 +62,7 @@
     dan wordt het tot drie keer herhaald. Wordt het apparaat tegelijk bediend (wandthermostaat,
     schakelaar), dan kunnen radiotelegrammen elkaar overlappen.
 
-??? question "Kan ik meerdere sticks of Cubes tegelijk gebruiken?"
+??? question "Kan ik meerdere radiomodules tegelijk gebruiken?"
     Ja, allemaal met hetzelfde centrale-adres. Elk apparaat zendt via de module waaraan het is
     toegewezen; omschakelen werkt zonder opnieuw in te leren. Zie
     [Meerdere radiomodules](handbuch/funkmodule.md).

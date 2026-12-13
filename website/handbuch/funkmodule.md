@@ -2,7 +2,7 @@
 
 
 If one radio module does not cover the whole house, add more, e.g. one per floor.
-USB sticks and flashed Cubes (network) can be mixed.
+USB sticks, flashed Cubes and ESP32 radio modules (both network) can be mixed.
 
 !!! abstract "How it works – like the interfaces in Homegear"
 
@@ -77,6 +77,9 @@ then send through the main module again. If only the main module is left, the
       modules do not acknowledge; a device heard only by an additional module then gets no
       acknowledgement for its own reports. So the main module should reach the contacts,
       buttons and wall thermostats.
+    - **Main module ESP32 with CC1101 (from 0.13.0):** acknowledges by itself like Cube and CUN,
+      and also for the virtual devices. eq3_max sends the table for this after every connect (up
+      to 32 virtual devices). An ESP as an additional module does not acknowledge.
 
     Software cannot guarantee a fixed latency: if Home Assistant is busy with something else
     at that moment (startup, slow hardware, a blocking integration), the acknowledgement

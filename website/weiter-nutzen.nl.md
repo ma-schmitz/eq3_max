@@ -25,7 +25,7 @@ De apparaten zelf hebben dus geen houdbaarheidsdatum. Wat ontbreekt, is een cent
 | een MAX! Cube met originele firmware en bent tevreden | ingebouwde integratie "MAX! Cube" (`maxcube`): alleen instellen via YAML, geen apparaatconfiguratie, geen inleren in HA, in HA als "legacy" ingedeeld | nee |
 | een MAX! Cube en wilt alles in Home Assistant | [Vanaf de MAX! Cube](umstieg/cube.md): de Cube wordt uitgelezen, met a-culfw geflasht en dient daarna eq3_max als radiomodule | nee |
 | Homegear of FHEM | [Vanaf Homegear](umstieg/homegear.md) of [vanaf FHEM](umstieg/fhem.md) | nee |
-| alleen apparaten, geen centrale (of een defecte Cube) | een [CUL-stick](loslegen/hardware.md) aanschaffen en de apparaten in eq3_max [inleren](handbuch/anlernen.md) | ja |
+| alleen apparaten, geen centrale (of een defecte Cube) | een [CUL-stick](loslegen/hardware.md) aanschaffen of een [ESP32-radiomodule bouwen](loslegen/esp32-funkmodul.md) en de apparaten in eq3_max [inleren](handbuch/anlernen.md) | ja |
 
 Welke functies elke weg biedt, staat in de [vergelijking](vergleich.md).
 
@@ -35,7 +35,7 @@ Welke functies elke weg biedt, staat in de [vergelijking](vergleich.md).
     Waarschijnlijk niet. De app liep via de cloud van eQ-3, en die is sinds juli 2023 uitgeschakeld. De Cube blijft lokaal regelen en Home Assistant kan hem aanspreken, met de originele firmware via de ingebouwde integratie of geflasht via eq3_max.
 
 ??? question "Mijn Cube is defect. Moet ik alles opnieuw inleren?"
-    De apparaten onthouden het radioadres van hun centrale. Is de Cube nog uit te lezen, dan neemt de [overstap vanaf de Cube](umstieg/cube.md) dat adres mee en hoeft niets opnieuw ingeleerd te worden. Lukt uitlezen helemaal niet meer, dan is het adres verloren: zet de apparaten terug naar de fabrieksinstellingen en leer ze in eq3_max in. Een nanoCUL aan een USB-poort van de HA-box vervangt de Cube.
+    De apparaten onthouden het radioadres van hun centrale. Is de Cube nog uit te lezen, dan neemt de [overstap vanaf de Cube](umstieg/cube.md) dat adres mee en hoeft niets opnieuw ingeleerd te worden. Lukt uitlezen helemaal niet meer, dan is het adres verloren: zet de apparaten terug naar de fabrieksinstellingen en leer ze in eq3_max in. Een nanoCUL aan een USB-poort van de HA-box of een ESP32 met CC1101 vervangt de Cube.
 
 ??? question "Loont dat nog, of kan ik beter naar Homematic IP overstappen?"
     Werkende MAX!-apparaten weggooien is duur en onnodig. Met eq3_max draaien ze lokaal, zonder cloud en zonder extra dienst, met weekprogramma's, koppelingen en apparaatconfiguratie vanuit Home Assistant. Wie later toch naar Homematic IP gaat, kan beide naast elkaar in Home Assistant gebruiken en kamer voor kamer vervangen.

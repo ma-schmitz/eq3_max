@@ -2,7 +2,7 @@
 
 
 Dekt één radiomodule niet het hele huis, voeg er dan meer toe, bijv. één per verdieping.
-USB-sticks en geflashte Cubes (netwerk) kunnen worden gemengd.
+USB-sticks, geflashte Cubes en ESP32-radiomodules (beide netwerk) kunnen worden gemengd.
 
 !!! abstract "Hoe het werkt – zoals de interfaces in Homegear"
 
@@ -77,6 +77,9 @@ zenden dan weer via de hoofdmodule. Blijft alleen de hoofdmodule over, dan verdw
       modules bevestigen niet; een apparaat dat alleen door een extra module wordt gehoord, krijgt dan geen
       bevestiging voor zijn eigen meldingen. De hoofdmodule moet dus de contacten,
       schakelaars en wandthermostaten bereiken.
+    - **Hoofdmodule ESP32 met CC1101 (vanaf 0.13.0):** bevestigt net als Cube en CUN zelf, en
+      daarnaast voor de virtuele apparaten. De tabel daarvoor stuurt eq3_max na elke
+      verbindingsopbouw (tot 32 virtuele apparaten). Een ESP als extra module bevestigt niet.
 
     Software kan geen vaste latentie garanderen: is Home Assistant op dat moment met iets anders
     bezig (opstarten, trage hardware, een blokkerende integratie), dan komt de bevestiging

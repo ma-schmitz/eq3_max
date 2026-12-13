@@ -14,7 +14,13 @@ Ersetzt Homegear und die legacy `homematic`-Integration.
 ![Rundgang: Seite „eQ-3 MAX!“, Empfangsübersicht, Thermostatkarte, Wochenprogramm](website/assets/tour-de.gif)
 
 > [!IMPORTANT]
-> **Neu in 0.12.0: Umstieg vom MAX! Cube – ohne ein Gerät neu anzulernen.**
+> **Neu in 0.13.0: ESP32 mit CC1101 als Funkmodul.**
+> Ein selbstgebautes Funkmodul mit der ESPHome-Komponente `eq3_max_radio` ersetzt Stick oder Cube
+> und hängt per WLAN am Netz. Als Hauptmodul quittiert es auch für die virtuellen Geräte – damit
+> geht der virtuelle Wandthermostat auch über WLAN.
+> [ESP32-Funkmodul bauen](https://ma-schmitz.github.io/eq3_max/de/loslegen/esp32-funkmodul/)
+>
+> **Seit 0.12.0: Umstieg vom MAX! Cube – ohne ein Gerät neu anzulernen.**
 > `tools/cube_export.py` liest Geräte, Räume, Konfiguration und Wochenprogramme aus dem Cube mit
 > eQ-3-Firmware, der **Cube-Assistent** (`tools/cube_flash.py`) flasht ihn im Browser mit a-culfw,
 > und eq3_max übernimmt alles mit derselben Funkadresse – samt Entity-IDs der Integration
@@ -22,7 +28,7 @@ Ersetzt Homegear und die legacy `homematic`-Integration.
 > [Vom MAX! Cube](https://ma-schmitz.github.io/eq3_max/de/umstieg/cube/) ·
 > [MAX! Cube flashen](https://ma-schmitz.github.io/eq3_max/de/loslegen/cube-flashen/)
 
-Außerdem neu: Sensor **Wärmebedarf** mit fertigen [Blaupausen](https://ma-schmitz.github.io/eq3_max/de/handbuch/blaupausen/),
+Außerdem seit 0.12.0: Sensor **Wärmebedarf** mit fertigen [Blaupausen](https://ma-schmitz.github.io/eq3_max/de/handbuch/blaupausen/),
 **Empfangsübersicht** auf der Seite, alles auf **Niederländisch** –
 [alles Neue](https://ma-schmitz.github.io/eq3_max/de/neu/).
 
@@ -53,11 +59,11 @@ Handbuch und FAQ. Quelle im Ordner `website/` (Material for MkDocs, lokal:
 - Ist-Temperatur der Heizkörper in frei wählbarem Abstand abfragen (für Verlaufskurven)
 - Verknüpfungen zwischen Geräten anlegen und lösen (Fensterkontakt, Taster, Wand- und Heizkörperthermostat)
 - Virtuelle Geräte: Home Assistant spielt gegenüber den Thermostaten einen Fensterkontakt oder ein Wandthermostat, gespeist aus einer beliebigen Entität
-- CUL per USB oder im Netzwerk (CUN, geflashter Cube), Wechsel in den Optionen
+- CUL per USB oder im Netzwerk (CUN, geflashter Cube, ESP32 mit CC1101), Wechsel in den Optionen
 - Mehrere Funkmodule mit einer Zentralen-Adresse (z. B. eins pro Etage); Geräte ohne
   Neuanlernen einem anderen Modul zuordnen
 - Seite „eQ-3 MAX!“ in der Seitenleiste: Überblick, Verknüpfungen und Gerätekonfiguration
-- Deutsch und Englisch: Namen, Meldungen, Dialoge und die Seite folgen der Sprache von Home Assistant
+- Deutsch, Englisch und Niederländisch: Namen, Meldungen, Dialoge und die Seite folgen der Sprache von Home Assistant
 
 ## Thermostatkarte
 
@@ -98,7 +104,9 @@ Der erste Einrichtungsschritt fragt nach der Anbindung:
   selbst unter „Entdeckt“.
 - **Netzwerk: Adresse eingeben (CUN, geflashter Cube, ESP32)**: Host und Port (Standard 2323). a-culfw auf
   einem CUN oder einem mit a-culfw geflashten MAX! Cube spricht dort dasselbe
-  Textprotokoll wie der Stick. Vor dem Weiter wird `V` gesendet; ohne Antwort
+  Textprotokoll wie der Stick, ebenso ein ESP32 mit CC1101 und der ESPHome-Komponente
+  `eq3_max_radio` ([ESP32-Funkmodul bauen](https://ma-schmitz.github.io/eq3_max/de/loslegen/esp32-funkmodul/)).
+  Vor dem Weiter wird `V` gesendet; ohne Antwort
   „V …“ binnen 5 s erscheint „Dort antwortet keine culfw“.
 
 Danach geht es wie gewohnt mit Zentralen-Adresse und Geräteübernahme weiter. Die
@@ -275,8 +283,8 @@ verknüpft, nicht nur mit den Thermostaten; fehlt das, zeigt die Seite einen Hin
 
 - **Sendezeit.** Jede Funknachricht (ein „Telegramm“) kostet Sendezeit. Ein virtuelles
   Wandthermostat braucht etwa 13 s je Stunde (von 36 s je Stunde und Funkmodul; mit der
-  Option „Sendezeit auf 36 s begrenzen“ bleiben 10 s für Befehle frei, ohne sie entscheidet
-  das Funkmodul selbst). Richtwert: **zwei virtuelle Wandthermostate je Funkmodul.** Ohne
+  Option „Sendezeit auf 36 s pro Stunde begrenzen“ bleiben 10 s für Befehle frei, ohne sie entscheidet
+  das Funkmodul selbst). Richtwert: **ein Funkmodul genügt für drei virtuelle Wandthermostate, bequem für zwei.** Ohne
   gemeinsame Gruppe am gemeinsamen Funkmodul geht die Temperatur an jedes Thermostat einzeln
   (etwa 13 s je Stunde und Thermostat; bei mehr als einem Thermostat regeln sie zeitweise
   nach ihrem eigenen Fühler); die Seite zeigt dann einen Hinweis und bietet „Für den Raum
@@ -401,7 +409,7 @@ neu starten und die Integration „eQ-3 MAX!“ hinzufügen.
 Von Hand: `custom_components/eq3_max` nach `/config/custom_components/` kopieren, Home Assistant
 neu starten, Integration „eQ-3 MAX!“ hinzufügen.
 
-Umstieg von Homegear: siehe `website/umstieg/`.
+Umstieg von Homegear, FHEM oder dem Cube: siehe `website/umstieg/`.
 
 ## Entwicklung
 

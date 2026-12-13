@@ -66,7 +66,7 @@ de map (anders: `--work <map>`; bossac op een ongebruikelijke plek: `--bossac <p
 7. **Controleren** – Cube aan het netwerk; de assistent zoekt hem (MAC `00:80:41…`) en vraagt
    de versie op poort 2323 op.
 
-Daarna eq3_max instellen zoals beschreven in [Vanaf de MAX! Cube](../umstieg/cube.md).
+Daarna eq3_max instellen zoals beschreven in [Vanaf de MAX! Cube](../umstieg/cube.md#3-overstappen).
 
 ## Met de hand
 

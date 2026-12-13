@@ -1,6 +1,6 @@
 # Hardware
 
-eq3_max braucht ein **Funkmodul mit culfw** (868 MHz, MAX!-Unterstützung). Zwei Wege – und ab 0.13.0
+eq3_max braucht ein **Funkmodul** (868 MHz, MAX!-Unterstützung). Zwei Wege – und ab 0.13.0
 einen dritten zum Selbstbauen: [ESP32 + CC1101](#esp32-cc1101-selbstbau-ab-0130).
 
 | | nanoCUL | MAX! Cube mit a-culfw |
@@ -11,9 +11,9 @@ einen dritten zum Selbstbauen: [ESP32 + CC1101](#esp32-cc1101-selbstbau-ab-0130)
 | Funkbudget (1 %) | eq3_max bremst auf 36 s pro Stunde (Standard); culfw mit Budgetprüfung lehnt zusätzlich selbst ab (`LOVF`) | a-culfw hält es selbst ein (`LOVF`) |
 | Stand | im Dauerbetrieb erprobt | in zwei weiteren Installationen mit geflashten Cubes im Einsatz |
 
-!!! info "Beide sind austauschbar – und mischbar"
+!!! info "Alle sind austauschbar – und mischbar"
     Die Geräte merken sich nicht das Funkmodul, sondern die **Zentralen-Adresse**, und die
-    setzt eq3_max beim Start (`Za<Adresse>`). Wechsel nanoCUL ↔ Cube: Optionen →
+    setzt eq3_max beim Start (`Za<Adresse>`). Wechsel nanoCUL ↔ Cube ↔ ESP32: Optionen →
     „Verbindung ändern“, nichts neu anlernen. Mehrere gleichzeitig, z. B. eins pro Etage:
     siehe [Mehrere Funkmodule](../handbuch/funkmodule.md).
 
@@ -94,8 +94,8 @@ Fällt die Verbindung weg, merkt eq3_max das nach etwa 90 s und verbindet neu; n
 Minuten erscheint die Reparaturmeldung „CUL nicht erreichbar“. Empfängt der Cube nichts
 mehr, hilft nur ein Neustart des Cubes – ein Neuverbinden setzt sein Funkmodul nicht zurück.
 
-Ein Cube mit **Original-Firmware** geht nicht; er spricht ein eigenes Protokoll, dafür gibt
-es die HA-Integration `maxcube`.
+Ein Cube mit **Original-Firmware** wird zuerst ausgelesen und dann geflasht; die Geräte bleiben
+dabei angelernt: [Umstieg vom Cube](../umstieg/cube.md).
 
 ## ESP32 + CC1101 (Selbstbau, ab 0.13.0)
 

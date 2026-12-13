@@ -1,6 +1,6 @@
 # Hardware
 
-eq3_max needs a **radio module with culfw** (868 MHz, MAX! support). Two options – and from 0.13.0 a
+eq3_max needs a **radio module** (868 MHz, MAX! support). Two options – and from 0.13.0 a
 third one to build yourself: [ESP32 + CC1101](#esp32-cc1101-build-your-own-from-0130).
 
 | | nanoCUL | MAX! Cube with a-culfw |
@@ -11,9 +11,9 @@ third one to build yourself: [ESP32 + CC1101](#esp32-cc1101-build-your-own-from-
 | Radio budget (1 %) | eq3_max throttles to 36 s per hour (default); culfw with budget check additionally refuses by itself (`LOVF`) | a-culfw enforces it itself (`LOVF`) |
 | Status | proven in continuous operation | in use in two further installations with flashed Cubes |
 
-!!! info "Both are interchangeable – and can be mixed"
+!!! info "All are interchangeable – and can be mixed"
     The devices do not remember the radio module but the **central address**, and
-    eq3_max sets it at startup (`Za<address>`). Switching nanoCUL ↔ Cube: options →
+    eq3_max sets it at startup (`Za<address>`). Switching nanoCUL ↔ Cube ↔ ESP32: options →
     "Change connection", nothing needs to be paired again. Several at once, e.g. one per floor:
     see [Multiple radio modules](../handbuch/funkmodule.md).
 
@@ -95,8 +95,8 @@ If the connection drops, eq3_max notices after about 90 s and reconnects; after 
 minutes the repair issue "CUL not reachable" appears. If the Cube no longer receives
 anything, only restarting the Cube helps – reconnecting does not reset its radio module.
 
-A Cube with **original firmware** does not work; it speaks a protocol of its own, for that
-there is the HA integration `maxcube`.
+A Cube with **original firmware** is first read out and then flashed; the devices stay
+paired: [Moving from the Cube](../umstieg/cube.md).
 
 ## ESP32 + CC1101 (build your own, from 0.13.0)
 

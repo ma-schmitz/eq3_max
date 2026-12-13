@@ -4,10 +4,10 @@ Dagelijks gebruik van de integratie ‘eQ-3 MAX!’.
 
 
 eq3_max verbindt Home Assistant via de radio (868 MHz) rechtstreeks met eQ-3 MAX!-apparaten, via een
-CUL-stick of een geflashte Cube — zonder Homegear en zonder de Cube-software.
+CUL-stick, een geflashte Cube of een ESP32 met CC1101 — zonder Homegear en zonder de Cube-software.
 
 ```
-Thermostats, window contacts, buttons  ⇄  radio 868 MHz  ⇄  radio module (USB/LAN)  ⇄  eq3_max in HA
+Thermostaten, raamcontacten, schakelaars  ⇄  radio 868 MHz  ⇄  radiomodule (USB/LAN/wifi)  ⇄  eq3_max in HA
 ```
 
 Ondersteunde apparaten:

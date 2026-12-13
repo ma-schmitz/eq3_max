@@ -46,10 +46,10 @@
   {% set de = config.theme.language == "de" %}
   {% set nl = config.theme.language == "nl" %}
 
-  {#- Neu in 0.12.0: Cube-Umstieg groß, die anderen Neuheiten darunter. -#}
+  {#- Seit 0.12.0: Cube-Umstieg groß, die Neuheiten (ESP32 aus 0.13.0 zuerst) darunter. -#}
   {% set T = {
     "de": {
-      "tag": "Neu in 0.12.0", "test": "Am echten Cube erprobt",
+      "tag": "Seit 0.12.0", "test": "Am echten Cube erprobt",
       "h": "Dein MAX! Cube wird zum Funkmodul – kein Gerät muss neu angelernt werden",
       "p": "Bisher hieß der Abschied von der eQ-3-Software: jedes Thermostat neu anlernen, jede Automation neu bauen. Jetzt nicht mehr. eq3_max liest den Cube aus, der Cube-Assistent flasht ihn im Browser, und Home Assistant übernimmt alles – mit derselben Funkadresse.",
       "s1h": "Auslesen", "s1p": "Geräte, Räume, Konfiguration und Wochenprogramme aus dem Cube – solange er noch die eQ-3-Firmware hat.",
@@ -58,13 +58,14 @@
       "b1": "Zur Umstiegsanleitung", "b2": "Cube-Assistent",
       "note": "Gebaut nach dem dokumentierten Cube-Protokoll und der a-culfw-Anleitung; der erste Umzug von einem echten Cube (10 Geräte) hat geklappt. Wer einen Original-Cube hat: Rückmeldungen in den Diskussionen helfen allen.",
       "more": "Außerdem neu",
-      "m": [["🔥", "Wärmebedarf", "Ein Sensor zeigt, wie stark das Haus Wärme braucht – Kessel, Pelletofen oder Wärmepumpe danach schalten.", "handbuch/blaupausen/"],
+      "m": [["📡", "ESP32 mit CC1101", "Ein selbstgebautes Funkmodul per WLAN (0.13.0). Als Hauptmodul geht damit auch der virtuelle Wandthermostat.", "loslegen/esp32-funkmodul/"],
+            ["🔥", "Wärmebedarf", "Ein Sensor zeigt, wie stark das Haus Wärme braucht – Kessel, Pelletofen oder Wärmepumpe danach schalten.", "handbuch/blaupausen/"],
             ["🧩", "Blaupausen", "Wärmeerzeuger nach Bedarf, Absenken bei Abwesenheit, Urlaub – mit einem Klick importiert.", "handbuch/blaupausen/"],
             ["📶", "Empfangsübersicht", "Welche Geräte schlecht empfangen werden und welches Funkmodul sie besser hört.", "handbuch/seite/"],
             ["🇳🇱", "Nederlands", "Oberfläche, Karte, Meldungen und die ganze Dokumentation auf Niederländisch.", "neu/"]],
     },
     "nl": {
-      "tag": "Nieuw in 0.12.0", "test": "Getest op een echte Cube",
+      "tag": "Sinds 0.12.0", "test": "Getest op een echte Cube",
       "h": "Je MAX! Cube wordt een radiomodule – geen enkel apparaat hoeft opnieuw te worden ingeleerd",
       "p": "Afscheid nemen van de eQ-3-software betekende tot nu toe: elke thermostaat opnieuw inleren, elke automatisering opnieuw bouwen. Nu niet meer. eq3_max leest de Cube uit, de Cube-assistent flasht hem in de browser, en Home Assistant neemt alles over – met hetzelfde radioadres.",
       "s1h": "Uitlezen", "s1p": "Apparaten, kamers, configuratie en weekprogramma's uit de Cube – zolang hij nog de eQ-3-firmware heeft.",
@@ -73,13 +74,14 @@
       "b1": "Naar de overstaphandleiding", "b2": "Cube-assistent",
       "note": "Gebouwd volgens het gedocumenteerde Cube-protocol en de a-culfw-handleiding; de eerste overstap vanaf een echte Cube (10 apparaten) is gelukt. Heb je een originele Cube? Reacties in de discussies helpen iedereen.",
       "more": "Ook nieuw",
-      "m": [["🔥", "Warmtevraag", "Een sensor toont hoeveel warmte het huis nodig heeft – ketel, pelletkachel of warmtepomp daarop schakelen.", "handbuch/blaupausen/"],
+      "m": [["📡", "ESP32 met CC1101", "Een zelfgebouwde radiomodule via wifi (0.13.0). Als hoofdmodule werkt daarmee ook de virtuele wandthermostaat.", "loslegen/esp32-funkmodul/"],
+            ["🔥", "Warmtevraag", "Een sensor toont hoeveel warmte het huis nodig heeft – ketel, pelletkachel of warmtepomp daarop schakelen.", "handbuch/blaupausen/"],
             ["🧩", "Blauwdrukken", "Warmtebron op vraag, verlagen bij afwezigheid, vakantie – met één klik geïmporteerd.", "handbuch/blaupausen/"],
             ["📶", "Ontvangstoverzicht", "Welke apparaten slecht worden ontvangen en welke radiomodule ze beter hoort.", "handbuch/seite/"],
             ["🇳🇱", "Nederlands", "Interface, kaart, meldingen en de hele documentatie in het Nederlands.", "neu/"]],
     },
     "en": {
-      "tag": "New in 0.12.0", "test": "Tested on a real Cube",
+      "tag": "Since 0.12.0", "test": "Tested on a real Cube",
       "h": "Your MAX! Cube becomes a radio module – no device has to be paired again",
       "p": "Until now, leaving the eQ-3 software meant pairing every thermostat again and rebuilding every automation. Not any more. eq3_max reads the Cube, the Cube assistant flashes it in the browser, and Home Assistant takes over everything – with the same radio address.",
       "s1h": "Read out", "s1p": "Devices, rooms, configuration and week programs from the Cube – while it still runs the eQ-3 firmware.",
@@ -88,7 +90,8 @@
       "b1": "Read the migration guide", "b2": "Cube assistant",
       "note": "Built after the documented Cube protocol and the a-culfw guide; the first move from a real Cube (10 devices) worked. Got an original Cube? Reports in the discussions help everybody.",
       "more": "Also new",
-      "m": [["🔥", "Heat demand", "A sensor shows how much heat the house needs – switch boiler, pellet stove or heat pump by it.", "handbuch/blaupausen/"],
+      "m": [["📡", "ESP32 with CC1101", "A home-built radio module over Wi-Fi (0.13.0). As main module it also makes the virtual wall thermostat work.", "loslegen/esp32-funkmodul/"],
+            ["🔥", "Heat demand", "A sensor shows how much heat the house needs – switch boiler, pellet stove or heat pump by it.", "handbuch/blaupausen/"],
             ["🧩", "Blueprints", "Heat source on demand, setback while away, vacation – imported with one click.", "handbuch/blaupausen/"],
             ["📶", "Reception overview", "Which devices are received poorly and which radio module hears them better.", "handbuch/seite/"],
             ["🇳🇱", "Nederlands", "Interface, card, messages and the whole documentation in Dutch.", "neu/"]],
@@ -128,7 +131,7 @@
       <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Umstieg ohne Neuanlernen</h3>
         <p>Kopplungen, Entity-IDs, Verlauf, Konfiguration und Verknüpfungen aus Homegear übernehmen.</p></div>
       <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Mehrere Funkmodule</h3>
-        <p>Ein Stick oder Cube pro Etage. Geräte wechseln das Modul per Klick – am Gerät passiert nichts.</p></div>
+        <p>Ein Funkmodul pro Etage – Stick, Cube oder ESP32. Geräte wechseln das Modul per Klick – am Gerät passiert nichts.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Verknüpfungen</h3>
         <p>Fensterkontakt, Wandthermostat und Taster mit Thermostaten koppeln, direkt aus der Oberfläche.</p></div>
       <div class="e3-card"><div class="e3-card__icon">⚙️</div><h3>Gerätekonfiguration</h3>
@@ -162,10 +165,10 @@
 
   <div class="e3-section">
     <h2>So hängt es zusammen</h2>
-    <p>eq3_max spricht selbst MAX!-Funk. Dazwischen braucht es nur ein Funkmodul mit culfw.</p>
+    <p>eq3_max spricht selbst MAX!-Funk. Dazwischen braucht es nur ein Funkmodul.</p>
     <div class="e3-flow">
       <span class="box">Thermostate · Fensterkontakte · Taster</span><span class="arrow">⇄ 868&nbsp;MHz ⇄</span>
-      <span class="box">nanoCUL (USB) oder Cube mit a-culfw (LAN)</span><span class="arrow">⇄</span>
+      <span class="box">nanoCUL (USB), Cube mit a-culfw (LAN) oder ESP32 + CC1101 (WLAN)</span><span class="arrow">⇄</span>
       <span class="box">eq3_max in Home Assistant</span>
     </div>
   </div>
@@ -188,7 +191,7 @@
       <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Overstappen zonder opnieuw inleren</h3>
         <p>Het centrale-adres, entiteits-ID's, geschiedenis, configuratie en koppelingen uit Homegear overnemen.</p></div>
       <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Meerdere radiomodules</h3>
-        <p>Eén stick of Cube per verdieping. Apparaten wisselen met één klik van module – op het apparaat verandert niets.</p></div>
+        <p>Eén radiomodule per verdieping – stick, Cube of ESP32. Apparaten wisselen met één klik van module – op het apparaat verandert niets.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Koppelingen</h3>
         <p>Raamcontacten, wandthermostaten en schakelaars met thermostaten koppelen, rechtstreeks vanuit de interface.</p></div>
       <div class="e3-card"><div class="e3-card__icon">⚙️</div><h3>Apparaatconfiguratie</h3>
@@ -222,10 +225,10 @@
 
   <div class="e3-section">
     <h2>Zo hangt het samen</h2>
-    <p>eq3_max spreekt zelf MAX!-radio. Daartussen is alleen een radiomodule met culfw nodig.</p>
+    <p>eq3_max spreekt zelf MAX!-radio. Daartussen is alleen een radiomodule nodig.</p>
     <div class="e3-flow">
       <span class="box">Thermostaten · raamcontacten · schakelaars</span><span class="arrow">⇄ 868&nbsp;MHz ⇄</span>
-      <span class="box">nanoCUL (USB) of Cube met a-culfw (LAN)</span><span class="arrow">⇄</span>
+      <span class="box">nanoCUL (USB), Cube met a-culfw (LAN) of ESP32 + CC1101 (wifi)</span><span class="arrow">⇄</span>
       <span class="box">eq3_max in Home Assistant</span>
     </div>
   </div>
@@ -248,7 +251,7 @@
       <div class="e3-card"><div class="e3-card__icon">♻️</div><h3>Migrate without re-pairing</h3>
         <p>Take over pairings, entity IDs, history, configuration and links from Homegear.</p></div>
       <div class="e3-card"><div class="e3-card__icon">📡</div><h3>Multiple radio modules</h3>
-        <p>One stick or Cube per floor. Devices switch modules with a click – nothing happens on the device.</p></div>
+        <p>One radio module per floor – stick, Cube or ESP32. Devices switch modules with a click – nothing happens on the device.</p></div>
       <div class="e3-card"><div class="e3-card__icon">🔗</div><h3>Links</h3>
         <p>Link window contacts, wall thermostats and buttons with thermostats, right from the UI.</p></div>
       <div class="e3-card"><div class="e3-card__icon">⚙️</div><h3>Device configuration</h3>
@@ -282,10 +285,10 @@
 
   <div class="e3-section">
     <h2>How it fits together</h2>
-    <p>eq3_max speaks MAX! radio itself. All it needs in between is a radio module running culfw.</p>
+    <p>eq3_max speaks MAX! radio itself. All it needs in between is a radio module.</p>
     <div class="e3-flow">
       <span class="box">Thermostats · window contacts · buttons</span><span class="arrow">⇄ 868&nbsp;MHz ⇄</span>
-      <span class="box">nanoCUL (USB) or Cube with a-culfw (LAN)</span><span class="arrow">⇄</span>
+      <span class="box">nanoCUL (USB), Cube with a-culfw (LAN) or ESP32 + CC1101 (Wi-Fi)</span><span class="arrow">⇄</span>
       <span class="box">eq3_max in Home Assistant</span>
     </div>
   </div>

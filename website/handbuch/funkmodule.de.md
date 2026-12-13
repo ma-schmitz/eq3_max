@@ -2,7 +2,7 @@
 
 
 Reicht ein Funkmodul nicht durchs ganze Haus, kommen weitere dazu, z. B. einer pro Etage.
-USB-Sticks und geflashte Cubes (Netzwerk) lassen sich mischen.
+USB-Sticks, geflashte Cubes und ESP32-Funkmodule (beide Netzwerk) lassen sich mischen.
 
 !!! abstract "So funktioniert es – wie die Interfaces bei Homegear"
 
@@ -79,6 +79,9 @@ senden danach wieder über das Hauptmodul. Bleibt nur das Hauptmodul übrig, ver
       quittieren nicht; ein Gerät, das nur ein Zusatzmodul hört, bekommt dann auf seine
       eigenen Meldungen keine Quittung. Das Hauptmodul sollte die Kontakte, Taster und
       Wandthermostate also erreichen.
+    - **Hauptmodul ESP32 mit CC1101 (ab 0.13.0):** quittiert wie Cube und CUN selbst, zusätzlich
+      für die virtuellen Geräte. Die Tabelle dafür schickt eq3_max nach jedem Verbindungsaufbau
+      (bis zu 32 virtuelle Geräte). Ein ESP als Zusatzmodul quittiert nicht.
 
     Eine feste Laufzeit kann Software nicht zusichern: Ist Home Assistant in dem Moment
     mit anderem beschäftigt (Start, träge Hardware, blockierende Integration), kommt die

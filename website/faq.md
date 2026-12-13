@@ -17,7 +17,8 @@
     wall thermostat 0x40, button 0x50) needs an acknowledgement. Up to 0.6.x the culfw
     gave it itself (`Za<address>`). Since 0.7.0, with a USB main module the integration
     acknowledges, exactly once and through the module that delivered the message first;
-    with a network main module its firmware still does. Why: see
+    with a network main module its firmware still does. An ESP32 with CC1101 as main module
+    (from 0.13.0) also acknowledges for the virtual devices. Why: see
     [Multiple radio modules](handbuch/funkmodule.md). 0x60/0x70 are broadcasts and are
     not acknowledged.
 
@@ -44,7 +45,8 @@
     blueprint "Advanced Heating Control", the option *Legacy restore* helps.
 
 ??? question "Does this also work with a flashed MAX! Cube?"
-    Yes. Flashed with a-culfw, the Cube is the second possible radio module besides the nanoCUL,
+    Yes. Flashed with a-culfw, the Cube is one of the possible radio modules (besides the nanoCUL
+    and an ESP32 with CC1101),
     via network (port 2323) or via USB; flashed Cubes run in two further
     installations. A Cube with original firmware is read out and flashed first, and the devices
     stay paired: [Moving from the Cube](umstieg/cube.md). Details on the radio module:
@@ -60,7 +62,7 @@
     it is repeated up to three times. If the device is operated at the same time (wall thermostat,
     button), radio telegrams can overlap.
 
-??? question "Can I use several sticks or Cubes at the same time?"
+??? question "Can I use several radio modules at the same time?"
     Yes, all with the same central address. Every device sends through the module it is
     assigned to; switching works without re-pairing. See
     [Multiple radio modules](handbuch/funkmodule.md).

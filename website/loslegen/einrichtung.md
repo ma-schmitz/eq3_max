@@ -18,6 +18,10 @@ asks in turn:
     set up are not listed. A module in a different network (VLAN) or with a changed port
     is not found; for that there is manual entry.
 
+    An **ESP32 with CC1101** (ESPHome component `eq3_max_radio`, from 0.13.0) is found the
+    same way; it answers with `V 0.13.0 eq3_max_radio caps=zv`. Build guide:
+    [Building an ESP32 radio module](esp32-funkmodul.md).
+
     **Home Assistant also reports a flashed MAX! Cube by itself** under
     Settings → Devices & services → "Discovered" (it is recognised by its network address
     `00:80:41:…`). If there already is an eQ-3 MAX! entry, the Cube can be added to it
@@ -34,15 +38,16 @@ asks in turn:
 Six hex digits, default `C0FFEE`. MAX! devices remember the address of their central unit.
 
 !!! important "Keep the previous address when migrating"
-    If you come from Homegear or FHEM, enter **the same address** as before. Then no
+    If you come from Homegear, FHEM or the Cube, enter **the same address** as before. Then no
     device has to be paired again. How to find it is described under
-    [From Homegear](../umstieg/homegear.md#vorbereiten) or [From FHEM](../umstieg/fhem.md).
+    [From Homegear](../umstieg/homegear.md#vorbereiten), [From FHEM](../umstieg/fhem.md) or
+    [From the MAX! Cube](../umstieg/cube.md).
 
 ## 3. Import devices
 
 | Source | When |
 |---|---|
-| **JSON** | Export file from Homegear, FHEM (`tools/fhem_export.py`) or an earlier installation (recommended when migrating) |
+| **JSON** | Export file from Homegear, FHEM (`tools/fhem_export.py`), the MAX! Cube (`tools/cube_export.py`) or an earlier installation (recommended when migrating) |
 | **Homegear** | Query Homegear directly while it is still running |
 | **none** (`keine`) | New installation, devices are [paired](../handbuch/anlernen.md) afterwards |
 
@@ -54,9 +59,9 @@ Later under **Configure**:
 
 | Menu item | Content |
 |---|---|
-| "Settings" | Airtime brake (36 s per hour and module, on for new entries), away temperature (18.0 °C) and away duration (24 h), from 0.8.0 the permissions for users without admin rights |
+| "Settings" | Airtime brake (36 s per hour and module, on for new entries), away temperature (18.0 °C) and away duration (24 h), from 0.8.0 the permissions for users without admin rights, from 0.9.1 showing 4.5 and 30.5 °C as “Off” and “On” |
 | "Change connection" | USB ↔ network or a different port/host, without creating the integration again |
-| "Radio modules" | add and remove further sticks or Cubes, see [Multiple radio modules](../handbuch/funkmodule.md) |
+| "Radio modules" | add and remove further radio modules (stick, Cube, ESP32), see [Multiple radio modules](../handbuch/funkmodule.md) |
 
 A changed connection is checked with `V` as during setup and reloads the
 integration; the settings take effect without a restart.

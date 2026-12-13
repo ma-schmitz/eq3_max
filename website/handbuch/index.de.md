@@ -3,11 +3,11 @@
 Bedienung und Betrieb der Integration „eQ-3 MAX!“ im Alltag.
 
 
-eq3_max verbindet Home Assistant über einen CUL-Stick oder geflashten Cube direkt per Funk (868 MHz) mit
-eQ-3 MAX!-Geräten — ohne Homegear und ohne Cube-Software.
+eq3_max verbindet Home Assistant über einen CUL-Stick, einen geflashten Cube oder einen ESP32 mit CC1101
+direkt per Funk (868 MHz) mit eQ-3 MAX!-Geräten — ohne Homegear und ohne Cube-Software.
 
 ```
-Thermostate, Fensterkontakte, Taster  ⇄  Funk 868 MHz  ⇄  Funkmodul (USB/LAN)  ⇄  eq3_max in HA
+Thermostate, Fensterkontakte, Taster  ⇄  Funk 868 MHz  ⇄  Funkmodul (USB/LAN/WLAN)  ⇄  eq3_max in HA
 ```
 
 Unterstützte Geräte:

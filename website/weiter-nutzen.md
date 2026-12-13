@@ -25,7 +25,7 @@ So the devices themselves do not expire. What is missing is a maintained central
 | a MAX! Cube with original firmware and are happy with it | built-in integration "MAX! Cube" (`maxcube`): YAML setup only, no device configuration, no pairing in HA, rated "legacy" in HA | no |
 | a MAX! Cube and want everything in Home Assistant | [Moving from the Cube](umstieg/cube.md): the Cube is read out, flashed with a-culfw and then serves eq3_max as its radio module | no |
 | Homegear or FHEM | [Moving from Homegear](umstieg/homegear.md) or [from FHEM](umstieg/fhem.md) | no |
-| only devices, no central unit (or a broken Cube) | get a [CUL stick](loslegen/hardware.md) and [pair](handbuch/anlernen.md) the devices in eq3_max | yes |
+| only devices, no central unit (or a broken Cube) | get a [CUL stick](loslegen/hardware.md) or [build an ESP32 radio module](loslegen/esp32-funkmodul.md) and [pair](handbuch/anlernen.md) the devices in eq3_max | yes |
 
 The [comparison](vergleich.md) shows which features each way offers.
 
@@ -35,7 +35,7 @@ The [comparison](vergleich.md) shows which features each way offers.
     Probably not. The app ran through eQ-3's cloud, which was shut down in July 2023. The Cube keeps controlling locally and Home Assistant can talk to it, either with the original firmware through the built-in integration or flashed through eq3_max.
 
 ??? question "My Cube is broken. Do I have to pair everything again?"
-    The devices remember the radio address of their central unit. If the Cube can still be read, [moving from the Cube](umstieg/cube.md) takes this address along and nothing needs to be paired again. If it cannot be read at all, the address is lost: reset the devices and pair them in eq3_max. A nanoCUL on a USB port of the HA box replaces the Cube.
+    The devices remember the radio address of their central unit. If the Cube can still be read, [moving from the Cube](umstieg/cube.md) takes this address along and nothing needs to be paired again. If it cannot be read at all, the address is lost: reset the devices and pair them in eq3_max. A nanoCUL on a USB port of the HA box or an ESP32 with CC1101 replaces the Cube.
 
 ??? question "Is it still worth it, or should I switch to Homematic IP?"
     Throwing away working MAX! devices is expensive and unnecessary. With eq3_max they run locally, without a cloud or an extra service, with week programs, links and device configuration from Home Assistant. If you move to Homematic IP later anyway, you can run both side by side in Home Assistant and replace room by room.

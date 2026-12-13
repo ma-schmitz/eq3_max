@@ -18,6 +18,10 @@ vraagt achtereenvolgens:
     zijn ingesteld, staan er niet bij. Een module in een ander netwerk (VLAN) of met een gewijzigde poort
     wordt niet gevonden; daarvoor is er de handmatige invoer.
 
+    Ook een **ESP32 met CC1101** (ESPHome-component `eq3_max_radio`, vanaf 0.13.0) wordt zo
+    gevonden; hij antwoordt met `V 0.13.0 eq3_max_radio caps=zv`. Bouwhandleiding:
+    [ESP32-radiomodule bouwen](esp32-funkmodul.md).
+
     **Home Assistant meldt een geflashte MAX! Cube ook zelf** onder
     Instellingen → Apparaten & diensten → ‘Ontdekt’ (hij wordt herkend aan zijn netwerkadres
     `00:80:41:…`). Als er al een eQ-3 MAX!-item is, kan de Cube daar
@@ -34,15 +38,16 @@ vraagt achtereenvolgens:
 Zes hexadecimale cijfers, standaard `C0FFEE`. MAX!-apparaten onthouden het adres van hun centrale.
 
 !!! important "Bij het overstappen het oude adres behouden"
-    Kom je van Homegear of FHEM, voer dan **hetzelfde adres** in als voorheen. Dan hoeft geen
+    Kom je van Homegear, FHEM of de Cube, voer dan **hetzelfde adres** in als voorheen. Dan hoeft geen
     enkel apparaat opnieuw te worden ingeleerd. Hoe je het vindt, staat onder
-    [Vanuit Homegear](../umstieg/homegear.md#vorbereiten) of [Vanuit FHEM](../umstieg/fhem.md).
+    [Vanuit Homegear](../umstieg/homegear.md#vorbereiten), [Vanuit FHEM](../umstieg/fhem.md) of
+    [Vanaf de MAX! Cube](../umstieg/cube.md).
 
 ## 3. Apparaten importeren
 
 | Bron | Wanneer |
 |---|---|
-| **JSON** | Exportbestand uit Homegear, FHEM (`tools/fhem_export.py`) of een eerdere installatie (aanbevolen bij het overstappen) |
+| **JSON** | Exportbestand uit Homegear, FHEM (`tools/fhem_export.py`), de MAX! Cube (`tools/cube_export.py`) of een eerdere installatie (aanbevolen bij het overstappen) |
 | **Homegear** | Homegear rechtstreeks bevragen zolang het nog draait |
 | **geen** (`keine`) | Nieuwe installatie, apparaten worden daarna [ingeleerd](../handbuch/anlernen.md) |
 
@@ -54,9 +59,9 @@ Later onder **Configureren**:
 
 | Menu-item | Inhoud |
 |---|---|
-| ‘Instellingen’ | Zendtijdrem (36 s per uur en module, aan bij nieuwe items), afwezigheidstemperatuur (18,0 °C) en afwezigheidsduur (24 u), vanaf 0.8.0 de rechten voor gebruikers zonder beheerdersrechten |
+| ‘Instellingen’ | Zendtijdrem (36 s per uur en module, aan bij nieuwe items), afwezigheidstemperatuur (18,0 °C) en afwezigheidsduur (24 u), vanaf 0.8.0 de rechten voor gebruikers zonder beheerdersrechten, vanaf 0.9.1 het tonen van 4,5 en 30,5 °C als “Uit” en “Aan” |
 | ‘Verbinding wijzigen’ | USB ↔ netwerk of een andere poort/host, zonder de integratie opnieuw aan te maken |
-| ‘Radiomodules’ | extra sticks of Cubes toevoegen en verwijderen, zie [Meerdere radiomodules](../handbuch/funkmodule.md) |
+| ‘Radiomodules’ | extra radiomodules (stick, Cube, ESP32) toevoegen en verwijderen, zie [Meerdere radiomodules](../handbuch/funkmodule.md) |
 
 Een gewijzigde verbinding wordt net als bij het instellen met `V` gecontroleerd en laadt de
 integratie opnieuw; de instellingen werken zonder herstart.

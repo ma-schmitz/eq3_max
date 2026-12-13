@@ -114,6 +114,9 @@ The devices stay paired: the ESP also sends with eq3_max's central address.
   and refuses to send when it is empty (`LOVF`). Leave eq3_max's brake on.
 - **One connection:** the ESP accepts only one connection on port 2323; a new one displaces the old
   one, and eq3_max reconnects by itself.
+- **Virtual devices:** as main module the ESP acknowledges from a table that eq3_max sends after
+  every connect. It holds up to 32 virtual devices. As an additional module the ESP does not
+  acknowledge.
 - **Security:** like the Cube, port 2323 has no password. Run the ESP only in your home network.
 - **Licence:** the component is MIT like eq3_max. The built firmware contains ESPHome (GPL-3.0); for
   your own use that changes nothing.

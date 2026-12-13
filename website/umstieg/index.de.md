@@ -28,10 +28,12 @@ Unsicher, welcher Weg passt? Der [Vergleich](../vergleich.md) stellt eq3_max neb
 ## Voraussetzungen
 
 - Home Assistant **2026.8 oder neuer** (Logo im UI ab 2026.9).
-- Ein Funkmodul mit culfw, eins von beiden (Details unter [Hardware](../loslegen/hardware.md)):
-  - **nanoCUL** per USB an der HA-Box (erprobt), oder
+- Ein Funkmodul, eins von diesen (Details unter [Hardware](../loslegen/hardware.md)):
+  - **nanoCUL** per USB an der HA-Box (erprobt),
   - **MAX! Cube mit a-culfw** im Netzwerk (Port 2323) oder per USB (in weiteren
-    Installationen im Einsatz).
+    Installationen im Einsatz), oder
+  - **ESP32 mit CC1101** per WLAN (ab 0.13.0, zum Selbstbauen:
+    [ESP32-Funkmodul bauen](../loslegen/esp32-funkmodul.md)).
 
   Für den Umstieg ist es gleich, welches: Entscheidend ist die Zentralen-Adresse, nicht
   das Modul.

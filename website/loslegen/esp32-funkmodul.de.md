@@ -116,6 +116,9 @@ geben.
   und lehnt das Senden ab, wenn es leer ist (`LOVF`). Die Bremse in eq3_max bleibt an.
 - **Eine Verbindung:** Der ESP nimmt nur eine Verbindung auf Port 2323 an; eine neue verdrängt die
   alte, eq3_max verbindet danach von selbst neu.
+- **Virtuelle Geräte:** Als Hauptmodul quittiert der ESP aus einer Tabelle, die eq3_max nach jedem
+  Verbindungsaufbau schickt. Sie fasst bis zu 32 virtuelle Geräte. Als Zusatzmodul quittiert der
+  ESP nicht.
 - **Sicherheit:** Port 2323 hat – wie beim Cube – kein Passwort. Den ESP nur im Heimnetz betreiben.
 - **Lizenz:** Die Komponente steht unter MIT wie eq3_max. Die gebaute Firmware enthält ESPHome
   (GPL-3.0); für den eigenen Gebrauch ändert das nichts.

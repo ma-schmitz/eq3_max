@@ -14,7 +14,13 @@ Replaces Homegear and the legacy `homematic` integration.
 ![Tour: the "eQ-3 MAX!" panel, reception overview, thermostat card, week program](website/assets/tour-en.gif)
 
 > [!IMPORTANT]
-> **New in 0.12.0: move from the MAX! Cube – without pairing a single device again.**
+> **New in 0.13.0: ESP32 with CC1101 as radio module.**
+> A home-built radio module with the ESPHome component `eq3_max_radio` replaces stick or Cube and
+> connects over Wi-Fi. As main module it also acknowledges for the virtual devices – so the
+> virtual wall thermostat works over Wi-Fi too.
+> [Building an ESP32 radio module](https://ma-schmitz.github.io/eq3_max/loslegen/esp32-funkmodul/)
+>
+> **Since 0.12.0: move from the MAX! Cube – without pairing a single device again.**
 > `tools/cube_export.py` reads devices, rooms, configuration and week programs from the Cube with
 > eQ-3 firmware, the **Cube assistant** (`tools/cube_flash.py`) flashes it with a-culfw in the
 > browser, and eq3_max takes over everything with the same radio address – including the entity
@@ -22,7 +28,7 @@ Replaces Homegear and the legacy `homematic` integration.
 > [From the MAX! Cube](https://ma-schmitz.github.io/eq3_max/umstieg/cube/) ·
 > [Flashing the MAX! Cube](https://ma-schmitz.github.io/eq3_max/loslegen/cube-flashen/)
 
-Also new: **heat demand** sensor with ready-made [blueprints](https://ma-schmitz.github.io/eq3_max/handbuch/blaupausen/),
+Also since 0.12.0: **heat demand** sensor with ready-made [blueprints](https://ma-schmitz.github.io/eq3_max/handbuch/blaupausen/),
 **reception overview** on the panel, everything in **Dutch** –
 [what's new](https://ma-schmitz.github.io/eq3_max/neu/).
 
@@ -52,11 +58,11 @@ manual and FAQ. Source in the folder `website/` (Material for MkDocs, locally:
 - Poll the current temperature of radiator thermostats at an interval of your choice (for history graphs)
 - Create and remove links between devices (window contact, button, wall and radiator thermostat)
 - Virtual devices: Home Assistant acts as a window contact or a wall thermostat towards your thermostats, fed by any entity
-- CUL via USB or on the network (CUN, flashed Cube), switchable in the options
+- CUL via USB or on the network (CUN, flashed Cube, ESP32 with CC1101), switchable in the options
 - Several radio modules with one central address (e.g. one per floor); assign devices to
   another module without re-pairing
 - The "eQ-3 MAX!" panel in the sidebar: overview, links and device configuration
-- English and German: names, messages, dialogs and the panel follow the language of Home Assistant
+- English, German and Dutch: names, messages, dialogs and the panel follow the language of Home Assistant
 
 ## Thermostat card
 
@@ -97,7 +103,9 @@ The first setup step asks for the connection:
   itself under "Discovered".
 - **"Network: enter the address (CUN, flashed Cube, ESP32)"**: host and port (default 2323). a-culfw on
   a CUN or on a MAX! Cube flashed with a-culfw speaks the same
-  text protocol there as the stick. Before continuing, `V` is sent; without an answer
+  text protocol there as the stick, and so does an ESP32 with CC1101 and the ESPHome component
+  `eq3_max_radio` ([Building an ESP32 radio module](https://ma-schmitz.github.io/eq3_max/loslegen/esp32-funkmodul/)).
+  Before continuing, `V` is sent; without an answer
   "V …" within 5 s, "No culfw answered (no reply to V)." appears.
 
 After that it continues as usual with central address and device import. The
@@ -279,8 +287,9 @@ thermostats; the panel shows a hint if that is missing.
 
 - **Airtime.** Every radio message (a "telegram") costs airtime. A virtual wall thermostat
   costs about 13 s per hour (of 36 s per hour per radio module; with the option "Limit
-  airtime to 36 s" 10 s are kept free for commands, without it the radio module itself
-  decides). Rule of thumb: **two virtual wall thermostats per radio module.** Without a
+  airtime to 36 s per hour" 10 s are kept free for commands, without it the radio module itself
+  decides). Rule of thumb: **one radio module is enough for three virtual wall thermostats, comfortably
+  for two.** Without a
   common group on a common radio module the temperature is sent to each thermostat in turn
   (about 13 s per hour per thermostat; with more than one thermostat they regulate on their
   own sensor at times); the panel then shows a hint and offers "Assign for the room". A
@@ -405,7 +414,7 @@ and add the integration "eQ-3 MAX!".
 Manually: copy `custom_components/eq3_max` to `/config/custom_components/`, restart Home Assistant,
 add the integration "eQ-3 MAX!".
 
-Migration from Homegear: see `website/umstieg/`.
+Migration from Homegear, FHEM or the Cube: see `website/umstieg/`.
 
 ## Development
 

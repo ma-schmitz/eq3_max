@@ -17,7 +17,8 @@
     Wandthermostat 0x40, Taster 0x50), braucht eine Quittung. Bis 0.6.x gab sie die culfw
     selbst (`Za<Adresse>`). Seit 0.7.0 quittiert mit einem USB-Hauptmodul die Integration,
     genau einmal und über das Modul, das die Meldung zuerst geliefert hat; mit einem
-    Netzwerk-Hauptmodul weiter dessen Firmware. Warum: siehe
+    Netzwerk-Hauptmodul weiter dessen Firmware. Ein ESP32 mit CC1101 als Hauptmodul (ab 0.13.0)
+    quittiert zusätzlich für die virtuellen Geräte. Warum: siehe
     [Mehrere Funkmodule](handbuch/funkmodule.md). 0x60/0x70 sind Rundsendungen und werden
     nicht quittiert.
 
@@ -43,7 +44,8 @@
     Blueprint „Advanced Heating Control“ hilft dagegen die Option *Legacy restore*.
 
 ??? question "Geht das auch mit einem geflashten MAX! Cube?"
-    Ja. Mit a-culfw geflasht ist der Cube neben dem nanoCUL das zweite mögliche Funkmodul,
+    Ja. Mit a-culfw geflasht ist der Cube eines der möglichen Funkmodule (neben nanoCUL und
+    ESP32 mit CC1101),
     per Netzwerk (Port 2323) oder per USB; geflashte Cubes laufen in zwei weiteren
     Installationen. Ein Cube mit Original-Firmware wird vorher ausgelesen und geflasht, die
     Geräte bleiben dabei angelernt: [Umstieg vom Cube](umstieg/cube.md). Details zum Funkmodul:
@@ -59,7 +61,7 @@
     wird bis zu dreimal wiederholt. Bei gleichzeitiger Bedienung am Gerät (Wandthermostat,
     Taster) können sich Funktelegramme überlagern.
 
-??? question "Kann ich mehrere Sticks oder Cubes gleichzeitig nutzen?"
+??? question "Kann ich mehrere Funkmodule gleichzeitig nutzen?"
     Ja, alle mit derselben Zentralen-Adresse. Jedes Gerät sendet über das Modul, dem es
     zugeordnet ist; umstellen geht ohne Neuanlernen. Siehe
     [Mehrere Funkmodule](handbuch/funkmodule.md).

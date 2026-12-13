@@ -14,7 +14,7 @@ from half, red from 80 %). A click on **"Queue N"** unfolds the list of pending 
 (from 0.9.3): device, kind of command and state ("being sent", "waiting for airtime",
 "waiting"), in sending order. "Radio module waiting for airtime" (from 0.11.0) means that
 not the integration holds the command back but the radio module itself: its firmware keeps
-the 1% rule, and the setting "Limit airtime" does not change that. The number counts the waiting commands; the command on air is
+the 1% rule, and the setting "Limit airtime to 36 s per hour" does not change that. The number counts the waiting commands; the command on air is
 listed in addition. **"Reception"** next to it (from 0.12.0) unfolds the reception overview:
 all devices, weakest first, with signal strength (with several radio modules per module, ● =
 assigned) and a verdict: "not heard", "weak" (below −85 dBm at the best module), "better via …"

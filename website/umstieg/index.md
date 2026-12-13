@@ -28,10 +28,12 @@ Not sure which way suits you? The [comparison](../vergleich.md) puts eq3_max nex
 ## Requirements
 
 - Home Assistant **2026.8 or newer** (logo in the UI from 2026.9).
-- A radio module with culfw, either of the two (details under [Hardware](../loslegen/hardware.md)):
-  - **nanoCUL** via USB on the HA box (proven), or
+- A radio module, one of these (details under [Hardware](../loslegen/hardware.md)):
+  - **nanoCUL** via USB on the HA box (proven),
   - **MAX! Cube with a-culfw** on the network (port 2323) or via USB (in use in further
-    installations).
+    installations), or
+  - **ESP32 with CC1101** over Wi-Fi (from 0.13.0, to build yourself:
+    [Building an ESP32 radio module](../loslegen/esp32-funkmodul.md)).
 
   For the migration it does not matter which: what counts is the central address, not
   the module.

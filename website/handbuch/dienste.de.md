@@ -18,11 +18,12 @@ Integration neu, die Einstellungen nicht.
 
 | Option | Standard | Bedeutung |
 |---|---|---|
-| Sendezeit begrenzen | an (neue Einträge) | hält die gesetzliche Grenze von 36 s pro Stunde (1 %) ein; Befehle warten dann ggf. |
-| Abwesend-Temperatur | 18,0 °C | für das Preset „Abwesend“ |
-| Abwesend-Dauer | 24 h | für das Preset „Abwesend“ |
+| Sendezeit auf 36 s pro Stunde begrenzen | an (neue Einträge) | hält die gesetzliche Grenze von 36 s pro Stunde (1 %) ein; Befehle warten dann ggf. |
+| Urlaubstemperatur | 18,0 °C | für das Preset „Abwesend“ |
+| Urlaubsdauer (Stunden) | 24 h | für das Preset „Abwesend“ |
 | Benutzer ohne Admin-Rechte dürfen Geräteeinstellungen ändern | an | Komfort/Eco, Offset, Fenster, Boost, Ventil, Anzeige (Entitäten, Thermostatkarte); ab 0.8.0 |
 | Benutzer ohne Admin-Rechte dürfen Wochenprogramme ändern | an | `set_week_profile`, `copy_week_profile`, Thermostatkarte; ab 0.8.0 |
+| Sollwerte 4,5 und 30,5 °C als „Off“ und „On“ anzeigen | aus | nur auf der Seite „eQ-3 MAX!“, wie auf dem Display der Geräte; die Thermostat-Entitäten melden weiter die Temperatur; ab 0.9.1 |
 
 ## Wer darf was (ab 0.8.0)
 

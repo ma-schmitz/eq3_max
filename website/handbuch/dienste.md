@@ -23,6 +23,7 @@ connection restarts the integration, the settings do not.
 | Away duration (hours) | 24 h | for the preset "Away" |
 | Users without admin rights may change device settings | on | comfort/eco, offset, window, boost, valve, display (entities, thermostat card); from 0.8.0 |
 | Users without admin rights may change week programs | on | `set_week_profile`, `copy_week_profile`, thermostat card; from 0.8.0 |
+| Show targets 4.5 and 30.5 °C as “Off” and “On” | off | only on the "eQ-3 MAX!" panel, as on the devices' display; the thermostat entities still report the temperature; from 0.9.1 |
 
 ## Who may do what (from 0.8.0)
 

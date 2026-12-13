@@ -26,9 +26,10 @@ angeben:
    Temperatur-`sensor` (Geräteklasse Temperatur oder Einheit °C, °F oder K).
 
 Ein Funkmodul wählen Sie nicht: Ein virtuelles Gerät sendet über das Funkmodul des jeweiligen
-Thermostats und antwortet über das Modul, das ein Telegramm zuerst gehört hat. Die
-Thermostate eines virtuellen Wandthermostats müssen an einem per **USB oder seriell**
-angeschlossenen Funkmodul hängen (siehe [Grenzen](#grenzen-in-0100)); das prüft eq3_max
+Thermostats und antwortet über das Modul, das ein Telegramm zuerst gehört hat. Ist das
+Hauptmodul ein ESP32 mit CC1101, quittiert der ESP selbst. Die Thermostate eines virtuellen
+Wandthermostats müssen an einem per **USB oder seriell** angeschlossenen Funkmodul hängen oder,
+ab 0.13.0, an einem ESP32-Hauptmodul (siehe [Grenzen](#grenzen-in-0100)); das prüft eq3_max
 beim Verknüpfen.
 
 !!! tip "Welche Quelle?"
@@ -160,7 +161,7 @@ eine Quelle bei angehaltener Integration umbenennt oder löscht, wählt auf der 
 
 Funk im 868-MHz-Band darf je Gerät nur **1 % der Zeit** senden, das sind **36 Sekunden je
 Stunde und Funkmodul**. Ein virtuelles Wandthermostat braucht mit seinem Telegramm alle
-5 Minuten etwa **13 s je Stunde**. Ist die Option **„Sendezeit auf 36 s begrenzen“**
+5 Minuten etwa **13 s je Stunde**. Ist die Option **„Sendezeit auf 36 s pro Stunde begrenzen“**
 eingeschaltet, bleiben davon 10 s für Befehle frei, und ein Temperaturtelegramm, das in
 diese Reserve fiele, entfällt; ohne die Option entscheidet das Funkmodul selbst.
 
