@@ -25,7 +25,7 @@ VWT = 0x111111
 
 def virtual_items():
     return [
-        MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten").identity_dict(),
+        MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad").identity_dict(),
         MaxDevice(
             VSC, "VIRT222222", DeviceType.SHUTTER_CONTACT, name="fenster-kueche", virtual=True, source="binary_sensor.kueche"
         ).identity_dict(),
@@ -410,7 +410,7 @@ async def test_wall_without_program_offers_no_automatic_mode(hass, virtual_entry
     await setup_entry(hass, virtual_entry, fake_hub)
     hub = FakeHub.last
     assert hass.states.get("climate.buero").attributes["hvac_modes"] == [HVACMode.HEAT, HVACMode.OFF]
-    assert HVACMode.AUTO in hass.states.get("climate.ht_bad_unten").attributes["hvac_modes"]   # real: unchanged
+    assert HVACMode.AUTO in hass.states.get("climate.ht_bad").attributes["hvac_modes"]   # real: unchanged
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             "climate", "set_hvac_mode", {ATTR_ENTITY_ID: "climate.buero", "hvac_mode": "auto"}, blocking=True
@@ -457,7 +457,7 @@ async def test_room_without_program_sends_setpoints_manual_even_if_a_member_repo
     ht.target, ht.mode = 19.0, Mode.AUTO
     hub.on_update(ht)
     await hass.async_block_till_done()
-    e = "climate.ht_bad_unten"
+    e = "climate.ht_bad"
     await hass.services.async_call("climate", "set_temperature", {ATTR_ENTITY_ID: e, ATTR_TEMPERATURE: 22.0}, blocking=True)
     assert hub.commands[-1] == (HT, 22.0, Mode.MANUAL)
     ht.clear_pending()

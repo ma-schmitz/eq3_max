@@ -76,7 +76,7 @@ async def test_extra_module_is_created_without_deprecated_via_device(hass, two_r
 
 async def test_radio_select_switches_without_reload(hass, two_radios, fake_hub):
     hub = fake_hub.last
-    state = hass.states.get("select.ht_bad_unten_funkmodul")
+    state = hass.states.get("select.ht_bad_funkmodul")
     assert state.state == "Obergeschoss"
     assert state.attributes["options"] == ["Main module", "Obergeschoss"]  # main module in the system language
     hub.devices[FK].rssi_by_radio = {"": -60.0, "r2": -80.5}
@@ -98,7 +98,7 @@ async def test_radio_select_switches_without_reload(hass, two_radios, fake_hub):
 
 
 async def test_single_module_has_no_radio_select(hass, setup_entry):
-    assert hass.states.get("select.ht_bad_unten_funkmodul") is None
+    assert hass.states.get("select.ht_bad_funkmodul") is None
     assert "funkmodule" not in hass.states.get("binary_sensor.eq3_max_verbunden").attributes
 
 
@@ -228,8 +228,8 @@ async def test_remove_module_moves_its_devices_to_main(hass, two_radios, fake_hu
     assert _device(hass, two_radios, "C0FFEE:r2") is None
     assert fake_hub.last.radios == [] and fake_hub.last.devices[HT].radio == ""
     # Back to one module: the module selects go for good.
-    assert er.async_get(hass).async_get("select.ht_bad_unten_funkmodul") is None
-    assert hass.states.get("select.ht_bad_unten_funkmodul") is None
+    assert er.async_get(hass).async_get("select.ht_bad_funkmodul") is None
+    assert hass.states.get("select.ht_bad_funkmodul") is None
 
 
 async def test_pairing_and_reset_need_only_the_relevant_module(hass, two_radios, fake_hub, hass_ws_client):
@@ -308,7 +308,7 @@ async def test_rename_the_main_module(hass, two_radios, fake_hub):
     assert two_radios.data["main_name"] == "EG"
     main = _device(hass, two_radios, "C0FFEE")
     assert main.name == "eQ-3 MAX! radio module EG"
-    state = hass.states.get("select.ht_bad_unten_funkmodul")
+    state = hass.states.get("select.ht_bad_funkmodul")
     assert state.attributes["options"] == ["EG", "Obergeschoss"]
     # The panel shows the chosen name as well.
     from custom_components.eq3_max.radios import radio_names
@@ -325,7 +325,7 @@ async def test_rename_an_extra_module_keeps_its_devices(hass, two_radios, fake_h
     assert [item["name"] for item in two_radios.data["radios"]] == ["OG"]
     assert _device(hass, two_radios, "C0FFEE:r2").name == "eQ-3 MAX! radio module OG"
     assert _device(hass, two_radios, "MEQ9000007").via_device_id == _device(hass, two_radios, "C0FFEE:r2").id
-    assert hass.states.get("select.ht_bad_unten_funkmodul").state == "OG"
+    assert hass.states.get("select.ht_bad_funkmodul").state == "OG"
 
 
 async def test_single_module_can_be_named_too(hass, setup_entry, fake_hub):
@@ -390,7 +390,7 @@ async def test_ws_rename_a_module_from_the_panel(hass, two_radios, fake_hub, has
     assert reply["success"]
     await hass.async_block_till_done()
     assert [item["name"] for item in two_radios.data["radios"]] == ["OG"]
-    assert hass.states.get("select.ht_bad_unten_funkmodul").attributes["options"] == ["EG", "OG"]
+    assert hass.states.get("select.ht_bad_funkmodul").attributes["options"] == ["EG", "OG"]
 
 
 async def test_remove_module_with_a_virtual_device_stored_on_it(hass, fake_hub):

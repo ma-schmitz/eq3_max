@@ -73,7 +73,7 @@ class FakeProxyWithNames(FakeProxy):
     def getMetadata(self, serial, key):
         assert key == "NAME"
         if serial == "MEQ9000007":
-            return "ht-bad-unten"
+            return "ht-bad"
         if serial == "NEQ9000010":
             raise RuntimeError("Fault -2: no metadata")
         if serial == "KEQ9000001":
@@ -83,7 +83,7 @@ class FakeProxyWithNames(FakeProxy):
 
 def test_export_takes_homegear_name_metadata():
     names = [d["name"] for d in export_from_homegear(FakeProxyWithNames())["devices"]]
-    assert names == ["ht-bad-unten", "NEQ9000010", "KEQ9000001", "NEQ9000011"]
+    assert names == ["ht-bad", "NEQ9000010", "KEQ9000001", "NEQ9000011"]
 
 
 def test_export_without_metadata_support_keeps_serial():

@@ -39,24 +39,24 @@ async def confirm_takeover(hass, entry):
 
 async def test_takes_over_entity_ids_area_and_name(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    area = ar.async_get(hass).async_create("Bad unten")
-    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
-    reg.async_update_entity(climate.entity_id, area_id=area.id, name="Bad unten")
-    old(reg, "binary_sensor", "homematic", "MEQ9000007_LOWBAT", "ht_bad_unten_lowbat")
-    old(reg, "sensor", "template", "ht_bad_unten_ventil", "ht_bad_unten_ventil")
+    area = ar.async_get(hass).async_create("Bad")
+    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
+    reg.async_update_entity(climate.entity_id, area_id=area.id, name="Bad")
+    old(reg, "binary_sensor", "homematic", "MEQ9000007_LOWBAT", "ht_bad_lowbat")
+    old(reg, "sensor", "template", "ht_bad_ventil", "ht_bad_ventil")
     old(reg, "binary_sensor", "homematic", "NEQ9000010_STATE", "fk_ht_schlafzimmer_state")
     old(reg, "binary_sensor", "homematic", "KEQ9000001_LOWBAT", "taster_lowbat")
 
     await set_up(hass, entry)
 
-    new = reg.async_get("climate.ht_bad_unten")
+    new = reg.async_get("climate.ht_bad")
     assert new.platform == DOMAIN and new.unique_id == "MEQ9000007_climate"
-    assert new.area_id == area.id and new.name == "Bad unten"
-    assert reg.async_get("binary_sensor.ht_bad_unten_lowbat").platform == DOMAIN
+    assert new.area_id == area.id and new.name == "Bad"
+    assert reg.async_get("binary_sensor.ht_bad_lowbat").platform == DOMAIN
     # The user's own template entity keeps its place, ours gets a suffix.
-    assert reg.async_get("sensor.ht_bad_unten_ventil").platform == "template"
-    assert reg.async_get_entity_id("sensor", DOMAIN, "MEQ9000007_ventil") == "sensor.ht_bad_unten_ventil_2"
-    assert reg.async_get("sensor.ht_bad_unten_rssi").platform == DOMAIN
+    assert reg.async_get("sensor.ht_bad_ventil").platform == "template"
+    assert reg.async_get_entity_id("sensor", DOMAIN, "MEQ9000007_ventil") == "sensor.ht_bad_ventil_2"
+    assert reg.async_get("sensor.ht_bad_rssi").platform == DOMAIN
     assert reg.async_get("binary_sensor.fk_ht_schlafzimmer_state").unique_id == "NEQ9000010_state"
     assert reg.async_get("event.taster").unique_id == "KEQ9000001_event"
     assert reg.async_get_entity_id("climate", "homematic", "MEQ9000007") is None
@@ -64,12 +64,12 @@ async def test_takes_over_entity_ids_area_and_name(hass, entry, fake_hub):
 
 async def test_second_setup_does_not_duplicate(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
+    old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
     await set_up(hass, entry)
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     ids = [e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id) if e.domain == "climate"]
-    assert "climate.ht_bad_unten" in ids
+    assert "climate.ht_bad" in ids
     assert not any(i.endswith("_2") for i in ids)
 
 
@@ -87,8 +87,8 @@ async def test_new_device_without_predecessor_uses_name(hass, entry, fake_hub):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     reg = er.async_get(hass)
-    assert reg.async_get("climate.ht_bad_unten") is not None
-    assert reg.async_get("sensor.ht_bad_unten_ventil") is not None
+    assert reg.async_get("climate.ht_bad") is not None
+    assert reg.async_get("sensor.ht_bad_ventil") is not None
 
 
 async def test_carries_icon_aliases_labels_options_and_user_flags(hass, entry, fake_hub):
@@ -96,7 +96,7 @@ async def test_carries_icon_aliases_labels_options_and_user_flags(hass, entry, f
 
     reg = er.async_get(hass)
     label = lr.async_get(hass).async_create("Heizung")
-    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
+    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
     reg.async_update_entity(
         climate.entity_id,
         icon="mdi:radiator",
@@ -105,29 +105,29 @@ async def test_carries_icon_aliases_labels_options_and_user_flags(hass, entry, f
         disabled_by=er.RegistryEntryDisabler.USER,
     )
     reg.async_update_entity_options(climate.entity_id, "climate", {"foo": "bar"})
-    lowbat = old(reg, "binary_sensor", "homematic", "MEQ9000007_LOWBAT", "ht_bad_unten_lowbat")
+    lowbat = old(reg, "binary_sensor", "homematic", "MEQ9000007_LOWBAT", "ht_bad_lowbat")
     reg.async_update_entity(lowbat.entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
     await set_up(hass, entry)
 
-    new = reg.async_get("climate.ht_bad_unten")
+    new = reg.async_get("climate.ht_bad")
     assert new.platform == DOMAIN
     assert new.icon == "mdi:radiator"
     assert set(new.aliases) == {"Badheizung"}
     assert new.labels == {label.label_id}
     assert new.disabled_by is er.RegistryEntryDisabler.USER
     assert new.options["climate"] == {"foo": "bar"}
-    assert reg.async_get("binary_sensor.ht_bad_unten_lowbat").disabled_by is None
+    assert reg.async_get("binary_sensor.ht_bad_lowbat").disabled_by is None
 
 
 async def test_user_hidden_carried(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
+    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
     reg.async_update_entity(climate.entity_id, hidden_by=er.RegistryEntryHider.USER)
-    old(reg, "binary_sensor", "homematic", "MEQ9000007_LOWBAT", "ht_bad_unten_lowbat")
-    reg.async_update_entity("binary_sensor.ht_bad_unten_lowbat", hidden_by=er.RegistryEntryHider.INTEGRATION)
+    old(reg, "binary_sensor", "homematic", "MEQ9000007_LOWBAT", "ht_bad_lowbat")
+    reg.async_update_entity("binary_sensor.ht_bad_lowbat", hidden_by=er.RegistryEntryHider.INTEGRATION)
     await set_up(hass, entry)
-    assert reg.async_get("climate.ht_bad_unten").hidden_by is er.RegistryEntryHider.USER
-    assert reg.async_get("binary_sensor.ht_bad_unten_lowbat").hidden_by is None
+    assert reg.async_get("climate.ht_bad").hidden_by is er.RegistryEntryHider.USER
+    assert reg.async_get("binary_sensor.ht_bad_lowbat").hidden_by is None
 
 
 async def test_wall_thermostat_taken_over(hass, entry, fake_hub):
@@ -179,12 +179,12 @@ async def test_takes_over_max_cul_predecessors(hass, entry, fake_hub):
     reg = er.async_get(hass)
     legacy = old_max_cul_entry(hass)
     areas = ar.async_get(hass)
-    bad = areas.async_create("Bad unten")
+    bad = areas.async_create("Bad")
     sz = areas.async_create("Schlafzimmer")
     flur = areas.async_create("Flur")
-    climate = old_mc(reg, legacy, "climate", "MEQ9000007_climate", "ht_bad_unten")
-    reg.async_update_entity(climate.entity_id, area_id=bad.id, name="Bad unten")
-    ventil = old_mc(reg, legacy, "sensor", "MEQ9000007_ventil", "ht_bad_unten_ventil")
+    climate = old_mc(reg, legacy, "climate", "MEQ9000007_climate", "ht_bad")
+    reg.async_update_entity(climate.entity_id, area_id=bad.id, name="Bad")
+    ventil = old_mc(reg, legacy, "sensor", "MEQ9000007_ventil", "ht_bad_ventil")
     reg.async_update_entity(ventil.entity_id, area_id=bad.id)
     taster = old_mc(reg, legacy, "event", "KEQ9000001_event", "taster")
     reg.async_update_entity(taster.entity_id, area_id=flur.id)
@@ -193,11 +193,11 @@ async def test_takes_over_max_cul_predecessors(hass, entry, fake_hub):
 
     await set_up(hass, entry)
 
-    new = reg.async_get("climate.ht_bad_unten")
+    new = reg.async_get("climate.ht_bad")
     assert new.platform == DOMAIN and new.unique_id == "MEQ9000007_climate"
     assert new.config_entry_id == entry.entry_id
-    assert new.area_id == bad.id and new.name == "Bad unten"
-    ventil = reg.async_get("sensor.ht_bad_unten_ventil")
+    assert new.area_id == bad.id and new.name == "Bad"
+    ventil = reg.async_get("sensor.ht_bad_ventil")
     assert ventil.platform == DOMAIN and ventil.unique_id == "MEQ9000007_ventil" and ventil.area_id == bad.id
     taster = reg.async_get("event.taster")
     assert taster.platform == DOMAIN and taster.unique_id == "KEQ9000001_event" and taster.area_id == flur.id
@@ -264,14 +264,14 @@ async def test_old_hub_entities_do_not_block(hass, entry, fake_hub):
 async def test_blocked_while_max_cul_loaded(hass, entry, fake_hub):
     reg = er.async_get(hass)
     legacy = old_max_cul_entry(hass)
-    old_mc(reg, legacy, "climate", "MEQ9000007_climate", "ht_bad_unten")
+    old_mc(reg, legacy, "climate", "MEQ9000007_climate", "ht_bad")
     hass.config.components.add("max_cul")
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_ERROR
     assert ir.async_get(hass).async_get_issue(DOMAIN, "max_cul_active") is not None
     assert fake_hub.last is None or not fake_hub.last.started
-    assert reg.async_get("climate.ht_bad_unten").platform == "max_cul"
+    assert reg.async_get("climate.ht_bad").platform == "max_cul"
 
 
 async def test_max_cul_issue_cleared_after_successful_setup(hass, entry, fake_hub):
@@ -300,17 +300,17 @@ async def test_area_of_old_max_cul_device_carried(hass, entry, fake_hub):
 
     reg = er.async_get(hass)
     legacy = old_max_cul_entry(hass)
-    bad = ar.async_get(hass).async_create("Bad unten")
+    bad = ar.async_get(hass).async_create("Bad")
     device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=legacy.entry_id, identifiers={("max_cul", "MEQ9000007")}, name="ht-bad-unten"
+        config_entry_id=legacy.entry_id, identifiers={("max_cul", "MEQ9000007")}, name="ht-bad"
     )
     dr.async_get(hass).async_update_device(device.id, area_id=bad.id)
-    climate = old_mc(reg, legacy, "climate", "MEQ9000007_climate", "ht_bad_unten")
+    climate = old_mc(reg, legacy, "climate", "MEQ9000007_climate", "ht_bad")
     reg.async_update_entity(climate.entity_id, device_id=device.id)
 
     await set_up(hass, entry)
 
-    assert reg.async_get("climate.ht_bad_unten").area_id == bad.id
+    assert reg.async_get("climate.ht_bad").area_id == bad.id
 
 
 # --- Fix: Namen nach Uebernahme ---
@@ -331,8 +331,8 @@ async def test_serial_names_are_replaced_by_predecessor_names(hass, fake_hub):
     entry = MockConfigEntry(domain=DOMAIN, unique_id="C0FFEE", title="eQ-3 MAX! C0FFEE",
                             data={CONF_PORT: "/dev/x", CONF_ADDRESS: "C0FFEE", CONF_DEVICES: devices})
     reg = er.async_get(hass)
-    reg.async_get_or_create("climate", "homematic", "MEQ9000007", suggested_object_id="ht_bad_unten",
-                            original_name="ht-bad-unten")
+    reg.async_get_or_create("climate", "homematic", "MEQ9000007", suggested_object_id="ht_bad",
+                            original_name="ht-bad")
     reg.async_get_or_create("binary_sensor", "homematic", "NEQ9000010_STATE",
                             suggested_object_id="fk_ht_kueche_1_state", original_name="fk-ht-kueche-1 STATE")
     reg.async_get_or_create("binary_sensor", "homematic", "KEQ9000001_LOWBAT",
@@ -340,13 +340,13 @@ async def test_serial_names_are_replaced_by_predecessor_names(hass, fake_hub):
     await set_up(hass, entry)
     names = {d["serial"]: d["name"] for d in entry.data[CONF_DEVICES]}
     assert names == {
-        "MEQ9000007": "ht-bad-unten",
+        "MEQ9000007": "ht-bad",
         "NEQ9000010": "fk-ht-kueche-1",
         "KEQ9000001": "taster",  # already a real name: kept
         "NEQ9000011": "NEQ9000011",  # no predecessor
     }
-    assert fake_hub.last.devices[0xA1B005].name == "ht-bad-unten"
-    assert hass.states.get("climate.ht_bad_unten").attributes["friendly_name"] == "ht-bad-unten"
+    assert fake_hub.last.devices[0xA1B005].name == "ht-bad"
+    assert hass.states.get("climate.ht_bad").attributes["friendly_name"] == "ht-bad"
 
 
 async def test_predecessor_user_name_wins_over_original_name(hass, fake_hub):
@@ -373,7 +373,7 @@ async def test_links_sensor_follows_device_base_for_all_types(hass, entry, fake_
     old(reg, "climate", "homematic", "NEQ9000011", "wt_wohnzimmer_alt")
     await set_up(hass, entry)
     expected = {
-        "MEQ9000007": "sensor.ht_bad_unten_verknuepfungen",
+        "MEQ9000007": "sensor.ht_bad_verknuepfungen",
         "NEQ9000010": "sensor.fk_ht_schlafzimmer_verknuepfungen",
         "KEQ9000001": "sensor.taster_verknuepfungen",
         "NEQ9000011": "sensor.wt_wohnzimmer_alt_verknuepfungen",
@@ -395,21 +395,21 @@ def test_plug_adapter_gets_only_diagnostic_entities():
 
 async def test_setup_alone_leaves_predecessors_untouched_and_raises_a_repair(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    area = ar.async_get(hass).async_create("Bad unten")
-    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
-    reg.async_update_entity(climate.entity_id, area_id=area.id, name="Bad unten")
+    area = ar.async_get(hass).async_create("Bad")
+    climate = old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
+    reg.async_update_entity(climate.entity_id, area_id=area.id, name="Bad")
     old(reg, "binary_sensor", "homematic", "NEQ9000010_STATE", "fk_ht_schlafzimmer_state")
 
     await set_up(hass, entry, takeover=False)
 
-    kept = reg.async_get("climate.ht_bad_unten")
-    assert kept.platform == "homematic" and kept.area_id == area.id and kept.name == "Bad unten"
+    kept = reg.async_get("climate.ht_bad")
+    assert kept.platform == "homematic" and kept.area_id == area.id and kept.name == "Bad"
     assert reg.async_get("binary_sensor.fk_ht_schlafzimmer_state").platform == "homematic"
-    assert reg.async_get_entity_id("climate", DOMAIN, "MEQ9000007_climate") == "climate.ht_bad_unten_2"
+    assert reg.async_get_entity_id("climate", DOMAIN, "MEQ9000007_climate") == "climate.ht_bad_2"
     issue = takeover_issue(hass, entry)
     assert issue is not None and issue.is_fixable
     listed = issue.translation_placeholders["entities"]
-    assert "climate.ht_bad_unten" in listed and "binary_sensor.fk_ht_schlafzimmer_state" in listed
+    assert "climate.ht_bad" in listed and "binary_sensor.fk_ht_schlafzimmer_state" in listed
     assert issue.translation_placeholders["count"] == "2"
 
 
@@ -420,26 +420,26 @@ async def test_no_predecessors_no_repair(hass, entry, fake_hub):
 
 async def test_template_entities_are_never_listed_or_removed(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    old(reg, "sensor", "template", "ht_bad_unten_ventil", "ht_bad_unten_ventil")
+    old(reg, "sensor", "template", "ht_bad_ventil", "ht_bad_ventil")
     old(reg, "binary_sensor", "template", "fenster", "fk_schlafzimmer_state")
     await set_up(hass, entry, takeover=False)
     assert takeover_issue(hass, entry) is None
-    assert reg.async_get("sensor.ht_bad_unten_ventil").platform == "template"
+    assert reg.async_get("sensor.ht_bad_ventil").platform == "template"
     assert reg.async_get("binary_sensor.fk_schlafzimmer_state").platform == "template"
     assert reg.async_get_entity_id("binary_sensor", DOMAIN, "NEQ9000010_state") == "binary_sensor.fk_schlafzimmer_state_2"
 
 
 async def test_confirmed_takeover_renames_our_entity_and_clears_the_repair(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
+    old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
     await set_up(hass, entry, takeover=False)
-    assert hass.states.get("climate.ht_bad_unten_2") is not None
+    assert hass.states.get("climate.ht_bad_2") is not None
 
     await confirm_takeover(hass, entry)
 
-    assert reg.async_get("climate.ht_bad_unten").platform == DOMAIN
-    assert reg.async_get("climate.ht_bad_unten_2") is None
-    assert hass.states.get("climate.ht_bad_unten") is not None and hass.states.get("climate.ht_bad_unten_2") is None
+    assert reg.async_get("climate.ht_bad").platform == DOMAIN
+    assert reg.async_get("climate.ht_bad_2") is None
+    assert hass.states.get("climate.ht_bad") is not None and hass.states.get("climate.ht_bad_2") is None
     assert takeover_issue(hass, entry) is None
     assert entry.state is ConfigEntryState.LOADED
     # Nothing left to take over: a reload raises no new repair.
@@ -450,18 +450,18 @@ async def test_confirmed_takeover_renames_our_entity_and_clears_the_repair(hass,
 
 async def test_predecessor_at_our_entity_id_with_another_unique_id_is_listed(hass, entry, fake_hub):
     reg = er.async_get(hass)
-    old(reg, "sensor", "homematic", "irgendwas", "ht_bad_unten_ventil")
+    old(reg, "sensor", "homematic", "irgendwas", "ht_bad_ventil")
     await set_up(hass, entry, takeover=False)
-    assert "sensor.ht_bad_unten_ventil" in takeover_issue(hass, entry).translation_placeholders["entities"]
+    assert "sensor.ht_bad_ventil" in takeover_issue(hass, entry).translation_placeholders["entities"]
     await confirm_takeover(hass, entry)
-    assert reg.async_get("sensor.ht_bad_unten_ventil").platform == DOMAIN
+    assert reg.async_get("sensor.ht_bad_ventil").platform == DOMAIN
 
 
 async def test_takeover_is_refused_while_the_predecessor_is_loaded(hass, entry, fake_hub):
     from homeassistant.setup import async_setup_component
 
     reg = er.async_get(hass)
-    old(reg, "climate", "homematic", "MEQ9000007", "ht_bad_unten")
+    old(reg, "climate", "homematic", "MEQ9000007", "ht_bad")
     await set_up(hass, entry, takeover=False)
     hass.config.components.add("homematic")
     assert await async_setup_component(hass, "repairs", {})
@@ -469,7 +469,7 @@ async def test_takeover_is_refused_while_the_predecessor_is_loaded(hass, entry, 
     result = await manager.async_init(DOMAIN, data={"issue_id": f"takeover_{entry.entry_id}"})
     result = await manager.async_configure(result["flow_id"], {})
     assert result["type"] == "abort" and result["reason"] == "predecessor_active"
-    assert reg.async_get("climate.ht_bad_unten").platform == "homematic"
+    assert reg.async_get("climate.ht_bad").platform == "homematic"
     assert takeover_issue(hass, entry) is not None
 
 

@@ -32,7 +32,7 @@ class LocalClock:
 
 def devices():
     return [
-        MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten"),
+        MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad"),
         MaxDevice(FK, "NEQ9000010", DeviceType.SHUTTER_CONTACT, name="fk-schlafzimmer"),
         MaxDevice(PB, "KEQ9000001", DeviceType.PUSH_BUTTON, name="taster"),
         MaxDevice(WT, "NEQ9000011", DeviceType.WALL_THERMOSTAT, name="wt-wohnzimmer"),

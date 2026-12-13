@@ -40,7 +40,7 @@ async def test_unknown_days_are_taken_and_nothing_is_sent(hass, setup_entry, fak
     result = await run(hass, path)
     assert result == {
         "devices": [
-            {"name": "ht-bad-unten", "serial": "MEQ9000007", "days": ["Samstag"]},
+            {"name": "ht-bad", "serial": "MEQ9000007", "days": ["Samstag"]},
             {"name": "wt-wohnzimmer", "serial": "NEQ9000011", "days": ["Samstag"]},
         ],
         "not_found": ["MEQ0000099"],

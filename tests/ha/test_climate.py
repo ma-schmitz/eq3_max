@@ -5,7 +5,7 @@ from custom_components.eq3_max.protocol.messages import Mode
 
 from .conftest import HT, WT
 
-E = "climate.ht_bad_unten"
+E = "climate.ht_bad"
 
 
 async def push(hass, hub, address, **values):
@@ -323,7 +323,7 @@ async def test_heat_after_away_uses_stored_comfort_after_restart(hass, fake_hub,
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id="C0FFEE", title="eQ-3 MAX! C0FFEE",
                             data={CONF_PORT: "/dev/x", CONF_ADDRESS: "C0FFEE", CONF_DEVICES: identity_devices()})
-    stored = MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten",
+    stored = MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad",
                        target=18.0, mode=Mode.TEMPORARY, last_comfort=21.0).to_dict()
     hass_storage[f"{DOMAIN}.devices.{entry.entry_id}"] = {
         "version": 1, "minor_version": 1, "key": f"{DOMAIN}.devices.{entry.entry_id}",

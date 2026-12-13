@@ -14,12 +14,12 @@ async def push(hass, hub, address, **values):
 async def test_valve_rssi_lowbat_funkfehler(hass, setup_entry, fake_hub):
     hub = fake_hub.last
     await push(hass, hub, HT, valve=35, rssi=-61.5, battery_low=True, rf_error=False, command_failed=True, locked=False, last_seen=1_760_000_000.0)
-    assert hass.states.get("sensor.ht_bad_unten_ventil").state == "35"
-    assert hass.states.get("sensor.ht_bad_unten_rssi").state == "-61.5"
-    assert hass.states.get("binary_sensor.ht_bad_unten_lowbat").state == "on"
-    assert hass.states.get("binary_sensor.ht_bad_unten_funkfehler").state == "on"
-    assert hass.states.get("binary_sensor.ht_bad_unten_gesperrt").state == "off"
-    assert hass.states.get("sensor.ht_bad_unten_zuletzt_gemeldet").state.startswith("2025-10-09")
+    assert hass.states.get("sensor.ht_bad_ventil").state == "35"
+    assert hass.states.get("sensor.ht_bad_rssi").state == "-61.5"
+    assert hass.states.get("binary_sensor.ht_bad_lowbat").state == "on"
+    assert hass.states.get("binary_sensor.ht_bad_funkfehler").state == "on"
+    assert hass.states.get("binary_sensor.ht_bad_gesperrt").state == "off"
+    assert hass.states.get("sensor.ht_bad_zuletzt_gemeldet").state.startswith("2025-10-09")
 
 
 async def test_window_contact(hass, setup_entry, fake_hub):
@@ -76,9 +76,9 @@ async def test_links_sensor_counts_complete_pairs_and_lists_pending(hass, setup_
     from .conftest import WT
 
     hub = fake_hub.last
-    st = hass.states.get("sensor.ht_bad_unten_verknuepfungen")
+    st = hass.states.get("sensor.ht_bad_verknuepfungen")
     assert st.state == "0" and st.attributes["partner"] == [] and st.attributes["ausstehend"] == []
-    assert er.async_get(hass).async_get("sensor.ht_bad_unten_verknuepfungen").entity_category == "diagnostic"
+    assert er.async_get(hass).async_get("sensor.ht_bad_verknuepfungen").entity_category == "diagnostic"
     for entity_id in ("sensor.fk_schlafzimmer_verknuepfungen", "sensor.taster_verknuepfungen",
                       "sensor.wt_wohnzimmer_verknuepfungen"):
         assert hass.states.get(entity_id) is not None
@@ -87,7 +87,7 @@ async def test_links_sensor_counts_complete_pairs_and_lists_pending(hass, setup_
     hub.devices[FK].set_link_op("MEQ9000007", HT, 1, "add", "wartet auf Ger\u00e4t")
     hub.on_update(hub.devices[HT])
     await hass.async_block_till_done()
-    st = hass.states.get("sensor.ht_bad_unten_verknuepfungen")
+    st = hass.states.get("sensor.ht_bad_verknuepfungen")
     assert st.state == "1"
     assert st.attributes["partner"] == ["wt-wohnzimmer"]
     assert st.attributes["ausstehend"] == [
@@ -103,9 +103,9 @@ async def test_entity_names_follow_the_language_ids_do_not(hass, setup_entry, fa
 
     from custom_components.eq3_max.const import DOMAIN
 
-    assert hass.states.get("sensor.ht_bad_unten_ventil").attributes["friendly_name"] == "ht-bad-unten Valve"
-    assert hass.states.get("binary_sensor.ht_bad_unten_funkfehler").attributes["friendly_name"] == "ht-bad-unten Radio error"
-    assert hass.states.get("climate.ht_bad_unten").attributes["friendly_name"] == "ht-bad-unten"
+    assert hass.states.get("sensor.ht_bad_ventil").attributes["friendly_name"] == "ht-bad Valve"
+    assert hass.states.get("binary_sensor.ht_bad_funkfehler").attributes["friendly_name"] == "ht-bad Radio error"
+    assert hass.states.get("climate.ht_bad").attributes["friendly_name"] == "ht-bad"
     assert hass.states.get("sensor.eq3_max_sendezeit_1h").attributes["friendly_name"].endswith("Airtime 1h")
     base = Path(__file__).parents[2] / "custom_components" / DOMAIN
     en = json.loads((base / "translations/en.json").read_text())["entity"]
@@ -161,9 +161,9 @@ async def test_measured_temperature_sensor(hass, setup_entry, fake_hub):
     assert st.state == "21.4"
     assert st.attributes["device_class"] == "temperature" and st.attributes["unit_of_measurement"] == "°C"
     assert st.attributes["state_class"] == "measurement"
-    ht = er.async_get(hass).async_get("sensor.ht_bad_unten_temperatur")
+    ht = er.async_get(hass).async_get("sensor.ht_bad_temperatur")
     assert ht is not None and ht.disabled_by is er.RegistryEntryDisabler.INTEGRATION
-    assert hass.states.get("sensor.ht_bad_unten_temperatur") is None
+    assert hass.states.get("sensor.ht_bad_temperatur") is None
     assert er.async_get(hass).async_get("sensor.fk_schlafzimmer_temperatur") is None
 
 

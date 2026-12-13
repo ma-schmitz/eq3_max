@@ -467,7 +467,7 @@ def fake_hub():
 
 def identity_devices():
     return [
-        MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten").identity_dict(),
+        MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad").identity_dict(),
         MaxDevice(FK, "NEQ9000010", DeviceType.SHUTTER_CONTACT, name="fk-schlafzimmer").identity_dict(),
         MaxDevice(PB, "KEQ9000001", DeviceType.PUSH_BUTTON, name="taster").identity_dict(),
         MaxDevice(WT, "NEQ9000011", DeviceType.WALL_THERMOSTAT, name="wt-wohnzimmer").identity_dict(),

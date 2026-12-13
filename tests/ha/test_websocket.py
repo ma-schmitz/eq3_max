@@ -105,10 +105,10 @@ async def test_overview_devices_states_areas_entities(hass, setup_entry, fake_hu
 
     ht = devices["MEQ9000007"]
     assert ht["device_id"] == device_id(hass, HT) and ht["address"] == "A1B005"
-    assert ht["name"] == "ht-bad-unten" and ht["type"] == "heating_thermostat"
+    assert ht["name"] == "ht-bad" and ht["type"] == "heating_thermostat"
     assert ht["type_name"] == "Heizk\u00f6rperthermostat"
     assert ht["area_id"] == bad.id and ht["area_name"] == "Bad"
-    assert ht["entity_id"] == "climate.ht_bad_unten" and ht["sleeper"] is False
+    assert ht["entity_id"] == "climate.ht_bad" and ht["sleeper"] is False
     state = ht["state"]
     assert (state["target"], state["measured"], state["valve"], state["rssi"]) == (21.0, 19.5, 35, -61.5)
     assert state["mode"] == "manual" and state["hvac"] == "heat" and state["preset"] == "comfort"  # 21.0 = comfort (factory)
@@ -430,7 +430,7 @@ async def test_set_week_profile_over_websocket(hass, setup_entry, fake_hub, hass
     assert not reply["success"] and reply["error"]["translation_key"] == "weekday_unknown"
     assert len(hub.week_profiles) == 1
 
-    hub.week_profile_error = "ht-bad-unten: week program Monday not acknowledged (no_ack)"
+    hub.week_profile_error = "ht-bad: week program Monday not acknowledged (no_ack)"
     reply = await call(client, type="eq3_max/set_week_profile", device_id=device_id(hass, HT), weekday=["Montag"], profile=[{"temperature": 21}])
     assert not reply["success"] and reply["error"]["code"] == "failed" and "not acknowledged" in reply["error"]["message"]
 

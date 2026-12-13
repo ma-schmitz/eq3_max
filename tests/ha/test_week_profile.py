@@ -86,7 +86,7 @@ async def test_set_week_profile_refuses_contacts_and_unknown_days(hass, setup_en
 
 async def test_set_week_profile_radio_failure_becomes_home_assistant_error(hass, setup_entry, fake_hub):
     hub = fake_hub.last
-    hub.week_profile_error = "ht-bad-unten: week program Monday not acknowledged (no_ack)"
+    hub.week_profile_error = "ht-bad: week program Monday not acknowledged (no_ack)"
     with pytest.raises(HomeAssistantError, match="not acknowledged"):
         await call(hass, "set_week_profile", {"device_id": device_id(hass, HT_S), "weekday": "Montag", "profile": PROFILE})
 

@@ -76,18 +76,18 @@ async def test_user_cannot_change_settings_when_locked(hass, setup_entry, fake_h
     hub = fake_hub.last
     _options(hass, setup_entry, **{CONF_ALLOW_USER_CONFIG: False})
     with pytest.raises(ServiceValidationError) as err:
-        await _call(hass, "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_unten_komfort", "value": 22}, family_user)
+        await _call(hass, "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_komfort", "value": 22}, family_user)
     assert err.value.translation_key == "not_allowed_config"
     with pytest.raises(ServiceValidationError):
         await _call(hass, "select", "select_option", {ATTR_ENTITY_ID: "select.wt_wohnzimmer_anzeige", "option": "actual"}, family_user)
     assert hub.commands == []
     # Temperature stays open to everyone.
-    await _call(hass, "climate", "set_temperature", {ATTR_ENTITY_ID: "climate.ht_bad_unten", "temperature": 20}, family_user)
+    await _call(hass, "climate", "set_temperature", {ATTR_ENTITY_ID: "climate.ht_bad", "temperature": 20}, family_user)
     assert hub.commands[-1][0] == HT
 
 
 async def test_user_may_change_settings_by_default(hass, setup_entry, fake_hub, family_user):
-    await _call(hass, "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_unten_komfort", "value": 22}, family_user)
+    await _call(hass, "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_komfort", "value": 22}, family_user)
     assert fake_hub.last.commands[-1] == ("config", HT, "komfort", 22.0)
 
 

@@ -23,7 +23,7 @@ async def test_state_is_restored_from_store(hass, entry, fake_hub, hass_storage)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     dev = fake_hub.last.devices[HT]
-    assert (dev.target, dev.measured, dev.valve, dev.name) == (21.0, 19.5, 30, "ht-bad-unten")
+    assert (dev.target, dev.measured, dev.valve, dev.name) == (21.0, 19.5, 30, "ht-bad")
 
 
 async def test_updates_are_saved(hass, setup_entry, fake_hub, hass_storage):
@@ -77,7 +77,7 @@ async def test_bad_stored_state_falls_back_to_identity(hass, entry, fake_hub, ha
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     dev = fake_hub.last.devices[HT]
-    assert dev.name == "ht-bad-unten"
+    assert dev.name == "ht-bad"
     assert dev.target is None
 
 
@@ -140,7 +140,7 @@ async def test_imported_snapshot_merged_with_store_identity_wins(hass, fake_hub,
     from custom_components.eq3_max.protocol.devices import MaxDevice
     from custom_components.eq3_max.protocol.messages import DeviceType, Mode
 
-    imported = MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten",
+    imported = MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad",
                          target=21.0, measured=19.8, valve=18, mode=Mode.MANUAL).to_dict()
     for key in ("pending_target", "pending_mode", "command_failed"):
         imported.pop(key)
@@ -156,7 +156,7 @@ async def test_imported_snapshot_merged_with_store_identity_wins(hass, fake_hub,
     await hass.async_block_till_done()
     dev = fake_hub.last.devices[HT]
     assert (dev.target, dev.measured, dev.valve, dev.mode) == (21.0, 19.8, 40, Mode.MANUAL)
-    assert dev.name == "ht-bad-unten"
+    assert dev.name == "ht-bad"
 
 
 async def test_hub_entities_refresh_every_minute(hass, setup_entry, fake_hub):
@@ -182,14 +182,14 @@ async def test_device_entities_update_only_for_their_address(hass, setup_entry, 
     dev.valve = 10
     hub.on_update(dev)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.ht_bad_unten_ventil").state == "10"
+    assert hass.states.get("sensor.ht_bad_ventil").state == "10"
     dev.valve = 20
     hub.on_update(None)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.ht_bad_unten_ventil").state == "10"
+    assert hass.states.get("sensor.ht_bad_ventil").state == "10"
     hub.on_update(dev)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.ht_bad_unten_ventil").state == "20"
+    assert hass.states.get("sensor.ht_bad_ventil").state == "20"
 
 
 async def test_diagnostics_include_raw_history(hass, setup_entry, fake_hub):
@@ -247,7 +247,7 @@ async def test_factory_reset_acked_removes_device(hass, setup_entry, fake_hub):
     assert hub.resets == [HT]
     assert "MEQ9000007" not in [d["serial"] for d in setup_entry.data["devices"]]
     assert dev_reg.async_get_device(identifiers={(DOMAIN, "MEQ9000007")}) is None
-    assert hass.states.get("climate.ht_bad_unten") is None
+    assert hass.states.get("climate.ht_bad") is None
     # Neu geladen ohne das Geraet
     assert fake_hub.last is not hub and HT not in fake_hub.last.devices
 
@@ -394,7 +394,7 @@ async def test_device_registry_names_follow_entry_data(hass, setup_entry, fake_h
     dev_reg.async_update_device(stale.id, name="MEQ9000007")
     dev_reg.async_update_device(user.id, name="NEQ9000010", name_by_user="Fenster Schlafzimmer")
     setup_entry.runtime_data.async_link_devices()
-    assert dev_reg.async_get(stale.id).name == "ht-bad-unten"
+    assert dev_reg.async_get(stale.id).name == "ht-bad"
     kept = dev_reg.async_get(user.id)
     assert kept.name == "NEQ9000010" and kept.name_by_user == "Fenster Schlafzimmer"
     hub = dev_reg.async_get_device(identifiers={(DOMAIN, setup_entry.data["address"])})
@@ -427,7 +427,7 @@ async def test_legacy_entry_window_open_temperature_is_kept(hass, fake_hub):
 
     from custom_components.eq3_max.const import CONF_ADDRESS, CONF_DEVICES, CONF_PORT
 
-    item = {"address": HT, "serial": "MEQ9000007", "device_type": 1, "name": "ht-bad-unten",
+    item = {"address": HT, "serial": "MEQ9000007", "device_type": 1, "name": "ht-bad",
             "firmware": "", "group": 0, "window_open_temperature": 10.0}
     entry = MockConfigEntry(domain=DOMAIN, unique_id="C0FFEE", title="eQ-3 MAX! C0FFEE",
                             data={CONF_PORT: "/dev/x", CONF_ADDRESS: "C0FFEE", CONF_DEVICES: [item]})
@@ -446,7 +446,7 @@ async def test_entry_config_wins_over_store_and_pending_comes_from_store(hass, f
     from custom_components.eq3_max.protocol.devices import MaxDevice
     from custom_components.eq3_max.protocol.messages import DeviceType
 
-    dev = MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten")
+    dev = MaxDevice(HT, "MEQ9000007", DeviceType.HEATING_THERMOSTAT, name="ht-bad")
     dev.ensure_config_defaults()
     dev.config["komfort"] = 22.0
     dev.config_source["komfort"] = "homegear"
@@ -639,7 +639,7 @@ async def test_link_and_unlink_services_queue_and_return(hass, setup_entry, fake
     await hass.async_block_till_done()
     st = hass.states.get("sensor.fk_schlafzimmer_verknuepfungen")
     assert st.attributes["ausstehend"] == [
-        "ht-bad-unten: wartet auf Fensterkontakt \u2013 bitte Anlerntaste kurz dr\u00fccken (oder Fenster \u00f6ffnen und schlie\u00dfen)"
+        "ht-bad: wartet auf Fensterkontakt \u2013 bitte Anlerntaste kurz dr\u00fccken (oder Fenster \u00f6ffnen und schlie\u00dfen)"
     ]
     hub.devices[HT].links = ["NEQ9000011"]
     hub.devices[WT].links = ["MEQ9000007"]

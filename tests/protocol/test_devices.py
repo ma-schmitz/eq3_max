@@ -10,7 +10,7 @@ from custom_components.eq3_max.protocol.messages import (
 
 
 def ht():
-    return MaxDevice(address=0xA1B005, serial="MEQ9000007", device_type=DeviceType.HEATING_THERMOSTAT, name="ht-bad-unten")
+    return MaxDevice(address=0xA1B005, serial="MEQ9000007", device_type=DeviceType.HEATING_THERMOSTAT, name="ht-bad")
 
 
 def test_apply_thermostat_state_keeps_old_measured_when_missing():
@@ -72,7 +72,7 @@ def test_identity_dict_has_no_state():
     ident = ht().identity_dict()
     assert ident == {
         "address": 0xA1B005, "serial": "MEQ9000007", "device_type": 1,
-        "name": "ht-bad-unten", "firmware": "", "group": 0, "config": {}, "config_source": {},
+        "name": "ht-bad", "firmware": "", "group": 0, "config": {}, "config_source": {},
         "links": [], "radio": "",
     }
 
