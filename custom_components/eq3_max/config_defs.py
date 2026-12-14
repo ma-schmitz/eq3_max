@@ -7,12 +7,17 @@ offer and check the same grid.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections.abc import Iterable
 from typing import Any
 
 from homeassistant.components.number import NumberDeviceClass
 from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
 
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import translation
+
+from .const import DOMAIN
 
 from .errors import invalid
 from .protocol.devices import (
@@ -84,6 +89,21 @@ OPTION_VALUES: dict[str, list[tuple[Any, str]]] = {
 }
 OPTIONS = {key: [text for _value, text in items] for key, items in OPTION_VALUES.items()}
 ICONS = {"boost_dauer": "mdi:timer-outline", "entkalkung_tag": "mdi:calendar-week", "anzeige": "mdi:thermometer-lines"}
+
+
+async def async_config_labels(hass: HomeAssistant, keys: Iterable[str]) -> str:
+    """Names of configuration values in Home Assistant's language (the entity names),
+    for repairs and errors: their placeholders are plain text."""
+    names = await translation.async_get_translations(hass, hass.config.language, "entity", {DOMAIN})
+    labels = []
+    for key in keys:
+        name = next(
+            (names[f"component.{DOMAIN}.entity.{domain}.{key}.name"] for domain in ("number", "select")
+             if f"component.{DOMAIN}.entity.{domain}.{key}.name" in names),
+            CONFIG_LABELS.get(key, key),
+        )
+        labels.append(name)
+    return ", ".join(labels)
 
 
 def range_error(key: str) -> ServiceValidationError:

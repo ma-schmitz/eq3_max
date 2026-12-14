@@ -20,16 +20,27 @@ Auf der Geräteseite jedes Thermostats unter **Konfiguration**:
 
 - Die Geräte kennen nur **Komplettsätze** (alle Temperaturen bzw. alle Ventilwerte). Ändert man
   einen Wert, sendet die Integration den ganzen Satz mit den gespeicherten übrigen Werten.
-- Die Geräte melden ihre Konfiguration **nicht** zurück. Angezeigt wird der zuletzt
-  **quittierte** Stand; ein gesendeter, noch nicht quittierter Wert steht unter `ausstehend`.
-  **Ausnahme Anzeige:** Der Wandthermostat meldet selbst, ob er Soll- oder Ist-Temperatur
+- Angezeigt wird der zuletzt **quittierte** oder vom Gerät **gelesene** Stand; ein gesendeter,
+  noch nicht quittierter Wert steht unter `ausstehend`.
+  **Anzeige:** Der Wandthermostat meldet selbst, ob er Soll- oder Ist-Temperatur
   zeigt. Bis zur ersten Meldung ist `select.…_anzeige` unbekannt (keine angenommene
   Werksvorgabe). Am Gerät lässt sich das nicht umstellen: Das Menü (Punkt „S-A“) ist
   gesperrt, solange der Wandthermostat an einer Zentrale angelernt ist.
 - Attribut **`quelle`**: `homegear` (aus der Übernahme), `werksvorgabe` (angenommen, nie
-  bestätigt), `gesetzt` (vom Gerät quittiert) oder `gemeldet` (vom Gerät selbst gemeldet,
-  nur die Anzeige). Werden Werksvorgaben mitgesendet, steht im
-  Log „Sende angenommene Werksvorgaben mit: …“; nach der Quittung sind sie `gesetzt`.
+  bestätigt), `gesetzt` (vom Gerät quittiert) oder `gemeldet` (vom Gerät gelesen).
+- **Auslesen statt raten (ab 0.13.1).** Eine Minute nach dem Start fragt eq3_max jeden
+  Heizkörper- und Wandthermostat nach den Sätzen, die es nicht selbst gesetzt hat (`werksvorgabe`
+  oder `homegear`), und nach einem fehlenden Wochenprogramm – nacheinander, mit Pausen und als
+  Hintergrund-Telegramm, das der Sendezeit Luft lässt. Das Gerät antwortet mit dem, was es hat;
+  die Werte stehen dann mit `quelle: gemeldet` da. Neu angelernte Geräte werden genauso gelesen.
+  Nicht lesbar sind Gruppen-ID (Raum), Verknüpfungen und Firmware.
+- **Wenn ein Gerät nicht antwortet** (dreimal im Abstand von 15 Minuten), bleiben seine Werte
+  unbekannt. Das Gerät nimmt nur ganze Sätze an; deshalb lehnt eine Entität eine Änderung ab,
+  solange der Satz Werte mit `quelle: werksvorgabe` enthält, und ein Thermostat übernimmt keine
+  Raumwerte (unten). Unter **Einstellungen → Reparaturen** listet „Einstellungen unbekannt bei
+  N Geräten“ die betroffenen Geräte; **OK** schreibt für alle die angezeigten Werksvorgaben,
+  bekannte Werte bleiben; andere Werte stellt man auf der Seite **eQ-3 MAX!** ein (dort zeigt
+  eine Rückfrage, was mitgeht).
 - Werte müssen auf dem Raster liegen (0,5 °C bzw. 5 min/5 %); 21,3 °C wird abgelehnt.
 - Jede Änderung kostet ein Funktelegramm; mehrere schnelle Änderungen → nur der letzte Stand.
 - Eine Konfigurationsänderung lässt das Wochenprogramm des Geräts unberührt.

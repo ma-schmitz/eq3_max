@@ -1,3 +1,4 @@
+import pytest
 from homeassistant.config_entries import ConfigEntryState
 
 from custom_components.eq3_max.const import DOMAIN
@@ -88,6 +89,25 @@ async def test_setup_failure_stops_hub(hass, entry, fake_hub):
     with patch.object(hass.config_entries, "async_forward_entry_setups", side_effect=RuntimeError("boom")):
         assert not await hass.config_entries.async_setup(entry.entry_id)
     assert fake_hub.last.started is False
+
+
+@pytest.mark.parametrize("error", [OSError("port gone"), RuntimeError("boom")])
+async def test_failed_start_stops_what_already_runs(hass, entry, fake_hub, error):
+    """The hub's start fails halfway (first module running): nothing keeps running."""
+    from unittest.mock import patch
+
+    from homeassistant.config_entries import ConfigEntryState
+
+    async def start(self):
+        self.started = True
+        raise error
+
+    entry.add_to_hass(hass)
+    with patch.object(fake_hub, "start", start):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert fake_hub.last.started is False
+    expected = ConfigEntryState.SETUP_RETRY if isinstance(error, OSError) else ConfigEntryState.SETUP_ERROR
+    assert entry.state is expected
 
 
 async def test_stick_deaf_issue_survives_reconnect(hass, setup_entry, fake_hub):
@@ -724,3 +744,20 @@ async def test_airtime_is_stored_and_restored(hass, entry, fake_hub, hass_storag
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert hass_storage[f"{DOMAIN}.devices.{entry.entry_id}"]["data"]["airtime"] == {"": [[1.0, 1.1]]}
+
+
+async def test_ack_table_is_stored_and_restored(hass, entry, fake_hub, hass_storage):
+    """Which devices the main module answers for survives a restart (no double answers
+    before it is connected again)."""
+    hass_storage[f"{DOMAIN}.devices.{entry.entry_id}"] = {
+        "version": 1, "minor_version": 1, "key": f"{DOMAIN}.devices.{entry.entry_id}",
+        "data": {"devices": {}, "ack_table": {"zv": True, "addresses": [0x111111]}},
+    }
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hub = fake_hub.last
+    assert hub.ack_table_restored == {"zv": True, "addresses": [0x111111]}
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass_storage[f"{DOMAIN}.devices.{entry.entry_id}"]["data"]["ack_table"] == {"zv": True, "addresses": [0x222222]}

@@ -167,16 +167,15 @@ Die entity_ids folgen dem Gerät, z. B. `number.ht_bad_komfort` oder
 - Die Geräte nehmen nur ganze Sätze (Temperaturen: Telegramm 0x11, Ventil:
   0x12). Wer einen Wert ändert, schickt den ganzen Satz mit den übrigen
   gespeicherten Werten.
-  Werte mit Quelle `werksvorgabe` sind nur angenommen und werden dabei
-  trotzdem ins Gerät geschrieben; das Log warnt dann mit „Sende angenommene
-  Werksvorgaben mit: …“ und nennt die betroffenen Werte.
-- Die Geräte melden ihre Konfiguration nicht zurück. Angezeigt wird der
-  zuletzt quittierte Wert; ein gesendeter, noch nicht quittierter steht im
+  Werte, die eq3_max nicht sicher kennt, liest es eine Minute nach dem Start
+  vom Gerät (0.13.1); antwortet das Gerät nicht, wird eine Änderung abgelehnt,
+  und eine Reparatur „Einstellungen unbekannt“ bietet an, die Werksvorgaben zu schreiben.
+- Angezeigt wird der zuletzt quittierte oder gelesene Wert; ein gesendeter, noch nicht quittierter steht im
   Attribut `ausstehend` und wird wie ein Stellbefehl wiederholt (nächster
   Status nach Fehlschlag, nach Wiederverbinden und Start). Bei mehreren
   schnellen Änderungen geht nur der neueste Satz raus.
 - Attribut `quelle`: `homegear` (aus dem Export übernommen), `werksvorgabe`
-  (angenommen, weil unbekannt) oder `gesetzt` (aus HA gesendet und vom Gerät
+  (angenommen, weil unbekannt), `gemeldet` (vom Gerät gelesen) oder `gesetzt` (aus HA gesendet und vom Gerät
   quittiert – gilt für alle Werte des Satzes).
 - Werksvorgaben nach dem Anlernen: Komfort 21,0, Eco 17,0, Maximal 30,5,
   Minimal 4,5 °C, Offset 0,0 K, Fenster 12,0 °C für 15 min, Boost 5 min bei
@@ -442,3 +441,5 @@ python-maxcube-api (MIT, siehe `tests/fixtures/cube/README.md`).
 Schwesterprojekt mit demselben Ziel – MAX!-Geräte über einen CUL direkt in Home Assistant:
 [MAX-via-Cul](https://github.com/thnow/MAX-via-Cul). Bei Protokollfragen tauschen wir uns aus.
 
+
+Wenn eq3_max bei dir läuft, hilft ein ⭐ auf GitHub anderen MAX!-Besitzern, es zu finden.

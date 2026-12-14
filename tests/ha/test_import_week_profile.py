@@ -30,6 +30,7 @@ async def run(hass, path, **kw):
 
 
 async def test_unknown_days_are_taken_and_nothing_is_sent(hass, setup_entry, fake_hub, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     hub = fake_hub.last
     hub.devices[HT].week_profile["Montag"] = [{"temperature": 21.0, "until": "24:00"}]
     path = export_file(tmp_path, [
@@ -52,6 +53,7 @@ async def test_unknown_days_are_taken_and_nothing_is_sent(hass, setup_entry, fak
 
 
 async def test_overwrite_replaces_known_and_doubtful_days(hass, setup_entry, fake_hub, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     hub = fake_hub.last
     dev = hub.devices[HT]
     dev.week_profile["Montag"] = [{"temperature": 21.0, "until": "24:00"}]
@@ -64,6 +66,7 @@ async def test_overwrite_replaces_known_and_doubtful_days(hass, setup_entry, fak
 
 
 async def test_day_being_written_is_left_alone(hass, setup_entry, fake_hub, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     dev = fake_hub.last.devices[HT]
     dev.week_profile_writing = ["Samstag"]
     path = export_file(tmp_path, [item("MEQ9000007", HT, 1, {"Samstag": SAT, "Montag": MON})])
@@ -71,6 +74,7 @@ async def test_day_being_written_is_left_alone(hass, setup_entry, fake_hub, tmp_
 
 
 async def test_unreadable_file_and_file_without_programs(hass, setup_entry, fake_hub, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     with pytest.raises(ServiceValidationError) as err:
         await run(hass, str(tmp_path / "missing.json"))
     assert err.value.translation_key == "import_file_unreadable"
@@ -78,3 +82,21 @@ async def test_unreadable_file_and_file_without_programs(hass, setup_entry, fake
     with pytest.raises(ServiceValidationError) as err:
         await run(hass, path)
     assert err.value.translation_key == "import_no_week_profile"
+
+
+async def test_a_file_outside_config_and_allowed_dirs_is_refused(hass, setup_entry, fake_hub, tmp_path):
+    path = export_file(tmp_path, [item("MEQ9000007", HT, 1, {"Samstag": SAT})])
+    with pytest.raises(ServiceValidationError) as err:
+        await run(hass, path)
+    assert err.value.translation_key == "import_path_not_allowed"
+    with pytest.raises(ServiceValidationError) as err:
+        await run(hass, hass.config.path("..", "etc", "passwd"))
+    assert err.value.translation_key == "import_path_not_allowed"
+
+
+async def test_a_file_in_the_config_dir_is_read(hass, setup_entry, fake_hub):
+    path = hass.config.path("eq3_max_export.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"version": 1, "devices": [item("MEQ9000007", HT, 1, {"Samstag": SAT})]}, handle)
+    result = await run(hass, path)
+    assert result["devices"][0]["serial"] == "MEQ9000007"

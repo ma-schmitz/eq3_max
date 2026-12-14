@@ -24,3 +24,12 @@ TEST(credit_rules) {
   low.book(80);
   CHECK(low.value() == 0);
 }
+
+TEST(give_caps_at_max) {
+  Credit c(3590);
+  c.give(50);
+  CHECK(c.value() == 3600);
+  Credit d(100);
+  d.give(30);
+  CHECK(d.value() == 130);
+}

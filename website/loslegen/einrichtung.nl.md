@@ -65,3 +65,7 @@ Later onder **Configureren**:
 
 Een gewijzigde verbinding wordt net als bij het instellen met `V` gecontroleerd en laadt de
 integratie opnieuw; de instellingen werken zonder herstart.
+
+!!! tip "Werkt alles?"
+    Dan is het project blij met een [⭐ op GitHub](https://github.com/ma-schmitz/eq3_max).
+    Zo vinden andere MAX!-bezitters eq3_max makkelijker.

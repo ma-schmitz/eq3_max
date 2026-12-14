@@ -26,4 +26,9 @@ bool Credit::take(uint16_t cost) {
 
 void Credit::book(uint16_t cost) { value_ = cost > value_ ? 0 : value_ - cost; }
 
+void Credit::give(uint16_t cost) {
+  uint32_t v = uint32_t(value_) + cost;
+  value_ = v > MAX ? MAX : static_cast<uint16_t>(v);
+}
+
 }  // namespace eq3max

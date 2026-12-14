@@ -98,7 +98,8 @@
       "cannot_read": "Het exportbestand kon niet worden gelezen.",
       "homegear_unreachable": "Homegear is niet bereikbaar.",
       "name_missing": "Voer een naam in.",
-      "name_taken": "Er is al een radiomodule met deze naam."
+      "name_taken": "Er is al een radiomodule met deze naam.",
+      "path_not_allowed": "Alleen bestanden in de configuratiemap of in een onder allowlist_external_dirs toegestane map kunnen worden gelezen"
     },
     "abort": {
       "already_configured": "Dit centrale-adres of deze radiomodule is al ingesteld.",
@@ -276,12 +277,27 @@
         "step": {
           "confirm": {
             "title": "De entiteiten van de voorganger overnemen?",
-            "description": "eQ-3 MAX! heeft {count} entiteiten van een voorganger (Homematic/Homegear, max_cul of MAX! Cube) gevonden die horen bij apparaten die het nu bedient:\n\n{entities}\n\nMet **Verzenden** worden deze items verwijderd en nemen de entiteiten van eQ-3 MAX! hun plaats in: entiteits-ID, ruimte, naam, pictogram, aliassen en labels gaan mee, dus dashboards en automatiseringen blijven werken. Tot die tijd staan de entiteiten van eQ-3 MAX! er met een achtervoegsel (bijv. `_2`) naast. Zonder je bevestiging wordt niets gewijzigd; entiteiten van andere integraties (bijv. je eigen templates) worden nooit aangeraakt. Wil je de oude items behouden, negeer dan deze reparatie."
+            "description": "eQ-3 MAX! heeft {count} entiteiten van een voorganger (Homematic/Homegear, max_cul of MAX! Cube) gevonden die horen bij apparaten die het nu bedient:\n\n{entities}\n\nMet **OK** worden deze items verwijderd en nemen de entiteiten van eQ-3 MAX! hun plaats in: entiteits-ID, ruimte, naam, pictogram, aliassen en labels gaan mee, dus dashboards en automatiseringen blijven werken. Tot die tijd staan de entiteiten van eQ-3 MAX! er met een achtervoegsel (bijv. `_2`) naast. Zonder je bevestiging wordt niets gewijzigd; entiteiten van andere integraties (bijv. je eigen templates) worden nooit aangeraakt. Wil je de oude items behouden, negeer dan deze reparatie."
           }
         },
         "abort": {
           "predecessor_active": "De integratie {integration} is nog geladen. Verwijder haar eerst en herstart Home Assistant, bevestig daarna opnieuw.",
           "entry_gone": "Het eQ-3 MAX!-item bestaat niet meer."
+        }
+      }
+    },
+    "config_unknown": {
+      "title": "Instellingen onbekend bij {count} apparaten",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Fabrieksinstellingen voor de onbekende waarden schrijven?",
+            "description": "Een MAX!-apparaat neemt zijn instellingen alleen als volledige set aan. eQ-3 MAX! vraagt onbekende waarden bij het apparaat op; deze apparaten antwoordden drie keer niet (bijvoorbeeld buiten bereik of een bijna lege batterij):\n\n{devices}\n\nZolang ze onbekend zijn, wordt een wijziging via een entiteit geweigerd en neemt een thermostaat geen waarden van zijn ruimte over. Met **OK** worden de getoonde waarden (de fabrieksinstellingen) geschreven; bekende waarden blijven zoals ze zijn. Zodra een apparaat bevestigt, gelden ze als bekend. Andere waarden stel je in plaats daarvan in op de pagina **eQ-3 MAX!** – of negeer deze reparatie."
+          }
+        },
+        "abort": {
+          "config_known": "Alle waarden van deze set zijn inmiddels bekend.",
+          "entry_gone": "De integratie is niet geladen."
         }
       }
     }
@@ -803,6 +819,12 @@
     },
     "import_no_week_profile": {
       "message": "Het exportbestand {path} bevat geen weekprogramma"
+    },
+    "config_set_unknown": {
+      "message": "{name}: de set bevat waarden die eQ-3 MAX! nog niet kent ({values}); niets verzonden. Ze worden nu bij het apparaat opgevraagd; probeer het over een paar minuten opnieuw. Antwoordt het apparaat niet, dan verschijnt ‘Instellingen onbekend’ onder Instellingen → Reparaties."
+    },
+    "import_path_not_allowed": {
+      "message": "Het bestand {path} ligt buiten de configuratiemap en de onder allowlist_external_dirs toegestane mappen"
     }
   },
   "selector": {

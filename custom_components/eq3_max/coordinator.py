@@ -33,7 +33,7 @@ from .const import (
     signal_button,
     signal_update,
 )
-from .protocol.devices import CONFIG_ENTRY_KEYS, IDENTITY_KEYS, VIRTUAL_KEYS, MaxDevice
+from .protocol.devices import CONFIG_ENTRY_KEYS, IDENTITY_KEYS, KIND_TEMP, KIND_VALVE, VIRTUAL_KEYS, MaxDevice
 from .protocol.hub import MAIN_RADIO, MaxHub, RadioSpec
 from .protocol.messages import DeviceType, FrameError
 from .radios import extra_radios, radio_identifier, radio_items, radio_names
@@ -42,6 +42,13 @@ from .virtual_source import read_temperature, read_window
 _LOGGER = logging.getLogger(__name__)
 _SEVERITY = {"port_lost": ir.IssueSeverity.ERROR, "stick_deaf": ir.IssueSeverity.ERROR}
 HUB_REFRESH = timedelta(seconds=60)
+# Seconds after the start before settings are read back (the start traffic goes first).
+READ_BACK_DELAY_S = 60.0
+
+
+def config_unknown_issue_id(entry_id: str) -> str:
+    """One repair per entry for all devices whose settings were never learned (0.13.1)."""
+    return f"config_unknown_{entry_id}"
 
 
 def issue_id(kind: str, radio: str) -> str:
@@ -72,6 +79,8 @@ class MaxCulCoordinator:
         self.hub: MaxHub | None = None
         # Wall-clock time of the last "stick_deaf" per module ("" = main).
         self._deaf_since: dict[str, float] = {}
+        # Devices listed in the repair "settings unknown" (async_refresh_config_issue).
+        self._gap_serials: set[str] = set()
         # Options the running hub was built with; the update listener reloads only on change.
         self.options: dict[str, Any] = dict(entry.options)
         self._unsub_refresh: Callable[[], None] | None = None
@@ -125,16 +134,23 @@ class MaxCulCoordinator:
             on_device_added=self._on_device_added,
             on_device_removed=self._on_device_removed,
             on_problem=self._on_problem,
+            on_config_unknown=self._on_config_unknown,
             radios=radios,
             brake=self.entry.options.get(CONF_BRAKE, False),
             # MAX! end times and the time reply follow HA's local time, not the OS zone.
             local_now=lambda: dt_util.now().replace(tzinfo=None),
+            # Settings not known for sure are read back from the devices, a while after the start.
+            read_back_delay=READ_BACK_DELAY_S,
             **connection_kwargs,
         )
         airtime = loaded.get("airtime")
         if isinstance(airtime, dict):
             # The hour's airtime budget belongs to the transmitter: a restart keeps it.
             self.hub.restore_airtime(airtime)
+        ack_table = loaded.get("ack_table")
+        if isinstance(ack_table, dict):
+            # An eq3_max_radio main module answers from its table until it is connected again.
+            self.hub.restore_ack_table(ack_table)
         hub_device = dr.async_get(self.hass).async_get_or_create(
             config_entry_id=self.entry.entry_id,
             identifiers={(DOMAIN, self.address_hex)},
@@ -164,6 +180,7 @@ class MaxCulCoordinator:
             )
             self._radio_device_ids[item["id"]] = radio_device.id
         await self.hub.start()
+        await self.async_refresh_config_issue()
         # Virtual devices: the current value of each source, then every change of it.
         self._watch_sources()
         for dev in list(self.hub.devices.values()):
@@ -240,6 +257,7 @@ class MaxCulCoordinator:
         return {
             "devices": {str(a): d.to_dict() for a, d in self.hub.devices.items()},
             "airtime": self.hub.airtime_state(),
+            "ack_table": self.hub.ack_table_state(),
         }
 
     @callback
@@ -253,6 +271,7 @@ class MaxCulCoordinator:
             # The airtime changed: stored soon, so an unclean stop forgets little of it.
             self._store.async_delay_save(self._data_to_save, 30)
         if device is not None:
+            self._check_config_gaps(device)
             # Only a telegram on the deaf module itself clears its issue: the others
             # usually hear the same devices.
             for radio, since in list(self._deaf_since.items()):
@@ -396,6 +415,74 @@ class MaxCulCoordinator:
                 dev_reg.async_update_device(device.id, via_device_id=via)
 
     @callback
+    def config_gaps(self) -> list[tuple[MaxDevice, dict[str, list[str]]]]:
+        """Per real device (by name), per set, the values never learned (sent as guesses otherwise)."""
+        gaps: list[tuple[MaxDevice, dict[str, list[str]]]] = []
+        if self.hub is None:
+            return gaps
+        for dev in sorted(self.hub.devices.values(), key=lambda d: (d.name or d.serial).lower()):
+            if dev.virtual:
+                continue
+            kinds = self._gaps_of(dev)
+            if kinds:
+                gaps.append((dev, kinds))
+        return gaps
+
+    def _gaps_of(self, dev: MaxDevice) -> dict[str, list[str]]:
+        """Per set the values never learned; none while the hub still asks the device."""
+        if self.hub is None:
+            return {}
+        return {
+            kind: keys
+            for kind in (KIND_TEMP, KIND_VALVE)
+            if (keys := dev.assumed_factory(kind)) and self.hub.read_settled(dev.address, kind)
+        }
+
+    async def async_refresh_config_issue(self) -> None:
+        """One repair listing every device with settings never learned; gone when none is left.
+        Its fix flow (repairs.py) writes them as the factory settings shown."""
+        from .config_defs import async_config_labels  # noqa: PLC0415
+
+        gaps = self.config_gaps()
+        # Devices with values not known: listed, or still being read. Each update of one of
+        # them that leaves nothing unknown refreshes the repair (_check_config_gaps).
+        unknown = [
+            dev for dev in (self.hub.devices.values() if self.hub is not None else ())
+            if not dev.virtual and any(dev.assumed_factory(kind) for kind in (KIND_TEMP, KIND_VALVE))
+        ]
+        self._gap_serials = {dev.serial for dev in unknown}
+        issue = config_unknown_issue_id(self.entry.entry_id)
+        if not gaps:
+            if not unknown:
+                ir.async_delete_issue(self.hass, DOMAIN, issue)
+            # Otherwise the hub still asks: the repair stays as it is (deleting it would
+            # also forget that the user ignored it).
+            return
+        lines = []
+        for dev, kinds in gaps:
+            labels = await async_config_labels(self.hass, [key for keys in kinds.values() for key in keys])
+            lines.append(f"- {dev.name or dev.serial}: {labels}")
+        ir.async_create_issue(
+            self.hass, DOMAIN, issue, is_fixable=True, severity=ir.IssueSeverity.WARNING,
+            translation_key="config_unknown",
+            translation_placeholders={"count": str(len(gaps)), "devices": "\n".join(lines)},
+            data={"entry_id": self.entry.entry_id},
+        )
+
+    @callback
+    def _on_config_unknown(self, device: MaxDevice, kind: str, keys: list[str]) -> None:
+        """The hub left a room mate out: its set holds values never learned."""
+        self.hass.async_create_task(self.async_refresh_config_issue())
+
+    @callback
+    def _check_config_gaps(self, device: MaxDevice) -> None:
+        """A listed device acknowledged a set: the repair shrinks (or goes)."""
+        if device.serial not in self._gap_serials:
+            return
+        if not any(device.assumed_factory(kind) for kind in (KIND_TEMP, KIND_VALVE)):
+            self._gap_serials.discard(device.serial)
+            self.hass.async_create_task(self.async_refresh_config_issue())
+
     def _on_problem(self, kind: str, radio: str = MAIN_RADIO) -> None:
         if kind == "stick_deaf":
             self._deaf_since[radio] = time.time()

@@ -11,6 +11,8 @@ import {
   profileDay,
   weekRows,
   previewRows,
+  toneOf,
+  alerts,
   segmentsToProfile,
   tabsFor,
   canEdit,
@@ -384,4 +386,23 @@ test("previewRows: the draft shows on the edited day and its targets, discarding
   assert.deepEqual(preview[1].segments, rows[1].segments);
   // "Verwerfen" drops the draft: the acknowledged rows are back.
   assert.deepEqual(previewRows(rows, null).map(({ changed, ...row }) => row), rows);
+});
+
+const model = (over = {}) => ({ lowBattery: false, rf: false, window: { open: false }, hvac: "heat", valve: 0, preset: "none", ...over });
+
+test("toneOf: battery and radio errors do not colour the controls", () => {
+  assert.equal(toneOf(model({ lowBattery: true, valve: 30 })), "heat");
+  assert.equal(toneOf(model({ rf: true, window: { open: true } })), "open");
+  assert.equal(toneOf(model({ rf: true, hvac: "off" })), "off");
+  assert.equal(toneOf(model({ lowBattery: true })), "idle");
+});
+
+test("alerts: low battery and radio error as text", () => {
+  const both = model({ lowBattery: true, rf: true });
+  assert.deepEqual(alerts("de", both).map((a) => a.text), ["Batterie schwach", "Funkfehler"]);
+  assert.deepEqual(alerts("en", both).map((a) => a.text), ["Battery low", "Radio error"]);
+  assert.deepEqual(alerts("nl", both).map((a) => a.text), ["Batterij zwak", "Radiofout"]);
+  assert.deepEqual(alerts("de", both).map((a) => [a.icon, a.cls]),
+    [["mdi:battery-alert-variant-outline", "bad"], ["mdi:signal-off", "bad"]]);
+  assert.deepEqual(alerts("de", model()), []);
 });

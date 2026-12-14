@@ -71,8 +71,9 @@ room gets warmer or colder than expected.
 - **Click the current temperature** to open Home Assistant's dialog with its history, **click the
   valve** for the valve history. In the ring, tap the centre for the history; the humidity and valve lines open their own.
   Only the arc itself sets the target (0.1.2+; before, a tap on the valve set 30.5 °C).
-- The coloured stripe on the left shows the state: orange = heating, amber = window open,
-  red = battery low or radio error.
+- The colour of the controls shows the state: orange = heating, amber = window open.
+  **Battery low** and **Radio error** show as a note with text below the temperature (0.13.1+;
+  before, a red stripe coloured the whole card).
 
 ## Symbols
 

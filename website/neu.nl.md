@@ -6,6 +6,9 @@ De belangrijkste toevoegingen van de laatste versies – alle details in de [cha
 
 | Nieuw | Waarvoor | Meer |
 |---|---|---|
+| **Instellingen uit het apparaat lezen** (0.13.1) | onbekende instellingen en ontbrekende weekprogramma's vraagt eq3_max bij het apparaat op in plaats van fabrieksinstellingen te raden; alleen als een apparaat niet antwoordt, helpt een reparatie | [Configuratie](handbuch/konfiguration.md) |
+| **Weekvoorbeeld tijdens bewerken** (0.13.1) | de weekbalken tonen gestreept wat zo meteen wordt geschreven – bijdrage van Hansjshx | [Thermostaatkaart](handbuch/karte.md) |
+| **Beter leesbare kaart** (0.13.1) | batterij- en radiostoring als melding met tekst in plaats van rode bediening, grotere knoppen | [Thermostaatkaart](handbuch/karte.md) |
 | **ESP32 + CC1101 als radiomodule** | een zelfgebouwde radiomodule voor een paar euro, via wifi aangesloten zoals een geflashte Cube; ESPHome-component `eq3_max_radio` uit deze repository, voorbeelden voor DevKit, S3 en ESP32-CAM | [ESP32-radiomodule bouwen](loslegen/esp32-funkmodul.md) |
 | **Virtuele wandthermostaat zonder USB** | als hoofdmodule antwoordt de ESP zelf voor de virtuele apparaten – de virtuele wandthermostaat werkt zo ook via wifi | [Virtuele apparaten](handbuch/virtuelle-geraete.md) |
 | **Vergelijking met esphome-max** | welke ESP-weg bij wie past | [Vergelijking](vergleich.md) |

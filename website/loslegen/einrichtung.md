@@ -65,3 +65,7 @@ Later under **Configure**:
 
 A changed connection is checked with `V` as during setup and reloads the
 integration; the settings take effect without a restart.
+
+!!! tip "All working?"
+    Then the project is glad of a [⭐ on GitHub](https://github.com/ma-schmitz/eq3_max).
+    It helps other MAX! owners find eq3_max.

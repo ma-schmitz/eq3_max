@@ -250,9 +250,8 @@ data:
     - <thermostat kitchen>
 ```
 
-The devices do not report their program; the integration only knows what it wrote itself. A
-program that exists only in the device (set on the device, by the Cube or from Homegear) cannot
-be copied ("no week program stored for …"). As with `set_week_profile`, a target's whole room
+The integration knows the program it wrote or (from 0.13.1) read from the device. As long as
+it is not read (the device has not answered yet), it cannot be copied ("no week program stored for …"). As with `set_week_profile`, a target's whole room
 gets the program, and unchanged days are skipped.
 
 ### `eq3_max.set_time`
@@ -284,7 +283,7 @@ learns them. Meant for installations set up before the export carried week progr
 
 | Field | Required | Values |
 |---|---|---|
-| `path` | no | path of the export file, default `/config/eq3_max_export.json` |
+| `path` | no | path of the export file, default `/config/eq3_max_export.json`; only in the configuration folder or a folder allowed under `allowlist_external_dirs` (from 0.13.1) |
 | `overwrite` | no | `true`: also replace days eq3_max already knows; default `false`: only unknown days |
 
 ```yaml
@@ -433,7 +432,7 @@ data:
   room's other thermostats.
 - Values off the grid are refused ("value must be between … in steps of …"); 21.3 °C does not
   work.
-- The devices do not report their settings back: the entity shows the last acknowledged value,
+- The entity shows the last acknowledged or read value,
   the attribute `quelle` where it came from.
 
 ### Switching the radio module

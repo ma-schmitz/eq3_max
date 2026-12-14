@@ -390,13 +390,18 @@ class MaxCulConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_json(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            try:
-                data = await self.hass.async_add_executor_job(load_export, user_input["path"])
-                self._devices = devices_from_export(data)
-            except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                errors["base"] = "cannot_read"
+            from .services import import_path_allowed  # noqa: PLC0415
+
+            if not import_path_allowed(self.hass, user_input["path"]):
+                errors["base"] = "path_not_allowed"
             else:
-                return await self.async_step_confirm()
+                try:
+                    data = await self.hass.async_add_executor_job(load_export, user_input["path"])
+                    self._devices = devices_from_export(data)
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    errors["base"] = "cannot_read"
+                else:
+                    return await self.async_step_confirm()
         schema = vol.Schema({vol.Required("path", default="/config/eq3_max_export.json"): str})
         return self.async_show_form(step_id="json", data_schema=schema, errors=errors)
 

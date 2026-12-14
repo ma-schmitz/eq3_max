@@ -6,6 +6,9 @@ The main additions of the last versions – all details in the [changelog](chang
 
 | New | What for | More |
 |---|---|---|
+| **Settings read from the device** (0.13.1) | eq3_max asks the device for unknown settings and missing week programs instead of guessing factory settings; only if a device does not answer, a repair helps | [Configuration](handbuch/konfiguration.md) |
+| **Week preview while editing** (0.13.1) | the week bars show dashed what is about to be written – contributed by Hansjshx | [Thermostat card](handbuch/karte.md) |
+| **Easier-to-read card** (0.13.1) | battery and radio faults as a note with text instead of red controls, bigger buttons | [Thermostat card](handbuch/karte.md) |
 | **ESP32 + CC1101 as radio module** | a home-built radio module for a few euros, connected over Wi-Fi like a flashed Cube; ESPHome component `eq3_max_radio` from this repository, examples for DevKit, S3 and ESP32-CAM | [Building an ESP32 radio module](loslegen/esp32-funkmodul.md) |
 | **Virtual wall thermostat without USB** | as main module the ESP acknowledges for the virtual devices itself – so the virtual wall thermostat works over Wi-Fi too | [Virtual devices](handbuch/virtuelle-geraete.md) |
 | **Comparison with esphome-max** | which ESP route suits whom | [Comparison](vergleich.md) |

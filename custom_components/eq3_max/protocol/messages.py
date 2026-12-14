@@ -755,6 +755,18 @@ def decode_week_profile_part(words: bytes) -> list[ProfilePoint]:
     return points
 
 
+# --- Reading settings back (forum.fhem.de topic 115018, tested 14.12.2026): the device's
+# own set type with flag 08 and payload 00 makes it answer with what it holds, in the
+# layout it is set with, carrying the request's counter and without an acknowledgement.
+# 0x11/0x12 answer with one telegram, 0x10 with the whole week (14 telegrams, day 0-6,
+# part 0 and 1). Other types with flag 08 (group id, links, pairing) stay unanswered.
+READ_FLAGS = 0x08
+
+
+def build_read_request(counter: int, src: int, dst: int, msg_type: int) -> Frame:
+    return Frame(counter & 0xFF, READ_FLAGS, msg_type, src, dst, 0, b"\x00")
+
+
 def build_config_week_profile(counter: int, src: int, dst: int, *, day: int, part: int, words: bytes) -> Frame:
     if not 0 <= day < WEEK_PROFILE_DAYS:
         raise ValueError(f"day must be 0 (Saturday) to 6 (Friday), got {day}")

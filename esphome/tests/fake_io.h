@@ -15,7 +15,10 @@ struct Sent {
 struct FakeIo : eq3max::RadioIo {
   std::vector<std::string> lines;
   std::vector<Sent> sent;
+  bool accept = true;  // false: the send queue is full
   bool transmit(const uint8_t *b, size_t n, bool wake) override {
+    if (!accept)
+      return false;
     sent.push_back({std::vector<uint8_t>(b, b + n), wake});
     return true;
   }

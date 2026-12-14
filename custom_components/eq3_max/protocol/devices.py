@@ -393,6 +393,44 @@ class MaxDevice:
             del self.pending_config[kind]
             self.clear_config_failed(kind)
 
+    def report_config(self, kind: str, values: dict[str, Any]) -> list[str]:
+        """Values the device reported itself (read back): known now. A pending change
+        stays pending and goes out as asked. Returns the keys taken."""
+        taken = [key for key in values if key in self.config_keys and config_kind(key) == kind]
+        for key in taken:
+            self.config[key] = values[key]
+            self.config_source[key] = SOURCE_REPORTED
+        return taken
+
+    def unread_config_kinds(self) -> list[str]:
+        """Sets the device can be asked for whose values are not known for sure (never
+        acknowledged nor reported: assumed or taken over from elsewhere)."""
+        if self.virtual:
+            return []
+        if self.is_heating_thermostat:
+            kinds = (KIND_TEMP, KIND_VALVE)
+        elif self.device_type is DeviceType.WALL_THERMOSTAT:
+            kinds = (KIND_TEMP,)  # its valve set holds only the boost duration
+        else:
+            return []
+        return [
+            kind
+            for kind in kinds
+            if kind not in self.pending_config
+            and any(
+                self.config_source.get(key) not in (SOURCE_SET, SOURCE_REPORTED)
+                for key in self.config_keys
+                if config_kind(key) == kind
+            )
+        ]
+
+    @property
+    def week_profile_unknown(self) -> bool:
+        """Days of the week program not known (and none being written)."""
+        if self.virtual or not self.is_climate or self.week_profile_writing:
+            return False
+        return any(day not in self.week_profile or day in self.week_profile_doubt for day in WEEKDAYS)
+
     def adopt_week_profile(self, profile: dict[str, list[dict[str, Any]]], overwrite: bool = False) -> list[str]:
         """Take days of a week program known from elsewhere (an export file) as the stored
         copy; nothing goes on air. Without `overwrite` only days still unknown (neither

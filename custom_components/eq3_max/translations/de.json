@@ -98,7 +98,8 @@
       "cannot_read": "Die Exportdatei konnte nicht gelesen werden.",
       "homegear_unreachable": "Homegear ist nicht erreichbar.",
       "name_missing": "Bitte einen Namen angeben.",
-      "name_taken": "Diesen Namen trägt schon ein Funkmodul."
+      "name_taken": "Diesen Namen trägt schon ein Funkmodul.",
+      "path_not_allowed": "Lesbar sind nur Dateien im Konfigurationsordner oder in einem unter allowlist_external_dirs freigegebenen Ordner"
     },
     "abort": {
       "already_configured": "Diese Zentralen-Adresse oder dieses Funkmodul ist schon eingerichtet.",
@@ -276,12 +277,27 @@
         "step": {
           "confirm": {
             "title": "Entitäten des Vorgängers übernehmen?",
-            "description": "eQ-3 MAX! hat {count} Entitäten eines Vorgängers (Homematic/Homegear, max_cul oder MAX! Cube) gefunden, die zu Geräten gehören, die es jetzt bedient:\n\n{entities}\n\nMit **Absenden** werden diese Einträge entfernt, und die Entitäten von eQ-3 MAX! treten an ihre Stelle: Entitäts-ID, Bereich, Name, Symbol, Aliasse und Labels gehen mit, Dashboards und Automationen laufen also weiter. Bis dahin stehen die Entitäten von eQ-3 MAX! mit einem Zusatz (z. B. `_2`) daneben. Ohne Bestätigung wird nichts geändert; Entitäten anderer Integrationen (z. B. eigene Templates) werden nie angefasst. Wer die alten Einträge behalten will, ignoriert diese Reparatur."
+            "description": "eQ-3 MAX! hat {count} Entitäten eines Vorgängers (Homematic/Homegear, max_cul oder MAX! Cube) gefunden, die zu Geräten gehören, die es jetzt bedient:\n\n{entities}\n\nMit **OK** werden diese Einträge entfernt, und die Entitäten von eQ-3 MAX! treten an ihre Stelle: Entitäts-ID, Bereich, Name, Symbol, Aliasse und Labels gehen mit, Dashboards und Automationen laufen also weiter. Bis dahin stehen die Entitäten von eQ-3 MAX! mit einem Zusatz (z. B. `_2`) daneben. Ohne Bestätigung wird nichts geändert; Entitäten anderer Integrationen (z. B. eigene Templates) werden nie angefasst. Wer die alten Einträge behalten will, ignoriert diese Reparatur."
           }
         },
         "abort": {
           "predecessor_active": "Die Integration {integration} ist noch geladen. Erst entfernen und Home Assistant neu starten, dann erneut bestätigen.",
           "entry_gone": "Den Eintrag von eQ-3 MAX! gibt es nicht mehr."
+        }
+      }
+    },
+    "config_unknown": {
+      "title": "Einstellungen unbekannt bei {count} Geräten",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Werksvorgaben für die unbekannten Werte schreiben?",
+            "description": "Ein MAX!-Gerät nimmt seine Einstellungen nur als ganzen Satz an. eQ-3 MAX! fragt unbekannte Werte beim Gerät ab; diese Geräte haben dreimal nicht geantwortet (etwa außer Reichweite oder bei schwacher Batterie):\n\n{devices}\n\nSolange sie unbekannt sind, wird eine Änderung über eine Entität abgelehnt, und ein Thermostat übernimmt keine Werte seines Raums. Mit **OK** werden die angezeigten Werte (die Werksvorgaben) geschrieben; bekannte Werte bleiben, wie sie sind. Sobald ein Gerät quittiert, gelten sie als bekannt. Andere Werte stellst du stattdessen auf der Seite **eQ-3 MAX!** ein – oder ignorierst diese Reparatur."
+          }
+        },
+        "abort": {
+          "config_known": "Alle Werte dieses Satzes sind inzwischen bekannt.",
+          "entry_gone": "Die Integration ist nicht geladen."
         }
       }
     }
@@ -803,6 +819,12 @@
     },
     "import_no_week_profile": {
       "message": "Die Exportdatei {path} enthält kein Wochenprogramm"
+    },
+    "config_set_unknown": {
+      "message": "{name}: Der Satz enthält Werte, die eQ-3 MAX! noch nicht kennt ({values}); nichts gesendet. Sie werden gerade beim Gerät abgefragt – in ein paar Minuten noch einmal versuchen. Antwortet das Gerät nicht, erscheint unter Einstellungen → Reparaturen „Einstellungen unbekannt“."
+    },
+    "import_path_not_allowed": {
+      "message": "Die Datei {path} liegt außerhalb des Konfigurationsordners und der unter allowlist_external_dirs freigegebenen Ordner"
     }
   },
   "selector": {

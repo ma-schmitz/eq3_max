@@ -65,3 +65,7 @@ Später unter **Konfigurieren**:
 
 Eine geänderte Verbindung wird wie bei der Einrichtung mit `V` geprüft und lädt die
 Integration neu; die Einstellungen wirken ohne Neustart.
+
+!!! tip "Läuft alles?"
+    Dann freut sich das Projekt über einen [⭐ auf GitHub](https://github.com/ma-schmitz/eq3_max).
+    So finden andere MAX!-Besitzer eq3_max leichter.

@@ -7,9 +7,54 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.13.1] – 2026-12-14
+
+Feinschliff nach dem Dauerlauf des ESP32-Funkmoduls, eine besser lesbare Thermostatkarte und Einstellungen,
+die vom Gerät gelesen statt geraten werden.
+
 ### Neu
 - **Thermostatkarte:** Die Wochenbalken zeigen schon beim Bearbeiten eine Vorschau (gestrichelt umrandet) –
-  für den geöffneten Tag und die unter „Schreiben auf“ gewählten Tage.
+  für den geöffneten Tag und die unter „Schreiben auf“ gewählten Tage. Danke an Hansjshx (#26, #28).
+- **ESP32-Funkmodul:** Die Beispielkonfigurationen bringen den Sensor **Uptime** mit – fällt er auf null,
+  ist das Modul neu gestartet (etwa bei wackliger Stromversorgung).
+
+### Geändert
+- **Thermostatkarte:** „Batterie schwach“ und „Funkfehler“ stehen jetzt als Hinweis mit Text auf der Karte,
+  statt die ganze Bedienung rot zu färben; der Streifen am linken Rand entfällt. Der aktive Modus ist hell
+  hinterlegt und umrandet statt weiß auf Orange, Warn- und Fehlerfarben sind in hellen und dunklen Themes
+  lesbar (Kontrast nachgemessen). Modus-Knöpfe, Plus/Minus und Zahnrad sind 44 px hoch – leichter zu treffen.
+
+### Geändert (bitte lesen)
+- **Einstellungen und Wochenprogramm werden vom Gerät gelesen statt geraten.** Ein MAX!-Gerät nimmt seine
+  Einstellungen nur als ganzen Satz an (Temperaturen bzw. Ventil). Bisher gingen beim Ändern eines Werts die
+  Werte des Satzes, die eq3_max nie erfahren hatte, als Werksvorgaben mit – am Gerät eingestellte Werte gingen
+  so still verloren. Jetzt fragt eq3_max sie beim Gerät ab: Eine Minute nach dem Start liest es nacheinander
+  (mit Pausen, als Hintergrund-Telegramm innerhalb der Sendezeit) bei jedem Heizkörper- und Wandthermostat die
+  Sätze, die es nicht selbst gesetzt hat, und fehlende Wochenprogramme – das ganze Programm mit einer Abfrage.
+  Gelesene Werte stehen danach mit der Quelle `gemeldet` da. Das betrifft auch Werte, die aus Cube, Homegear
+  oder FHEM übernommen wurden. Den Weg hat Wzut im FHEM-Forum gefunden (Typ des Satzes mit Flag 08).
+- **Antwortet ein Gerät nicht** (dreimal, im Abstand von 15 Minuten), bleiben seine unbekannten Werte unbekannt:
+  Eine Änderung über eine Entität wird dann abgelehnt, ein Thermostat übernimmt keine Werte seines Raums, und
+  unter **Einstellungen → Reparaturen** erscheint „Einstellungen unbekannt bei N Geräten“. **OK** schreibt dort
+  für alle die angezeigten Werksvorgaben, bekannte Werte bleiben; andere Werte stellt man auf der Seite
+  **eQ-3 MAX!** ein. Solange noch gelesen wird, lehnt eine Entität die Änderung mit dem Hinweis ab, es in ein
+  paar Minuten noch einmal zu versuchen; Automationen, die Konfigurationswerte setzen, bekommen bis dahin
+  einen Fehler.
+- **Neu angelernte Geräte** werden genauso gelesen; geschrieben wird beim Anlernen nichts.
+- **Nicht lesbar** sind Gruppen-ID (Raum), Verknüpfungen und Firmware: Darauf antwortet ein MAX!-Gerät nicht.
+
+### Behoben
+- **Quittungstabelle des ESP-Hauptmoduls:** Stehen mehr als 32 virtuelle Geräte an, quittiert eq3_max die
+  übrigen selbst, statt sie unbeantwortet zu lassen. Nach einem Neustart von Home Assistant antwortet eq3_max
+  nicht zusätzlich über ein anderes Funkmodul, solange der ESP noch aus seiner Tabelle quittiert (keine
+  doppelte Quittung). Die Warnung „Tabelle voll“ kommt wieder, wenn sie nach Platzschaffen erneut voll läuft.
+- **ESP32-Funkmodul:** Ein Befehl, der wegen voller Warteschlange nicht rausging, verbraucht keine Sendezeit
+  mehr; fehlerhafte Sendezeilen werden verworfen; der Empfangszeitpunkt wird sicher gegen Unterbrechungen
+  gelesen.
+- **Import von Wochenprogrammen** (Aktion `import_week_profile` und Einrichtung aus einer JSON-Datei) liest
+  nur noch Dateien im Konfigurationsordner oder in einem unter `allowlist_external_dirs` freigegebenen Ordner.
+- **Fehlstart:** Scheitert der Start der Funkverbindung auf halbem Weg, wird das bereits Gestartete wieder
+  beendet, statt weiterzulaufen und den Anschluss belegt zu halten.
 
 ## [0.13.0] – 2026-12-13
 

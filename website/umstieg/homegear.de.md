@@ -105,7 +105,7 @@ Vorher jeweils eine `.bak`-Kopie anlegen.
 5. **Übernahme der Entitäten bestätigen** (ab 0.9.0). eq3_max fasst die alten
    homematic-Einträge nicht von selbst an: Unter Einstellungen → System → **Reparaturen**
    steht „Entitäten eines Vorgängers können übernommen werden“ mit der Liste der betroffenen
-   Entitäten. Liste prüfen, **Absenden** – erst dann werden die alten Einträge entfernt und
+   Entitäten. Liste prüfen, **OK** – erst dann werden die alten Einträge entfernt und
    Entity-ID, Bereich, Name, Symbol, Aliase und Labels gehen auf die Entitäten von eq3_max
    über. Bis dahin stehen diese mit `_2` daneben.
 

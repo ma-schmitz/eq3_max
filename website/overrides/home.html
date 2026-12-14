@@ -306,6 +306,7 @@
 
   <div class="e3-footer-cta">
     <a class="e3-btn e3-btn--primary" href="{{ 'handbuch/' | url }}">{{ "Zum Handbuch" if de else ("Naar het handboek" if nl else "Read the manual") }}</a>
+    <p>{{ "Läuft eq3_max bei dir? Dann lass gern einen" if de else ("Draait eq3_max bij jou? Laat dan gerust een" if nl else "Is eq3_max working for you? Then feel free to leave a") }} <a href="{{ config.repo_url }}">{{ "⭐ auf GitHub" if de else ("⭐ achter op GitHub" if nl else "⭐ on GitHub") }}</a>{{ " da – so finden andere MAX!-Besitzer das Projekt leichter." if de else (" – zo vinden andere MAX!-bezitters het project makkelijker." if nl else " – it helps other MAX! owners find the project.") }}</p>
     <p>{{ "Fragen und Fehler:" if de else ("Vragen en fouten:" if nl else "Questions and bugs:") }} <a href="{{ config.repo_url }}/issues">{{ "Issues auf GitHub" if de else ("Issues op GitHub" if nl else "Issues on GitHub") }}</a></p>
   </div>
 {% endblock %}

@@ -104,7 +104,7 @@ Create a `.bak` copy of each file first.
 5. **Confirm the takeover of the entities** (from 0.9.0). eq3_max does not touch the old
    homematic entries on its own: Settings → System → **Repairs** shows "Entities of a
    predecessor can be taken over" with the list of affected entities. Check the list, press
-   **Submit** – only then the old entries are removed and entity ID, area, name, icon, aliases
+   **OK** – only then the old entries are removed and entity ID, area, name, icon, aliases
    and labels move to the eq3_max entities. Until then these sit next to them with `_2`.
 
 ## 6. Acceptance test

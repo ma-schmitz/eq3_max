@@ -9,6 +9,13 @@ from custom_components.eq3_max.const import DOMAIN
 
 from .conftest import HT, WT
 
+
+def learned(hub):
+    """Every setting known (as after a Homegear/Cube takeover): entities may change them."""
+    for dev in hub.devices.values():
+        for key in dev.config_source:
+            dev.config_source[key] = "homegear"
+
 TEMP_NUMBERS = ("komfort", "eco", "maximal", "minimal", "offset", "fenster_temperatur", "fenster_dauer")
 VALVE_NUMBERS = ("boost_ventil", "entkalkung_stunde", "ventil_max", "ventil_offset")
 VALVE_SELECTS = ("boost_dauer", "entkalkung_tag")
@@ -67,13 +74,14 @@ async def test_factory_values_with_source_and_ranges(hass, setup_entry, fake_hub
 
 async def test_number_set_value_goes_to_hub_and_shows_pending(hass, setup_entry, fake_hub):
     hub = fake_hub.last
+    learned(hub)
     await hass.services.async_call(
         "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_komfort", "value": 22.5}, blocking=True
     )
     assert hub.commands[-1] == ("config", HT, "komfort", 22.5)
     st = hass.states.get("number.ht_bad_komfort")
     assert st.state == "21.0" and st.attributes["ausstehend"] == 22.5
-    assert st.attributes["quelle"] == "werksvorgabe"
+    assert st.attributes["quelle"] == "homegear"
     hub.ack_config(HT, "temp")
     await hass.async_block_till_done()
     st = hass.states.get("number.ht_bad_komfort")
@@ -82,6 +90,7 @@ async def test_number_set_value_goes_to_hub_and_shows_pending(hass, setup_entry,
 
 async def test_changing_one_value_keeps_the_others(hass, setup_entry, fake_hub):
     hub = fake_hub.last
+    learned(hub)
     hub.devices[HT].config["eco"] = 16.0
     await hass.services.async_call(
         "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_maximal", "value": 25}, blocking=True
@@ -92,6 +101,7 @@ async def test_changing_one_value_keeps_the_others(hass, setup_entry, fake_hub):
 
 async def test_select_sets_valve_values(hass, setup_entry, fake_hub):
     hub = fake_hub.last
+    learned(hub)
     await hass.services.async_call(
         "select", "select_option", {ATTR_ENTITY_ID: "select.ht_bad_entkalkung_tag", "option": "wednesday"},
         blocking=True,
@@ -113,6 +123,7 @@ async def test_select_sets_valve_values(hass, setup_entry, fake_hub):
 
 async def test_wall_thermostat_number_sets_temperature_config(hass, setup_entry, fake_hub):
     hub = fake_hub.last
+    learned(hub)
     await hass.services.async_call(
         "number", "set_value", {ATTR_ENTITY_ID: "number.wt_wohnzimmer_offset", "value": -1.5}, blocking=True
     )

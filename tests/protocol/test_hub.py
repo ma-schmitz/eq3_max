@@ -1280,6 +1280,35 @@ async def test_newly_paired_device_gets_factory_config(hub):
     assert dev.config["ventil_max"] == 100 and dev.config_source["ventil_max"] == "werksvorgabe"
 
 
+async def test_newly_paired_device_gets_no_guessed_settings_written(hub):
+    """After the pong nothing is written: the reload that follows reads the settings
+    back from the device (0.13.1) instead of writing assumed factory values."""
+    h, cul, rec = hub
+    h.open_pairing()
+    ping = "10" + "01" + "00" + "MEQ0000001".encode().hex().upper()
+    cul.feed(line(1, 0x00, MsgType.PAIR_PING, 0x123456, 0, 0, ping))
+    await until(lambda: len(sent(cul)) == 1)
+    ack(cul, 0x123456, sent(cul)[0])  # the device acknowledges the pong
+    await until(lambda: len(rec.added) == 1, timeout=1.0)
+    await asyncio.sleep(0.1)
+    dev = h.devices[0x123456]
+    assert dev.pending_config == {}
+    assert not [l for l in sent(cul) if l[8:10] in ("11", "12")]
+
+
+async def test_a_known_device_pairing_again_gets_no_factory_sets(hub):
+    h, cul, rec = hub
+    h.open_pairing()
+    serial = h.devices[HT].serial
+    ping = "10" + "01" + "00" + serial.encode().hex().upper()
+    cul.feed(line(1, 0x00, MsgType.PAIR_PING, HT, CENTRAL, 0, ping))
+    await until(lambda: len(sent(cul)) >= 1)
+    ack(cul, HT, sent(cul)[0])
+    await asyncio.sleep(0.1)
+    assert h.devices[HT].pending_config == {}
+    assert not [l for l in sent(cul) if l[8:10] in ("11", "12")]
+
+
 async def test_successful_reset_drops_queued_config(hub):
     h, cul, rec = hub
     h.set_temperature(HT, 21.0, Mode.MANUAL)
@@ -2537,12 +2566,18 @@ def _room():
     return [wt, a, b, other]
 
 
-async def _room_hub(cul):
+async def _room_hub(cul, known=True, on_config_unknown=lambda dev, kind, keys: None):
     h = MaxHub(
         "/dev/serial/by-path/x", CENTRAL, _room(),
         on_update=lambda d: None, on_button=lambda d, t: None, on_device_added=lambda d: None,
         on_problem=lambda *a: None, open_connection=cul.open, ack_timeout=0.05,
+        on_config_unknown=on_config_unknown,
     )
+    if known:
+        # Settings learned (Homegear/Cube): mates may follow the room.
+        for dev in h.devices.values():
+            for key in dev.config_source:
+                dev.config_source[key] = "homegear"
     await h.start()
     await until(lambda: h.connected)
     return h
@@ -2685,6 +2720,29 @@ async def test_a_value_the_mate_cannot_take_is_left_out_with_a_warning(caplog):
         assert sent(cul)[1][16:22] == "A1B002"
         assert "ht-wohnzimmer1" in caplog.text and "eco" in caplog.text
         assert h.devices[HT].pending_config == {}
+    finally:
+        await h.stop()
+
+
+async def test_room_mate_with_unknown_settings_does_not_follow(caplog):
+    """A mate whose set holds values never learned gets no guesses: it keeps its set,
+    the hub reports it (repair), the rest of the room follows."""
+    cul = FakeCul()
+    reported = []
+    h = await _room_hub(cul, on_config_unknown=lambda dev, kind, keys: reported.append((dev.address, kind, keys)))
+    try:
+        for key in ("minimal", "fenster_dauer"):
+            h.devices[HT].config_source[key] = "werksvorgabe"
+        h.set_config(WT, "eco", 16.0)
+        await until(lambda: len(sent(cul)) == 1)
+        ack(cul, WT, sent(cul)[0])
+        await until(lambda: len(sent(cul)) == 2)
+        ack(cul, 0xA1B002, sent(cul)[1])
+        await asyncio.sleep(0.05)
+        assert [l[16:22] for l in sent(cul)] == [f"{WT:06X}", "A1B002"]
+        assert h.devices[HT].pending_config == {} and h.devices[HT].config["eco"] != 16.0
+        assert reported == [(HT, "temp", ["minimal", "fenster_dauer"])]
+        assert "ht-wohnzimmer1" in caplog.text and "unknown" in caplog.text
     finally:
         await h.stop()
 

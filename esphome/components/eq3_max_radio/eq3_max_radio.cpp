@@ -10,6 +10,7 @@
 #include <lwip/sockets.h>
 #include <unistd.h>
 
+#include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 
 #include "cc1101_regs.h"
@@ -175,7 +176,13 @@ void Eq3MaxRadio::handle_rx_() {
 // GDO0, so it is complete - anything implausible at the head is rubbish and is flushed.
 // Later ones may still be coming in and are left alone.
 bool Eq3MaxRadio::read_one_rx_(bool first) {
-  uint32_t end_ms = static_cast<uint32_t>(this->rx_time_us_ / 1000);
+  int64_t rx_us;
+  {
+    // Written by the GDO0 interrupt; 64 bit are two loads on the ESP32, so not torn here.
+    esphome::InterruptLock lock;
+    rx_us = this->rx_time_us_;
+  }
+  uint32_t end_ms = static_cast<uint32_t>(rx_us / 1000);
   uint8_t avail = this->read_status_(RXBYTES);
   if (avail & 0x80) {  // overflow
     ESP_LOGW(TAG, "Empfangspuffer übergelaufen");

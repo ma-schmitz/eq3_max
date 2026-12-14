@@ -16,6 +16,8 @@ class Credit {
   bool take(uint16_t cost);
   // Books `cost` whatever is left (acknowledgements are never refused); stops at 0.
   void book(uint16_t cost);
+  // Gives `cost` back (a send that did not go out after all); stops at MAX.
+  void give(uint16_t cost);
   uint16_t value() const { return value_; }
 
  private:

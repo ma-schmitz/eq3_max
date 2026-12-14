@@ -41,7 +41,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/ma-schmitz/eq3_max
-      ref: v0.13.0
+      ref: v0.13.1
       path: esphome/components
     components: [eq3_max_radio]
 
@@ -67,6 +67,9 @@ eq3_max_radio:
     ignore_strapping_warning: true
 
 sensor:
+  # Time since the last start: a drop to zero shows a restart.
+  - platform: uptime
+    name: "Uptime"
   - platform: eq3_max_radio
     airtime_last_hour:
       name: "Airtime last hour"

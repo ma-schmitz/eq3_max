@@ -18,7 +18,7 @@ namespace esphome::eq3_max_radio {
 
 // Reported in the version line ("V <version> eq3_max_radio caps=zv"); keep in step
 // with eq3_max's manifest.json when releasing.
-static constexpr const char *VERSION = "0.13.0";
+static constexpr const char *VERSION = "0.13.1";
 
 class Eq3MaxRadio : public Component,
                     public spi::SPIDevice<spi::BIT_ORDER_MSB_FIRST, spi::CLOCK_POLARITY_LOW,

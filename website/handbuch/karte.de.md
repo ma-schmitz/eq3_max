@@ -73,8 +73,9 @@ Abweichung erklärt, warum ein Raum wärmer oder kälter wird als erwartet.
 - **Klick auf die Ist-Temperatur** öffnet den Home-Assistant-Dialog mit dem Verlauf, **Klick auf
   das Ventil** den Ventilverlauf. Im Ring öffnet ein Tipp in die Mitte den Verlauf; Feuchte- und Ventilzeile öffnen ihren eigenen.
   Nur der Bogen selbst stellt den Sollwert ein (ab 0.1.2; vorher setzte ein Tippen aufs Ventil 30,5 °C).
-- Der farbige Streifen links zeigt den Zustand: orange = heizt, orange-gelb = Fenster offen,
-  rot = Batterie schwach oder Funkfehler.
+- Die Farbe der Bedienung zeigt den Zustand: orange = heizt, orange-gelb = Fenster offen.
+  **Batterie schwach** und **Funkfehler** stehen als Hinweis mit Text unter der Temperatur (ab 0.13.1;
+  vorher färbte ein roter Streifen die ganze Karte).
 
 ## Symbole
 

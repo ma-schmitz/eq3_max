@@ -705,6 +705,8 @@ async def test_virtual_wall_never_gets_radio_commands(hub):
 
 async def test_config_of_the_virtual_wall_is_shared_with_the_room(hub):
     h, cul, _ = hub; room(h, mates=(HT,))
+    for key in h.devices[HT].config_source:
+        h.devices[HT].config_source[key] = "homegear"  # learned: the mate may follow
     h.set_config_set(VW, "temp", {"komfort": 22.5, "eco": 16.0})
     assert h.devices[VW].config["eco"] == 16.0 and h.devices[VW].pending_config == {}
     await until(lambda: len(sent(cul)) >= 1)

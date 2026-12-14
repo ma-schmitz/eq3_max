@@ -73,8 +73,9 @@ groot verschil verklaart waarom een kamer warmer of kouder wordt dan verwacht.
   openen, **klik op de klep** voor de klepgeschiedenis. Tik in de ring op het midden voor de
   geschiedenis; de regels voor luchtvochtigheid en klep openen hun eigen geschiedenis.
   Alleen de boog zelf stelt de doeltemperatuur in (0.1.2+; daarvoor zette een tik op de klep 30,5 °C).
-- De gekleurde streep links toont de status: oranje = verwarmt, amber = raam open,
-  rood = batterij zwak of radiofout.
+- De kleur van de bediening toont de status: oranje = verwarmt, amber = raam open.
+  **Batterij zwak** en **Radiofout** staan als melding met tekst onder de temperatuur (vanaf 0.13.1;
+  daarvoor kleurde een rode streep de hele kaart).
 
 ## Symbolen
 
@@ -126,6 +127,8 @@ door aan de gekoppelde thermostaten.
   programma niet: getoond wordt wat ze het laatst hebben bevestigd; onbekende dagen zijn grijs.
 - Tik op een dag → bewerk zijn periodes (eindtijd in stappen van 5 minuten, temperatuur,
   invoegen, verwijderen). Een onbekende dag begint met het fabrieksprogramma als sjabloon.
+- **Voorbeeld:** tijdens het bewerken tonen de balken van de dag en van de gekozen dagen al het
+  concept, gestippeld omrand, tot het geschreven of verworpen is.
 - **Schrijven naar:** kies de dagen waar het programma naartoe gaat (‘alle’ voor de hele week).
 - **Kopiëren van …** laadt de dag van een andere thermostaat in de editor.
 - **Gaat ook naar:** eq3_max schrijft het programma ook naar de thermostaten van de kamer.

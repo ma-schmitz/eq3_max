@@ -37,6 +37,7 @@ async def open_options(hass, entry):
 
 
 async def test_full_flow_with_json(hass, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     path = tmp_path / "export.json"
     path.write_text(json.dumps(EXPORT))
     p1, p2 = patches()
@@ -92,6 +93,7 @@ async def test_invalid_address(hass):
 
 
 async def test_unreadable_json(hass, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     p1, p2 = patches()
     with p1, p2:
         r = await start(hass)
@@ -100,6 +102,19 @@ async def test_unreadable_json(hass, tmp_path):
         r = await hass.config_entries.flow.async_configure(r["flow_id"], {"source": "json"})
         r = await hass.config_entries.flow.async_configure(r["flow_id"], {"path": str(tmp_path / "missing.json")})
     assert r["errors"] == {"base": "cannot_read"}
+
+
+async def test_json_outside_allowed_dirs_is_refused(hass, tmp_path):
+    path = tmp_path / "export.json"
+    path.write_text('{"version": 1, "devices": []}')
+    p1, p2 = patches()
+    with p1, p2:
+        r = await start(hass)
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"port": PORT})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"address": "C0FFEE"})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"source": "json"})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"path": str(path)})
+    assert r["errors"] == {"base": "path_not_allowed"}
 
 
 async def test_no_import_creates_empty_entry(hass):
@@ -186,6 +201,7 @@ async def test_options_away_out_of_range(hass, entry):
 
 
 async def test_json_with_wrong_structure(hass, tmp_path):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     path = tmp_path / "bad.json"
     path.write_text(json.dumps({"version": 1, "devices": [42]}))
     p1, p2 = patches()
@@ -214,6 +230,7 @@ FULL_EXPORT = {
 
 
 async def test_imported_values_are_shown_after_setup(hass, tmp_path, fake_hub):
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
     path = tmp_path / "export.json"
     path.write_text(json.dumps(FULL_EXPORT))
     p1, p2 = patches()

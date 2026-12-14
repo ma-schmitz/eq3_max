@@ -7,9 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.1] – 2026-12-14
+
+Polish after the long run of the ESP32 radio module, a thermostat card that is easier to read, and settings
+read from the device instead of guessed.
+
 ### New
 - **Thermostat card:** the week bars show a preview (dashed outline) while you edit – for the open day
-  and the days chosen under "Write to".
+  and the days chosen under "Write to". Thanks to Hansjshx (#26, #28).
+- **ESP32 radio module:** the example configurations bring the sensor **Uptime** – if it drops to zero,
+  the module restarted (for example because of a shaky power supply).
+
+### Changed
+- **Thermostat card:** "Battery low" and "Radio error" now show as a note with text on the card instead of
+  colouring all controls red; the stripe on the left edge is gone. The active mode has a light fill and an
+  outline instead of white on orange; warning and error colours are readable in light and dark themes
+  (contrast measured). Mode buttons, plus/minus and the gear are 44 px high – easier to hit.
+
+### Changed (please read)
+- **Settings and week program are read from the device instead of guessed.** A MAX! device only takes its
+  settings as a whole set (temperatures or valve). Until now, changing one value sent the values of the set
+  eq3_max never learned as factory settings – values set at the device were silently lost. Now eq3_max asks
+  the device: a minute after the start it reads, one after another (with pauses, as a background telegram
+  within the airtime), from every radiator and wall thermostat the sets it did not set itself and missing week
+  programs – the whole program with one request. Values read show the source `gemeldet` (reported). This
+  includes values taken over from the Cube, Homegear or FHEM. Wzut found the way in the FHEM forum (the set's
+  type with flag 08).
+- **If a device does not answer** (three times, 15 minutes apart), its unknown values stay unknown: a change
+  through an entity is refused, a thermostat does not take over values of its room, and **Settings → Repairs**
+  shows "Settings unknown on N devices". **OK** there writes the factory settings shown for all of them, known
+  values stay; other values are entered on the page **eQ-3 MAX!**. While reading is still going on, an entity
+  refuses a change and asks to try again in a few minutes; automations that set configuration values get an
+  error until then.
+- **Newly paired devices** are read the same way; nothing is written when pairing.
+- **Not readable** are the group id (room), links and firmware: a MAX! device does not answer for those.
+
+### Fixed
+- **Acknowledgement table of the ESP main module:** with more than 32 virtual devices, eq3_max acknowledges
+  the rest itself instead of leaving them unanswered. After a restart of Home Assistant, eq3_max does not also
+  answer over another radio module while the ESP still acknowledges from its table (no double acknowledgement).
+  The warning "table full" comes again when it fills up again after space was freed.
+- **ESP32 radio module:** a command that did not go out because the queue was full no longer uses up airtime;
+  malformed send lines are dropped; the receive time is read safely against interrupts.
+- **Import of week programs** (action `import_week_profile` and setup from a JSON file) only reads files in
+  the configuration folder or in a folder allowed under `allowlist_external_dirs`.
+- **Failed start:** if starting the radio connection fails halfway, what already runs is stopped again
+  instead of running on and keeping the port busy.
 
 ## [0.13.0] – 2026-12-13
 

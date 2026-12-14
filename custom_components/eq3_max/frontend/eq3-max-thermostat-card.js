@@ -4,7 +4,7 @@
 // geprüft), unten die Karte, das Pop-up und der Editor (nur im Browser).
 
 // Gleich der Version der Integration (tests/ha/test_card_resource.py prüft das).
-export const VERSION = "0.13.0";
+export const VERSION = "0.13.1";
 
 // Wochentage, wie eq3_max sie speichert und der Dienst set_week_profile sie nimmt.
 export const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
@@ -630,14 +630,17 @@ const STYLE = `
     --e3-heat: var(--state-climate-heat-color, #ff8100);
     --e3-open: var(--warning-color, #ff9800);
     --e3-cool: var(--state-climate-cool-color, #2b9af9);
+    /* Warning and error colours as text or symbol: mixed with the text colour, darker on a
+       light card and lighter on a dark one, so they stay readable on their tint. */
+    --e3-warn-text: color-mix(in srgb, var(--e3-open) 48%, var(--e3-text));
+    --e3-bad-text: color-mix(in srgb, var(--e3-error) 70%, var(--e3-text));
   }
   * { box-sizing: border-box; }
   ha-icon { --mdc-icon-size: 18px; display: inline-flex; }
   ha-card { position: relative; overflow: hidden; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; height: 100%; color: var(--e3-text); }
   ha-card { --tone: var(--e3-accent); }
-  ha-card.heat { --tone: var(--e3-heat); } ha-card.open { --tone: var(--e3-open); } ha-card.alert { --tone: var(--e3-error); }
+  ha-card.heat { --tone: var(--e3-heat); } ha-card.open { --tone: var(--e3-open); }
   ha-card.off { --tone: var(--e3-muted); }
-  ha-card.heat::before, ha-card.open::before, ha-card.alert::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); }
   .ic { width: 38px; height: 38px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
     background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); }
   .ic ha-icon { --mdc-icon-size: 20px; }
@@ -646,7 +649,7 @@ const STYLE = `
   .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kind { color: var(--e3-muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   button { font: inherit; color: inherit; }
-  .gear { border: 0; background: none; color: var(--e3-muted); cursor: pointer; padding: 6px; border-radius: 50%; display: inline-flex; }
+  .gear { border: 0; background: none; color: var(--e3-muted); cursor: pointer; width: 44px; height: 44px; margin: -10px -10px -10px 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .gear:hover { background: color-mix(in srgb, var(--e3-muted) 14%, transparent); }
   .gear ha-icon { --mdc-icon-size: 20px; }
   .temps { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -660,21 +663,24 @@ const STYLE = `
   .subs { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
   .tile .subs { flex-wrap: nowrap; overflow: hidden; margin-top: -4px; }
   .stepper { flex: none; display: inline-flex; align-items: center; gap: 2px; border-radius: 999px; padding: 3px; background: color-mix(in srgb, var(--tone) 12%, transparent); }
-  .stepper button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--e3-card); cursor: pointer; font-size: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+  .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--e3-card); cursor: pointer; font-size: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
   .stepper button:disabled { opacity: .4; cursor: default; }
   .stepper .v { min-width: 60px; text-align: center; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
   .stepper .v ha-icon { --mdc-icon-size: 15px; color: var(--tone); }
   .modes { display: flex; gap: 6px; flex-wrap: wrap; }
-  .mode { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--e3-divider); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; background: transparent; }
+  .mode { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; border: 1px solid var(--e3-divider); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; background: transparent; }
   .mode ha-icon { --mdc-icon-size: 15px; }
-  .mode.on { background: var(--tone); color: var(--text-primary-color, #fff); border-color: var(--tone); }
+  .mode.on { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--e3-text); border: 1.5px solid var(--tone); font-weight: 600; }
+  .mode.on ha-icon { color: color-mix(in srgb, var(--tone) 60%, var(--e3-text)); }
   .mode.icon { padding: 5px 8px; }
   /* Narrow cards (sections dashboard, phone): modes as symbols in one row. */
   ha-card { container-type: inline-size; }
   @container (max-width: 340px) {
     .mode .lbl { display: none; }
-    .mode { padding: 5px 8px; flex: 1; justify-content: center; }
-    .modes { flex-wrap: nowrap; }
+    .mode { padding: 5px 4px; flex: 1; justify-content: center; min-width: 0; }
+    .modes { flex-wrap: nowrap; gap: 4px; }
+    /* 44 px high stays; narrower so value and stepper fit next to each other. */
+    .stepper button { width: 36px; }
   }
   .valve { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--e3-muted); }
   .meter { flex: 1; height: 6px; border-radius: 3px; background: var(--e3-divider); overflow: hidden; }
@@ -683,16 +689,21 @@ const STYLE = `
   .foot > span { display: inline-flex; align-items: center; gap: 3px; }
   .foot ha-icon { --mdc-icon-size: 17px; }
   .foot .age { margin-left: auto; }
-  .warn { color: var(--e3-open); } .bad { color: var(--e3-error); }
+  .warn { color: var(--e3-warn-text); } .bad { color: var(--e3-bad-text); }
+  .alerts { display: flex; flex-direction: column; gap: 4px; }
+  .alert { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    color: var(--e3-bad-text); background: color-mix(in srgb, var(--e3-error) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--e3-error) 40%, transparent); }
+  .alert ha-icon { --mdc-icon-size: 18px; }
   .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 500;
-    background: color-mix(in srgb, var(--e3-open) 16%, transparent); color: var(--e3-open); }
+    background: color-mix(in srgb, var(--e3-open) 16%, transparent); color: var(--e3-warn-text); }
   .chip ha-icon { --mdc-icon-size: 14px; }
   .syms { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
   .sym { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; min-width: 28px; padding: 0 8px; border-radius: 999px;
     background: color-mix(in srgb, var(--e3-divider) 50%, transparent); font-size: 12px; color: var(--e3-muted); }
   .sym ha-icon { --mdc-icon-size: 16px; }
-  .sym.warn { background: color-mix(in srgb, var(--e3-open) 16%, transparent); color: var(--e3-open); }
-  .sym.bad { background: color-mix(in srgb, var(--e3-error) 14%, transparent); color: var(--e3-error); }
+  .sym.warn { background: color-mix(in srgb, var(--e3-open) 16%, transparent); color: var(--e3-warn-text); }
+  .sym.bad { background: color-mix(in srgb, var(--e3-error) 14%, transparent); color: var(--e3-bad-text); }
   /* Ring */
   /* Shrinks with a narrow card (three sections side by side on a laptop: about 155 px); its
      texts follow in cqw, units of the ring's own width. */
@@ -707,14 +718,18 @@ const STYLE = `
   /* Very narrow: the modes wrap instead of running out of the card, the name gets the icon's room. */
   @container (max-width: 230px) {
     .modes { flex-wrap: wrap; justify-content: center; }
-    .mode { flex: none; }
+    /* Three per row, so each stays wide enough to hit. */
+    .mode { flex: 0 0 calc((100% - 8px) / 3); }
+    .stepper { flex: 1 1 100%; justify-content: space-between; }
+    .stepper .v { min-width: 0; flex: 1; }
+    .stepper .v ha-icon { display: none; }
     .head { gap: 6px; }
     .head .ic { display: none; }
     .name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; overflow-wrap: anywhere; }
     .temps { flex-wrap: wrap; }
     .ringbtns { gap: 24px; margin-top: -4px; }
   }
-  .round { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--e3-divider); background: var(--e3-card); font-size: 20px; cursor: pointer; }
+  .round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--e3-divider); background: var(--e3-card); font-size: 20px; cursor: pointer; }
   .center { justify-content: center; }
   /* Kachel */
   ha-card.tile { flex-direction: row; align-items: stretch; gap: 14px; }
@@ -845,12 +860,21 @@ function readModel(hass, config) {
   };
 }
 
-function toneOf(m) {
-  if (m.lowBattery || m.rf) return "alert";
+/** The card's colour follows the state only; faults are told as text (alerts), they do not
+ *  colour the controls. */
+export function toneOf(m) {
   if (m.window.open) return "open";
   if (m.hvac === "off") return "off";
   if ((m.valve ?? 0) > 0 || m.preset === "boost") return "heat";
   return "idle";
+}
+
+/** Faults to tell in words: low battery, radio error. */
+export function alerts(lang, m) {
+  const out = [];
+  if (m.lowBattery) out.push({ icon: "mdi:battery-alert-variant-outline", cls: "bad", text: t(lang, "Batterie schwach") });
+  if (m.rf) out.push({ icon: "mdi:signal-off", cls: "bad", text: t(lang, "Funkfehler") });
+  return out;
 }
 
 /** Status symbols (window, battery, radio, links, lock, pending). */
@@ -1120,11 +1144,19 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
         h("div", { class: "temps" },
           this._current(lang, m),
           this._stepper(m)),
+        this._alerts(lang, m),
         this._away(lang, m),
         this._modes(lang, m),
         m.isWall ? null : h("div", { class: "valve", title: t(lang, "Verlauf"), ...press(() => this._moreInfo(m.ents.ventil)) }, icon("mdi:valve"), t(lang, "Ventil"),
           h("div", { class: "meter" }, h("span", { style: { width: `${m.valve ?? 0}%` } })), `${m.valve ?? "–"} %`),
         this._foot(lang, m));
+    }
+
+    _alerts(lang, m) {
+      const list = alerts(lang, m);
+      if (!list.length) return null;
+      return h("div", { class: "alerts", role: "status" },
+        list.map((a) => h("div", { class: `alert ${a.cls}` }, icon(a.icon), a.text)));
     }
 
     _current(lang, m) {
@@ -1252,6 +1284,7 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
         h("div", { class: "ringbtns" },
           h("button", { class: "round", onclick: () => step(-1), disabled: m.hvac === "off" }, "−"),
           h("button", { class: "round", onclick: () => step(+1), disabled: m.hvac === "off" }, "+")),
+        this._alerts(lang, m),
         this._away(lang, m),
         h("div", { class: "syms" }, symbols(lang, m).map((s) =>
           h("span", { class: `sym ${s.cls}`, title: s.title }, icon(s.icon), s.text || null))),

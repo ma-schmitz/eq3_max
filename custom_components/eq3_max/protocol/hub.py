@@ -49,11 +49,15 @@ from .messages import (
     build_remove_link_partner,
     build_set_display,
     build_set_group_id,
+    build_read_request,
     build_reset,
     build_set_temperature,
     build_wake_up,
     build_time_information,
     decode_ack,
+    decode_config_temperatures,
+    decode_config_valve,
+    decode_week_profile_part,
     decode_frame,
     PairPing,
     decode_pair_ping,
@@ -77,6 +81,7 @@ from .scheduler import (
     BUDGET_S,
     LOVF_RETRY_S,
     PREAMBLE_S,
+    PRIO_BACKGROUND,
     PRIO_COMMAND,
     PRIO_REPLY,
     Command,
@@ -356,6 +361,17 @@ def _profile_day(points: Sequence[ProfilePoint]) -> list[dict[str, Any]]:
     return [{"temperature": point.temperature, "until": format_until(point.until)} for point in points]
 
 
+def _readable_kinds(dev: MaxDevice) -> tuple[str, ...]:
+    """Config sets the hub reads back from this device."""
+    if dev.virtual:
+        return ()
+    if dev.is_heating_thermostat:
+        return (KIND_TEMP, KIND_VALVE)
+    if dev.device_type is DeviceType.WALL_THERMOSTAT:
+        return (KIND_TEMP,)  # its valve set holds only the boost duration
+    return ()
+
+
 def _day(day: int) -> dict[str, str]:
     """Weekday placeholders of a translated error: one per language."""
     return {"day": WEEKDAYS_EN[day], "day_en": WEEKDAYS_EN[day], "day_de": WEEKDAYS[day]}
@@ -363,6 +379,33 @@ def _day(day: int) -> dict[str, str]:
 # Telegrams to the central that the sender wants acknowledged: window contact state,
 # a wall thermostat's set command, push button state (what culfw's "Za" answered).
 # Status reports (0x60/0x70) are never acknowledged (as in FHEM and Homegear).
+# Reading settings back (messages.build_read_request): the week program as one more "kind".
+KIND_WEEK = "week"
+_READ_TYPES = {
+    KIND_TEMP: MsgType.CONFIG_TEMPERATURES,
+    KIND_VALVE: MsgType.CONFIG_VALVE,
+    KIND_WEEK: MsgType.CONFIG_WEEK_PROFILE,
+}
+_READ_KINDS = {int(t): k for k, t in _READ_TYPES.items()}
+# Pause between two reads (s): the background reading never crowds the air.
+READ_SPACING_S = 20.0
+# A device that stayed silent is asked again after this (s), READ_ROUNDS times in all;
+# then its unknown values stay with the fallback (refusal, repair "settings unknown").
+READ_RETRY_S = 900.0
+READ_ROUNDS = 3
+# Airtime of the hour (s) a read leaves to others: it waits for a quieter hour instead.
+READ_RESERVE_S = 12.0
+# A read still waiting for the air after this (s) is withdrawn and tried later.
+READ_TIMEOUT_S = 120.0
+# A read that could not go on air (no airtime left) waits this long (s); it does not count
+# as an unanswered round.
+READ_BACKOFF_S = 300.0
+# Outcomes of one read.
+READ_ANSWERED = "answered"
+READ_SILENT = "silent"  # on air, no (complete) answer
+READ_NOT_SENT = "not_sent"  # never went on air (airtime, connection, withdrawn)
+WEEK_PARTS = WEEK_PROFILE_DAYS * 2
+
 ACKNOWLEDGED_TYPES = frozenset(
     {int(MsgType.SHUTTER_CONTACT_STATE), int(MsgType.SET_TEMPERATURE), int(MsgType.PUSH_BUTTON_STATE)}
 )
@@ -408,6 +451,7 @@ class MaxHub:
         on_device_added: Callable[[MaxDevice], None],
         on_problem: Callable[[str], None],
         on_device_removed: Callable[[MaxDevice], None] = lambda dev: None,
+        on_config_unknown: Callable[[MaxDevice, str, list[str]], None] = lambda dev, kind, keys: None,
         open_connection: Callable[..., Any] | None = None,
         radios: Iterable[RadioSpec] = (),
         brake: bool = False,
@@ -424,6 +468,10 @@ class MaxHub:
         lovf_wait: float | None = None,
         wake_series: bool = False,
         wake_settle: float = WAKE_SETTLE_S,
+        read_back_delay: float | None = None,
+        read_back_spacing: float = READ_SPACING_S,
+        read_back_retry: float = READ_RETRY_S,
+        read_back_backoff: float = READ_BACKOFF_S,
     ) -> None:
         self.address = address
         self.devices: dict[int, MaxDevice] = {d.address: d for d in devices}
@@ -433,6 +481,8 @@ class MaxHub:
         self._on_button = on_button
         self._on_device_added = on_device_added
         self._on_device_removed = on_device_removed
+        # A room mate left out because its set holds values never learned (no guesses on air).
+        self._on_config_unknown = on_config_unknown
         self.virtual = Virtuals(self)
         self._now = now
         # Naive local wall clock: MAX! end times and the time reply use it.
@@ -454,6 +504,20 @@ class MaxHub:
         self._lovf_wait = lovf_wait
         self._poll_tick = poll_tick
         self._poll_task: asyncio.Task | None = None
+        # Reading settings back in the background (None: off), see _read_loop.
+        self._read_back_delay = read_back_delay
+        self._read_back_spacing = read_back_spacing
+        self._read_back_retry = read_back_retry
+        self._read_back_backoff = read_back_backoff
+        self._read_task: asyncio.Task | None = None
+        # Open reads: (address, kind) -> counter of the request on air.
+        self._read_waiting: dict[tuple[int, str], int] = {}
+        # Week answers being collected: address -> {(day, part): words}.
+        self._week_parts: dict[int, dict[tuple[int, int], bytes]] = {}
+        # Reads that got their answer: (address, kind).
+        self._read_answered: set[tuple[int, str]] = set()
+        # Reads given up after READ_ROUNDS: (address, kind).
+        self._read_given_up: set[tuple[int, str]] = set()
         # Series without preamble after a WakeUp (week programs): on at all, the pause
         # after the WakeUp, and per device the series in a row that had an unanswered one.
         self._wake_series = wake_series
@@ -675,6 +739,8 @@ class MaxHub:
 
     def _zv_desired(self) -> dict[int, str]:
         lines: dict[int, str] = {}
+        if sum(1 for dev in self.devices.values() if dev.virtual) <= ACK_TABLE_CAPACITY:
+            self._zv_full_warned = False  # room again: a later overflow is reported anew
         for dev in self.devices.values():
             if not dev.virtual:
                 continue
@@ -682,13 +748,29 @@ class MaxHub:
                 if not self._zv_full_warned:
                     self._zv_full_warned = True
                     _LOGGER.warning(
-                        "The radio module's acknowledgement table holds %d virtual devices; the others are not answered",
+                        "The radio module's acknowledgement table holds %d virtual devices; Home Assistant acknowledges the others itself (over a network module possibly too late)",
                         ACK_TABLE_CAPACITY,
                     )
                 break
             wall, payload = self.virtual.table_entry(dev)
             lines[dev.address] = f"Zv{'W' if wall else ''}{dev.address:06X}{payload.hex().upper()}"
         return lines
+
+    def ack_table_state(self) -> dict[str, Any]:
+        """For the store: whether the main module keeps a table and for whom. After a
+        restart it still answers from it until it is connected again."""
+        return {"zv": bool(self._zv_sent) or self.zv_active, "addresses": sorted(self._zv_sent)}
+
+    def restore_ack_table(self, state: Mapping[str, Any]) -> None:
+        """Take over ack_table_state from before a restart (only devices still virtual).
+        Until the main module is connected, the hub leaves these to its table."""
+        if not state.get("zv"):
+            return
+        addresses = state.get("addresses") or []
+        self._zv_sent = {
+            a: "" for a in addresses
+            if isinstance(a, int) and (dev := self.devices.get(a)) is not None and dev.virtual
+        }
 
     def _zv_init_lines(self) -> list[str]:
         """Written by the main module's transport after every connect: the whole table."""
@@ -790,6 +872,8 @@ class MaxHub:
             self._start_links(dev)
         self.virtual.resume_removals()
         self._poll_task = asyncio.create_task(self._poll_loop())
+        if self._read_back_delay is not None:
+            self._read_task = asyncio.create_task(self._read_loop())
 
     async def _poll_loop(self) -> None:
         while True:
@@ -809,6 +893,11 @@ class MaxHub:
 
     async def stop(self) -> None:
         self.virtual.stop()
+        if self._read_task is not None:
+            self._read_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._read_task
+            self._read_task = None
         if self._poll_task is not None:
             self._poll_task.cancel()
             self._poll_task = None
@@ -1050,6 +1139,7 @@ class MaxHub:
             return
         for mate in self.room_of(dev):
             changed: dict[str, list[str]] = {}
+            skipped: set[str] = set()
             for key in shared:
                 if key not in mate.config_keys:
                     continue
@@ -1061,6 +1151,19 @@ class MaxHub:
                     current = mate.config.get(key)
                 if current == value:
                     continue
+                if not mate.virtual:
+                    kind = config_kind(key)
+                    unknown = mate.assumed_factory(kind, [k for k in shared if config_kind(k) == kind])
+                    if unknown:
+                        # The set would carry guesses: the mate keeps its own, the admin decides (repair).
+                        if kind not in skipped:
+                            skipped.add(kind)
+                            _LOGGER.warning(
+                                "MAX! %s (%s): %s of %s not taken over, settings unknown: %s",
+                                mate.name or mate.serial, mate.serial, key, dev.name or dev.serial, ", ".join(unknown),
+                            )
+                            self._on_config_unknown(mate, kind, unknown)
+                        continue
                 try:
                     kind = mate.stage_config(key, value)
                 except FrameError as err:
@@ -1744,6 +1847,213 @@ class MaxHub:
             )
         )
 
+    # --- Reading settings back ---
+
+    def read_settled(self, address: int, kind: str) -> bool:
+        """Whether reading has nothing more to say about this set: off, or given up on a
+        silent device. Until then unknown values are not reported as a problem."""
+        if self._read_back_delay is None or (address, kind) in self._read_given_up:
+            return True
+        dev = self.devices.get(address)
+        # A set nothing reads (a wall thermostat's valve set) has nothing to wait for.
+        return dev is None or kind not in _readable_kinds(dev)
+
+    def _reads_due(self) -> list[tuple[MaxDevice, str]]:
+        """What is still to be read, device by device: unknown sets, then the week."""
+        due = []
+        for dev in self.devices.values():
+            if dev.address in self._silent:
+                continue
+            due += [(dev, kind) for kind in dev.unread_config_kinds()]
+            if dev.week_profile_unknown:
+                due.append((dev, KIND_WEEK))
+        return due
+
+    async def _read_loop(self) -> None:
+        """Ask each device once for what is not known about it, one read at a time with a
+        pause between, as a background telegram. A silent device is asked again later;
+        after READ_ROUNDS it is left to the fallback."""
+        await asyncio.sleep(self._read_back_delay or 0.0)
+        loop = asyncio.get_running_loop()
+        rounds: dict[tuple[int, str], int] = {}
+        not_before: dict[tuple[int, str], float] = {}
+        while True:
+            now = loop.time()
+            item = next(
+                (
+                    (dev, kind)
+                    for dev, kind in self._reads_due()
+                    if rounds.get((dev.address, kind), 0) < READ_ROUNDS
+                    and not_before.get((dev.address, kind), 0.0) <= now
+                ),
+                None,
+            )
+            if item is None:
+                await asyncio.sleep(max(self._read_back_spacing, 0.01))
+                continue
+            dev, kind = item
+            key = (dev.address, kind)
+            if not self._radio_of(dev).transport.connected:
+                not_before[key] = now + self._read_back_spacing
+                continue
+            try:
+                result = await self._read(dev, kind)
+            except FrameError as err:
+                _LOGGER.debug("reading %s of %06X: %s", kind, dev.address, err)
+                result = READ_SILENT
+            if result == READ_ANSWERED:
+                rounds.pop(key, None)
+            elif result == READ_NOT_SENT:
+                # Nothing went on air (airtime used up, withdrawn): no round counted.
+                not_before[key] = loop.time() + self._read_back_backoff
+            else:
+                rounds[key] = rounds.get(key, 0) + 1
+                not_before[key] = loop.time() + self._read_back_retry
+                if rounds[key] >= READ_ROUNDS:
+                    _LOGGER.warning(
+                        "MAX! %s (%s) does not answer when asked for its settings (%s): "
+                        "they stay unknown",
+                        dev.name or dev.serial, dev.serial, kind,
+                    )
+                    self._read_given_up.add(key)
+                    if kind != KIND_WEEK:
+                        self._safe(self._on_config_unknown, dev, kind, dev.assumed_factory(kind))
+            await asyncio.sleep(self._read_back_spacing)
+
+    async def _read(self, dev: MaxDevice, kind: str) -> str:
+        """One read: the request (with the scheduler's attempts) and its answer. A week
+        keeps the air until its last part: our next telegram would cut the burst short."""
+        loop = asyncio.get_running_loop()
+        finished: asyncio.Future[bool] = loop.create_future()
+        msg_type = _READ_TYPES[kind]
+        address = dev.address
+        key = f"read_{kind}:{address}"
+
+        def build(counter: int) -> Frame:
+            self._read_waiting[(address, kind)] = counter
+            return build_read_request(counter, self.address, address, msg_type)
+
+        def done(ok: bool) -> None:
+            if not finished.done():
+                finished.set_result(ok)
+
+        self._read_answered.discard((address, kind))
+        if kind == KIND_WEEK:
+            self._week_parts[address] = {}
+        cmd = Command(
+            dst=address,
+            build=build,
+            priority=PRIO_BACKGROUND,
+            key=key,
+            on_done=done,
+            retries=1,
+            reserve=READ_RESERVE_S,
+            expire_on_lovf=True,
+        )
+        self._submit(cmd)
+        try:
+            try:
+                await asyncio.wait_for(asyncio.shield(finished), READ_TIMEOUT_S)
+            except TimeoutError:
+                # Still waiting for the air: withdrawn, tried again later.
+                self._scheduler_for(address).abandon_key(key)
+            if (address, kind) in self._read_answered:
+                return READ_ANSWERED
+            if kind == KIND_WEEK and self._week_parts.get(address):
+                _LOGGER.debug(
+                    "week of %06X incomplete: %d of %d parts", address,
+                    len(self._week_parts[address]), WEEK_PARTS,
+                )
+            return READ_SILENT if cmd.sent > 0 else READ_NOT_SENT
+        finally:
+            self._read_waiting.pop((address, kind), None)
+            self._read_answered.discard((address, kind))
+            if kind == KIND_WEEK:
+                self._week_parts.pop(address, None)
+
+    def _read_answer(self, dev: MaxDevice, frame: Frame) -> None:
+        """An answer to our read: only the one asked for (device, kind and counter)."""
+        kind = _READ_KINDS[int(frame.msg_type)]
+        if self._read_waiting.get((dev.address, kind)) != frame.counter:
+            _LOGGER.debug("settings %s from %06X nobody asked for: ignored", kind, dev.address)
+            return
+        if kind == KIND_WEEK:
+            if not self._week_part(dev, frame.payload):
+                return  # more parts to come: the request keeps the air
+        else:
+            self._report_set(dev, kind, frame.payload)
+        self._read_answered.add((dev.address, kind))
+        # The (whole) answer stands for the acknowledgement: the request is done.
+        for module in self._radios.values():
+            module.scheduler.on_ack(frame.src, frame.counter, True)
+
+    def _report_set(self, dev: MaxDevice, kind: str, payload: bytes) -> None:
+        if kind == KIND_TEMP:
+            temp = decode_config_temperatures(payload)
+            values: dict[str, Any] = {
+                "komfort": temp.comfort,
+                "eco": temp.eco,
+                "maximal": temp.max_temperature,
+                "minimal": temp.min_temperature,
+                "offset": temp.offset,
+                "fenster_temperatur": temp.window_open_temperature,
+                "fenster_dauer": temp.window_open_duration,
+            }
+        else:
+            valve = decode_config_valve(payload)
+            values = {
+                "boost_dauer": valve.boost_duration,
+                "boost_ventil": valve.boost_valve,
+                "entkalkung_tag": WEEKDAYS[valve.decalc_day],
+                "entkalkung_stunde": valve.decalc_hour,
+                "ventil_max": valve.max_valve,
+                "ventil_offset": valve.valve_offset,
+            }
+        taken = dev.report_config(kind, values)
+        _LOGGER.info(
+            "MAX! %s (%s): settings read from the device: %s",
+            dev.name or dev.serial, dev.serial, ", ".join(f"{k} {values[k]}" for k in taken),
+        )
+        self._notify(dev)
+
+    def _week_part(self, dev: MaxDevice, payload: bytes) -> bool:
+        """Collect one part of a week answer; True once the week is complete and stored."""
+        if not payload:
+            raise FrameError("empty week profile part")
+        day, part = payload[0] & 0x0F, payload[0] >> 4
+        if day >= WEEK_PROFILE_DAYS or part > 1:
+            raise FrameError(f"week profile part {payload[0]:02X} out of range")
+        parts = self._week_parts.setdefault(dev.address, {})
+        parts[(day, part)] = bytes(payload[1:])
+        if len(parts) < WEEK_PARTS:
+            return False
+        days: dict[int, list[ProfilePoint]] = {}
+        for d in range(WEEK_PROFILE_DAYS):
+            points = decode_week_profile_part(parts[(d, 0)])
+            if points[-1].until < 1440:
+                points += decode_week_profile_part(parts[(d, 1)])
+            clean: list[ProfilePoint] = []
+            for point in points:
+                # A point ending where the one before ended changes nothing.
+                if clean and point.until <= clean[-1].until:
+                    continue
+                clean.append(point)
+                if point.until >= 1440:
+                    break
+            if clean[-1].until < 1440:
+                raise FrameError(f"day {d} of the week of {dev.address:06X} does not reach 24:00")
+            days[d] = clean
+        for d, points in days.items():
+            name = WEEKDAYS[d]
+            if name in dev.week_profile_writing:
+                continue
+            dev.week_profile[name] = _profile_day(points)
+            if name in dev.week_profile_doubt:
+                dev.week_profile_doubt.remove(name)
+        _LOGGER.info("MAX! %s (%s): week program read from the device", dev.name or dev.serial, dev.serial)
+        self._notify(dev)
+        return True
+
     # --- Group id ---
 
     def set_group(self, address: int, group: int) -> None:
@@ -2082,7 +2392,7 @@ class MaxHub:
                 # set commands for the reset device must not go out any more.
                 if self.devices.get(dev.address) is dev:
                     del self.devices[dev.address]
-                for prefix in ("set", "cfg_temp", "cfg_valve"):
+                for prefix in ("set", "cfg_temp", "cfg_valve", *(f"read_{k}" for k in _READ_TYPES)):
                     self._cancel_key(f"{prefix}:{dev.address}")
                 for entry in dev.pending_links:
                     self._cancel_key(self._link_key(dev, entry["address"]))
@@ -2363,7 +2673,7 @@ class MaxHub:
         key = (frame.src, frame.counter, int(frame.msg_type))
         if key in self._acknowledged:
             return
-        if virtual is not None and self.zv_active:
+        if virtual is not None and frame.dst in self._zv_sent:
             # The main module answered from its table; what the answer does to the
             # device (a setpoint taken) still happens here, then the table follows.
             self._acknowledged[key] = now
@@ -2513,6 +2823,9 @@ class MaxHub:
                 self._reply_time(frame.src)
             elif frame.dst == self.address:
                 self._check_told_time(dev, frame)
+        elif int(kind) in _READ_KINDS and frame.dst == self.address:
+            status = False
+            self._read_answer(dev, frame)
         else:
             status = False
             _LOGGER.debug("unhandled message type %02X from %06X", kind, frame.src)

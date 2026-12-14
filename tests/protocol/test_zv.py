@@ -212,3 +212,113 @@ async def test_table_capacity_warning(caplog):
         assert sum("acknowledgement table" in r.message for r in caplog.records) == 1
     finally:
         await h.stop()
+
+
+async def test_virtual_device_beyond_capacity_is_acknowledged_by_the_hub():
+    many = [_virtual_contact(0x300000 + i) for i in range(33)]
+    h, cul = await make(extra=many)
+    try:
+        await until(lambda: len(table(cul)) >= 33)
+        last = 0x300000 + 32
+        assert all(f"{last:06X}" not in l for l in table(cul))
+        cul.feed(line(1, 0x04, MsgType.WAKE_UP, HT, last, 0, "03"))
+        await until(lambda: len(fast(cul)) == 1)
+        cul.feed(line(2, 0x04, MsgType.WAKE_UP, HT, 0x300000, 0, "03"))  # in the table: the module answers
+        await asyncio.sleep(0.1)
+        assert len(fast(cul)) == 1
+    finally:
+        await h.stop()
+
+
+async def test_hub_acknowledges_until_the_table_is_written():
+    h, cul = await make()
+    try:
+        cul.fail_writes = True
+        try:
+            h.virtual.create(DeviceType.SHUTTER_CONTACT, "F", "binary_sensor.f", address=VC)
+        finally:
+            cul.fail_writes = False
+        assert VC not in h._zv_sent
+        cul.feed(line(1, 0x04, MsgType.WAKE_UP, HT, VC, 0, "03"))
+        await until(lambda: len(fast(cul)) == 1)
+    finally:
+        await h.stop()
+
+
+async def test_no_double_ack_before_main_connects():
+    """After a restart the eq3_max_radio main module still answers from its table: until it
+    is connected again, the hub must not answer the same telegram over another module."""
+    esp = FakeCul(RADIO)
+    esp.fail_open = True
+    usb = FakeCul()
+    h = MaxHub(
+        "192.0.2.60:2323", CENTRAL, [*devices(), _virtual_contact()],
+        on_update=lambda d: None, on_button=lambda d, t: None, on_device_added=lambda d: None,
+        on_problem=lambda *a: None, open_connection=_network(esp.open), ack_timeout=0.05,
+        transport_kwargs={"health_interval": 0, "reconnect_delay": 0.01, "first_retry_delay": 0.01},
+        radios=[RadioSpec("og", "/dev/serial/by-path/og", usb.open)],
+    )
+    h.restore_ack_table({"zv": True, "addresses": [VC]})
+    await h.start()
+    try:
+        await until(lambda: usb.writer is not None and "Za000000" in usb.written)
+        usb.feed(line(1, 0x04, MsgType.WAKE_UP, HT, VC, 0, "03"))
+        await asyncio.sleep(0.15)
+        assert fast(usb) == []
+    finally:
+        await h.stop()
+
+
+async def test_restored_table_address_no_longer_virtual_is_acknowledged():
+    h, cul = await make(version=CUBE)
+    try:
+        h.restore_ack_table({"zv": True, "addresses": [0x333333]})
+        assert h._zv_sent == {}
+    finally:
+        await h.stop()
+
+
+async def test_ack_table_state_round_trip():
+    h, cul = await make(extra=[_virtual_contact()])
+    try:
+        await until(lambda: f"Zv{VC:06X}00" in cul.written)
+        assert h.ack_table_state() == {"zv": True, "addresses": [VC]}
+    finally:
+        await h.stop()
+    h2, cul2 = await make(version=CUBE, extra=[_virtual_contact()])
+    try:
+        assert h2.ack_table_state() == {"zv": False, "addresses": []}
+    finally:
+        await h2.stop()
+
+
+async def test_full_warning_comes_again_after_space_was_freed(caplog):
+    many = [_virtual_contact(0x300000 + i) for i in range(33)]
+    with caplog.at_level(logging.WARNING):
+        h, cul = await make(extra=many)
+    try:
+        await until(lambda: len(table(cul)) >= 33)
+        count = lambda: sum("acknowledgement table" in r.message for r in caplog.records)  # noqa: E731
+        assert count() == 1
+        h.virtual.remove(0x300000, force=True)
+        h.virtual.remove(0x300001, force=True)
+        h._sync_ack_table()
+        h.virtual.create(DeviceType.SHUTTER_CONTACT, "F", "binary_sensor.f", address=0x310000)
+        h.virtual.create(DeviceType.SHUTTER_CONTACT, "G", "binary_sensor.g", address=0x310001)
+        h._sync_ack_table()
+        assert count() == 2
+    finally:
+        await h.stop()
+
+
+async def test_full_warning_says_home_assistant_answers_the_rest(caplog):
+    many = [_virtual_contact(0x300000 + i) for i in range(33)]
+    with caplog.at_level(logging.WARNING):
+        h, cul = await make(extra=many)
+    try:
+        await until(lambda: len(table(cul)) >= 33)
+        msg = next(r.getMessage() for r in caplog.records if "acknowledgement table" in r.message)
+        assert "not answered" not in msg
+        assert "Home Assistant acknowledges the others itself" in msg
+    finally:
+        await h.stop()

@@ -225,3 +225,37 @@ TEST(host_send_waits_for_due_ack) {
   CHECK(!r.io.sent[0].wake && r.io.sent[0].bytes[3] == 0x02);  // the acknowledgement first
   CHECK(r.io.sent[1].wake);                                       // then the command
 }
+TEST(zs_refunds_credit_when_queue_full) {
+  Rig r;
+  r.io.accept = false;
+  r.line("Zs" + hex(telegram(1, 0x40, CENTRAL, DEVICE, {0x6A})));
+  CHECK(r.c.credit() == 1800);
+  CHECK(r.io.lines.empty());
+}
+
+TEST(zs_wrong_length_ignored) {
+  Rig r;
+  auto t = telegram(1, 0x40, CENTRAL, DEVICE, {0x6A});
+  std::string h = hex(t);
+  r.line("Zs" + h.substr(0, h.size() - 4));  // length byte says more than there is
+  r.line("Zs" + h + "00");                   // more than the length byte says
+  r.line("Zs" + h.substr(0, h.size() - 1));  // odd hex length
+  CHECK(r.io.sent.empty());
+  CHECK(r.io.lines.empty());
+  CHECK(r.c.credit() == 1800);
+}
+
+TEST(held_send_refunded_when_queue_full) {
+  Rig r;
+  r.line("Za" + hex(std::vector<uint8_t>{0x65, 0x43, 0x21}));
+  auto t = telegram(7, 0x30, DEVICE, CENTRAL, {0x12});
+  r.c.on_received(t.data(), t.size(), 0x4A, r.now);
+  r.line("Zs" + hex(telegram(1, 0x40, CENTRAL, DEVICE, {0x6A})));
+  CHECK(r.c.credit() == 1800 - airtime_cost(12, true));  // taken when held
+  r.io.accept = false;
+  r.now += 20;
+  r.c.loop(r.now);
+  CHECK(r.io.sent.empty());
+  // the acknowledgement is booked regardless, the held command comes back
+  CHECK(r.c.credit() == 1800 - airtime_cost(12, false));  // 11 header + 1 payload
+}

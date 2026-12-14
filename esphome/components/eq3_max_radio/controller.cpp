@@ -51,6 +51,9 @@ void Controller::send_line_(const std::string &hex, bool wake) {
   size_t len = 0;
   if (hex.empty() || !from_hex(hex.data(), hex.size(), b, sizeof b, len))
     return;
+  // The length byte must match what came: anything else is not a telegram.
+  if (len < FRAME_HEADER || size_t(b[0]) + 1 != len)
+    return;
   if (!credit_.take(airtime_cost(len, wake))) {
     io_.write_line("LOVF");
     return;
@@ -62,7 +65,8 @@ void Controller::send_line_(const std::string &hex, bool wake) {
     h.wake = wake;
     return;
   }
-  io_.transmit(b, len, wake);
+  if (!io_.transmit(b, len, wake))
+    credit_.give(airtime_cost(len, wake));  // not sent: the credit stays
 }
 
 void Controller::table_line_(const std::string &line) {
@@ -122,8 +126,10 @@ void Controller::loop(uint32_t now_ms) {
     pending_[i] = pending_[--pending_count_];
   }
   if (pending_count_ == 0 && held_count_ > 0) {
-    for (size_t k = 0; k < held_count_; k++)
-      io_.transmit(held_[k].bytes, held_[k].len, held_[k].wake);
+    for (size_t k = 0; k < held_count_; k++) {
+      if (!io_.transmit(held_[k].bytes, held_[k].len, held_[k].wake))
+        credit_.give(airtime_cost(held_[k].len, held_[k].wake));
+    }
     held_count_ = 0;
   }
 }

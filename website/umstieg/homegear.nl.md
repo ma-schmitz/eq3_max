@@ -104,7 +104,7 @@ Maak eerst van elk bestand een `.bak`-kopie.
 5. **De overname van de entiteiten bevestigen** (vanaf 0.9.0). eq3_max raakt de oude
    homematic-items niet uit zichzelf aan: Instellingen → Systeem → **Reparaties** toont ‘Entiteiten van een
    voorganger kunnen worden overgenomen’ met de lijst van betrokken entiteiten. Controleer de lijst, druk op
-   **Verzenden** – pas dan worden de oude items verwijderd en gaan entiteits-ID, ruimte, naam, pictogram, aliassen
+   **OK** – pas dan worden de oude items verwijderd en gaan entiteits-ID, ruimte, naam, pictogram, aliassen
    en labels over naar de eq3_max-entiteiten. Tot die tijd staan die er met `_2` naast.
 
 ## 6. Acceptatietest

@@ -251,9 +251,8 @@ data:
     - <Thermostat Küche>
 ```
 
-Die Geräte melden ihr Programm nicht; die Integration kennt nur, was sie selbst geschrieben hat.
-Ein Programm, das nur im Gerät steht (am Gerät eingestellt, vom Cube oder aus Homegear), lässt
-sich nicht kopieren („Für … ist kein Wochenprogramm gespeichert“). Wie bei `set_week_profile`
+Die Integration kennt das Programm, das sie geschrieben oder (ab 0.13.1) vom Gerät gelesen hat.
+Solange es nicht gelesen ist (das Gerät hat noch nicht geantwortet), lässt es sich nicht kopieren („Für … ist kein Wochenprogramm gespeichert“). Wie bei `set_week_profile`
 bekommt der ganze Raum eines Ziels das Programm, und unveränderte Tage werden ausgelassen.
 
 ### `eq3_max.set_time`
@@ -286,7 +285,7 @@ Installationen, die eingerichtet wurden, bevor der Export Wochenprogramme enthie
 
 | Feld | Pflicht | Werte |
 |---|---|---|
-| `path` | nein | Pfad der Exportdatei, Standard `/config/eq3_max_export.json` |
+| `path` | nein | Pfad der Exportdatei, Standard `/config/eq3_max_export.json`; nur im Konfigurationsordner oder in einem unter `allowlist_external_dirs` freigegebenen Ordner (ab 0.13.1) |
 | `overwrite` | nein | `true`: auch Tage ersetzen, die eq3_max schon kennt; Standard `false`: nur unbekannte Tage |
 
 ```yaml
@@ -438,7 +437,7 @@ data:
   auch an den übrigen Thermostaten des Raums.
 - Werte außerhalb des Rasters werden abgelehnt („Wert muss zwischen … in Schritten von …
   liegen“); 21,3 °C geht nicht.
-- Die Geräte melden ihre Einstellungen nicht zurück: Die Entität zeigt den zuletzt quittierten
+- Die Entität zeigt den zuletzt quittierten oder vom Gerät gelesenen
   Wert, das Attribut `quelle` woher er stammt.
 
 ### Funkmodul wechseln

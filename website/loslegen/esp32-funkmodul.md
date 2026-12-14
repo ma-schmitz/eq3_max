@@ -63,7 +63,7 @@ soldering iron is needed at all.
    [`esp32.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32.yaml),
    [`esp32-s3.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32-s3.yaml) or
    [`esp32-cam.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32-cam.yaml).
-   ESPHome fetches the component from this repository itself (`external_components`, `ref: v0.13.0`).
+   ESPHome fetches the component from this repository itself (`external_components`, `ref: v0.13.1`).
 4. Under **Secrets**, enter your Wi-Fi name and password and keys for `api_key` and `ota_password`
    (ESPHome suggests an API key itself when you create a device).
 5. **Install.** The first time over USB at your computer ("Plug into this computer"); after that,
@@ -85,7 +85,7 @@ Two settings in the examples must stay:
 In the ESPHome log (button **Logs**) you see something like this after the start:
 
 ```text
-[C][eq3_max_radio]: eq3_max_radio 0.13.0:
+[C][eq3_max_radio]: eq3_max_radio 0.13.1:
 [C][eq3_max_radio]:   CC1101-Version: 0x14
 [I][eq3_max_radio]: wartet auf eq3_max an Port 2323
 ```
@@ -94,6 +94,9 @@ If it says **"CC1101 antwortet nicht"** (CC1101 does not answer), the wiring is 
 CSN or 3.3 V) or a solder joint on the module is bad. As soon as a thermostat sends, the log (level
 DEBUG) shows each telegram with sender, receiver, signal strength and frequency deviation. The
 component's messages are in German for now.
+
+The examples also bring the sensor **Uptime** (time since the last start). If it drops to zero in
+Home Assistant, the module restarted – for example because of a shaky power supply.
 
 ## 5. Adding it to eq3_max
 

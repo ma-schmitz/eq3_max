@@ -253,9 +253,8 @@ data:
     - <thermostat kitchen>
 ```
 
-De apparaten melden hun programma niet; de integratie kent alleen wat ze zelf heeft geschreven.
-Een programma dat alleen in het apparaat bestaat (op het apparaat ingesteld, door de Cube of
-vanuit Homegear), kan niet worden gekopieerd (‘voor … is geen weekprogramma opgeslagen’). Net
+De integratie kent het programma dat ze heeft geschreven of (vanaf 0.13.1) uit het apparaat heeft
+gelezen. Zolang het niet is gelezen (het apparaat heeft nog niet geantwoord), kan het niet worden gekopieerd (‘voor … is geen weekprogramma opgeslagen’). Net
 als bij `set_week_profile` krijgt de hele kamer van een doel het programma, en ongewijzigde
 dagen worden overgeslagen.
 
@@ -288,7 +287,7 @@ voordat de export weekprogramma's bevatte.
 
 | Veld | Verplicht | Waarden |
 |---|---|---|
-| `path` | nee | pad van het exportbestand, standaard `/config/eq3_max_export.json` |
+| `path` | nee | pad van het exportbestand, standaard `/config/eq3_max_export.json`; alleen in de configuratiemap of in een onder `allowlist_external_dirs` toegestane map (vanaf 0.13.1) |
 | `overwrite` | nee | `true`: ook dagen vervangen die eq3_max al kent; standaard `false`: alleen onbekende dagen |
 
 ```yaml
@@ -439,7 +438,7 @@ data:
   thermostaten van de kamer ingesteld.
 - Waarden buiten het raster worden geweigerd (‘waarde moet tussen … liggen, in stappen van …’);
   21,3 °C werkt niet.
-- De apparaten melden hun instellingen niet terug: de entiteit toont de laatst bevestigde
+- De entiteit toont de laatst bevestigde of uitgelezen
   waarde, het attribuut `quelle` waar die vandaan kwam.
 
 ### Van radiomodule wisselen

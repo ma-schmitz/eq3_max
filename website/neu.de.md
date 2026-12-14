@@ -6,6 +6,9 @@ Die wichtigsten Neuerungen der letzten Versionen – alle Details im [Changelog]
 
 | Neu | Wozu | Mehr |
 |---|---|---|
+| **Einstellungen vom Gerät lesen** (0.13.1) | unbekannte Einstellungen und fehlende Wochenprogramme fragt eq3_max beim Gerät ab, statt sie als Werksvorgaben zu raten; nur wenn ein Gerät nicht antwortet, hilft eine Reparatur | [Konfiguration](handbuch/konfiguration.md) |
+| **Wochenvorschau beim Bearbeiten** (0.13.1) | die Wochenbalken zeigen gestrichelt, was gleich geschrieben wird – Beitrag von Hansjshx | [Thermostatkarte](handbuch/karte.md) |
+| **Lesbarere Karte** (0.13.1) | Batterie- und Funkstörung als Hinweis mit Text statt roter Bedienung, größere Knöpfe | [Thermostatkarte](handbuch/karte.md) |
 | **ESP32 + CC1101 als Funkmodul** | ein selbstgebautes Funkmodul für wenige Euro, per WLAN angebunden wie ein geflashter Cube; ESPHome-Komponente `eq3_max_radio` aus diesem Repository, Beispiele für DevKit, S3 und ESP32-CAM | [ESP32-Funkmodul bauen](loslegen/esp32-funkmodul.md) |
 | **Virtueller Wandthermostat ohne USB** | ist der ESP Hauptmodul, quittiert er selbst für die virtuellen Geräte – der virtuelle Wandthermostat geht damit auch über WLAN | [Virtuelle Geräte](handbuch/virtuelle-geraete.md) |
 | **Vergleich mit esphome-max** | wann welcher ESP-Weg passt | [Vergleich](vergleich.md) |

@@ -98,7 +98,8 @@
       "cannot_read": "The export could not be read.",
       "homegear_unreachable": "Homegear could not be reached.",
       "name_missing": "Please enter a name.",
-      "name_taken": "A radio module already has this name."
+      "name_taken": "A radio module already has this name.",
+      "path_not_allowed": "Only files in the configuration folder or a folder allowed under allowlist_external_dirs can be read"
     },
     "abort": {
       "already_configured": "This central address or radio module is already set up.",
@@ -276,12 +277,27 @@
         "step": {
           "confirm": {
             "title": "Take over the entities of the predecessor?",
-            "description": "eQ-3 MAX! found {count} entities of a predecessor (Homematic/Homegear, max_cul or MAX! Cube) that belong to devices it now serves:\n\n{entities}\n\nOn **Submit** these entries are removed and the eQ-3 MAX! entities take their place: entity ID, area, name, icon, aliases and labels are carried over, so dashboards and automations keep working. Until then the eQ-3 MAX! entities sit next to them with a suffix (e.g. `_2`). Nothing is changed unless you confirm; entities of other integrations (e.g. your own templates) are never touched. If you want to keep the old entries, ignore this repair."
+            "description": "eQ-3 MAX! found {count} entities of a predecessor (Homematic/Homegear, max_cul or MAX! Cube) that belong to devices it now serves:\n\n{entities}\n\nOn **OK** these entries are removed and the eQ-3 MAX! entities take their place: entity ID, area, name, icon, aliases and labels are carried over, so dashboards and automations keep working. Until then the eQ-3 MAX! entities sit next to them with a suffix (e.g. `_2`). Nothing is changed unless you confirm; entities of other integrations (e.g. your own templates) are never touched. If you want to keep the old entries, ignore this repair."
           }
         },
         "abort": {
           "predecessor_active": "The integration {integration} is still loaded. Remove it and restart Home Assistant first, then confirm again.",
           "entry_gone": "The eQ-3 MAX! entry no longer exists."
+        }
+      }
+    },
+    "config_unknown": {
+      "title": "Settings unknown on {count} devices",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Write the factory settings for the unknown values?",
+            "description": "A MAX! device only takes its settings as a whole set. eQ-3 MAX! asks a device for values it does not know; these devices did not answer after three tries (for example out of range, or a battery running low):\n\n{devices}\n\nUntil they are known, a change through an entity is refused and a thermostat does not take over values of its room. On **OK** the values shown (the factory settings) are written; known values stay as they are. They count as known once each device acknowledges. To enter other values, use the page **eQ-3 MAX!** instead, or ignore this repair."
+          }
+        },
+        "abort": {
+          "config_known": "All values of this set are known now.",
+          "entry_gone": "The integration is not loaded."
         }
       }
     }
@@ -803,6 +819,12 @@
     },
     "import_no_week_profile": {
       "message": "The export file {path} contains no week program"
+    },
+    "config_set_unknown": {
+      "message": "{name}: the set holds values eQ-3 MAX! does not know yet ({values}); nothing was sent. They are being asked from the device right now; try again in a few minutes. If the device does not answer, \"Settings unknown\" appears under Settings → Repairs."
+    },
+    "import_path_not_allowed": {
+      "message": "The file {path} is outside the configuration folder and the folders allowed under allowlist_external_dirs"
     }
   },
   "selector": {

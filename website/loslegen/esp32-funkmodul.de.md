@@ -64,7 +64,7 @@ virtuelle Wandthermostat auch ohne USB-Stick. Die Firmware ist ESPHome mit der K
    [`esp32.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32.yaml),
    [`esp32-s3.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32-s3.yaml) oder
    [`esp32-cam.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32-cam.yaml).
-   Die Komponente holt ESPHome selbst aus diesem Repository (`external_components`, `ref: v0.13.0`).
+   Die Komponente holt ESPHome selbst aus diesem Repository (`external_components`, `ref: v0.13.1`).
 4. Unter **Secrets** WLAN-Name und -Passwort sowie Schlüssel für `api_key` und `ota_password`
    eintragen (ESPHome schlägt beim Anlegen eines Geräts selbst einen API-Schlüssel vor).
 5. **Installieren.** Das erste Mal per USB am Rechner („Plug into this computer“), danach geht
@@ -86,7 +86,7 @@ Zwei Einstellungen in den Beispielen müssen bleiben:
 Im ESPHome-Log (Schaltfläche **Logs**) erscheint nach dem Start etwa:
 
 ```text
-[C][eq3_max_radio]: eq3_max_radio 0.13.0:
+[C][eq3_max_radio]: eq3_max_radio 0.13.1:
 [C][eq3_max_radio]:   CC1101-Version: 0x14
 [I][eq3_max_radio]: wartet auf eq3_max an Port 2323
 ```
@@ -95,6 +95,9 @@ Steht dort **„CC1101 antwortet nicht“**, stimmt die Verkabelung nicht (meist
 oder eine Lötstelle am Modul ist schlecht. Sobald ein Thermostat sendet, zeigt das Log
 (Stufe DEBUG) jedes Telegramm mit Absender, Empfänger, Signalstärke und Frequenzabweichung.
 Die Meldungen der Komponente sind derzeit deutsch.
+
+Die Beispiele bringen außerdem den Sensor **Uptime** mit (Zeit seit dem letzten Start). Fällt er in
+Home Assistant auf null, ist das Modul neu gestartet – etwa bei wackliger Stromversorgung.
 
 ## 5. In eq3_max einbinden
 

@@ -58,7 +58,7 @@ class FakeHub:
 
     def __init__(
         self, port, address, devices, *, on_update, on_button, on_device_added, on_problem,
-        on_device_removed=lambda dev: None, radios=(), brake=False, **_kw
+        on_device_removed=lambda dev: None, on_config_unknown=lambda dev, kind, keys: None, radios=(), brake=False, **_kw
     ):
         self.port = port
         self.address = address
@@ -68,6 +68,7 @@ class FakeHub:
         self.on_device_added = on_device_added
         self.on_problem = on_problem
         self.on_device_removed = on_device_removed
+        self.on_config_unknown = on_config_unknown
         self.brake = brake
         self.connected = True
         self.version = "V 1.66 nanoCUL868"
@@ -91,10 +92,15 @@ class FakeHub:
         self.profile_forced = []
         self.airtime_stored = {"": [[1.0, 1.1]]}
         self.airtime_restored = None
+        self.ack_table_stored = {"zv": True, "addresses": [0x222222]}
+        self.ack_table_restored = None
         self.week_profile_error = None
         self.waiting_budget = False
         self.waiting_reason = None
         self.pending = []
+        # (address, kind) still being read back; config_gaps leaves them out.
+        self.reading = set()
+        self.read_back_delay = _kw.get("read_back_delay")
         self.reset_result = ResetResult.ACKED
         self.reset_error = None
         self.kwargs = _kw
@@ -105,11 +111,20 @@ class FakeHub:
         self.virtual = FakeVirtuals(self)
         FakeHub.last = self
 
+    def read_settled(self, address, kind):
+        return (address, kind) not in self.reading
+
     def airtime_state(self):
         return self.airtime_stored
 
     def restore_airtime(self, state):
         self.airtime_restored = state
+
+    def ack_table_state(self):
+        return self.ack_table_stored
+
+    def restore_ack_table(self, state):
+        self.ack_table_restored = state
 
     async def start(self):
         self.started = True

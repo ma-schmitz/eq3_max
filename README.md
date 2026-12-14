@@ -170,16 +170,15 @@ The entity_ids follow the device, e.g. `number.ht_bad_komfort` or
 - The devices only accept whole sets (temperatures: telegram 0x11, valve:
   0x12). Changing one value sends the whole set with the other
   stored values.
-  Values with source `werksvorgabe` are only assumed and are still
-  written to the device; the log then warns with "Sende angenommene
-  Werksvorgaben mit: …" (sending assumed factory defaults along) and names the affected values.
-- The devices do not report their configuration back. Shown is the
-  last acknowledged value; a sent but not yet acknowledged one is in the
+  Values eq3_max does not know for sure are read from the device a minute
+  after the start (0.13.1); if the device does not answer, a change is refused
+  and a repair "Settings unknown" offers to write the factory settings.
+- Shown is the last acknowledged or read value; a sent but not yet acknowledged one is in the
   attribute `ausstehend` (pending) and is repeated like a set command (next
   status after a failure, after reconnecting and at startup). With several
   quick changes, only the newest set goes out.
 - Attribute `quelle` (source): `homegear` (taken over from the export), `werksvorgabe`
-  (assumed because unknown) or `gesetzt` (sent from HA and acknowledged by the device
+  (assumed because unknown), `gemeldet` (read from the device) or `gesetzt` (sent from HA and acknowledged by the device
   – applies to all values of the set).
 - Factory defaults after pairing: comfort 21.0, eco 17.0, maximum 30.5,
   minimum 4.5 °C, offset 0.0 K, window 12.0 °C for 15 min, boost 5 min at
@@ -446,3 +445,5 @@ python-maxcube-api (MIT, see `tests/fixtures/cube/README.md`).
 
 Sister project with the same aim – MAX! devices through a CUL directly in Home Assistant:
 [MAX-via-Cul](https://github.com/thnow/MAX-via-Cul). We share notes on protocol questions.
+
+If eq3_max works for you, a ⭐ on GitHub helps other MAX! owners find it.

@@ -87,6 +87,9 @@ async def test_user_cannot_change_settings_when_locked(hass, setup_entry, fake_h
 
 
 async def test_user_may_change_settings_by_default(hass, setup_entry, fake_hub, family_user):
+    for dev in fake_hub.last.devices.values():
+        for key in dev.config_source:
+            dev.config_source[key] = "homegear"
     await _call(hass, "number", "set_value", {ATTR_ENTITY_ID: "number.ht_bad_komfort", "value": 22}, family_user)
     assert fake_hub.last.commands[-1] == ("config", HT, "komfort", 22.0)
 

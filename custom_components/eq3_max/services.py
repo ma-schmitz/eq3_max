@@ -4,6 +4,7 @@ import_week_profile."""
 from __future__ import annotations
 
 from collections.abc import Iterable
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -451,11 +452,23 @@ async def _async_copy_week_profile(call: ServiceCall) -> None:
     await async_copy_week_profile(call.hass, call.data[ATTR_DEVICE_ID], call.data[ATTR_TARGET_DEVICE_ID])
 
 
+def import_path_allowed(hass: HomeAssistant, path: str) -> bool:
+    """An export file is read only from the configuration folder or a folder the admin
+    allowed (allowlist_external_dirs); `..` and links are resolved first."""
+    try:
+        resolved = Path(path).resolve()
+    except (OSError, RuntimeError):
+        return False
+    return resolved.is_relative_to(Path(hass.config.config_dir).resolve()) or hass.config.is_allowed_path(str(resolved))
+
+
 async def async_import_week_profile(hass: HomeAssistant, path: str, overwrite: bool = False) -> dict[str, Any]:
     """Take the week programs of an export file (FHEM export) as the stored copy of the
     thermostats with the same serial, in every loaded entry. Nothing is sent: the programs
     are already on the devices, eq3_max only learns them (#21). Without `overwrite` only
     days still unknown. Returns per device the days taken, and the serials not found."""
+    if not import_path_allowed(hass, path):
+        raise invalid("import_path_not_allowed", path=path)
     try:
         data = await hass.async_add_executor_job(load_export, path)
         exported = devices_from_export(data)

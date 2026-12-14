@@ -78,8 +78,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ir.async_delete_issue(hass, DOMAIN, takeover_issue_id(entry.entry_id))
     try:
         await coordinator.async_start()
-    except (OSError, ConnectionError) as err:
-        raise ConfigEntryNotReady(f"CUL stick not ready: {err}") from err
+    except Exception as err:
+        # Whatever already runs (a module's tasks, the port) stops with the failed start.
+        await coordinator.async_stop()
+        if isinstance(err, (OSError, ConnectionError)):
+            raise ConfigEntryNotReady(f"CUL stick not ready: {err}") from err
+        raise
     try:
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(_async_reload))
@@ -108,6 +112,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     from .migration import takeover_issue_id  # noqa: PLC0415
 
     ir.async_delete_issue(hass, DOMAIN, takeover_issue_id(entry.entry_id))
+    from .coordinator import config_unknown_issue_id  # noqa: PLC0415
+
+    ir.async_delete_issue(hass, DOMAIN, config_unknown_issue_id(entry.entry_id))
     if not [other for other in hass.config_entries.async_entries(DOMAIN) if other.entry_id != entry.entry_id]:
         # The last entry is gone: the dashboard resource of the card goes with it.
         from .card import async_unregister_card  # noqa: PLC0415

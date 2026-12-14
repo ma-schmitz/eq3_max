@@ -20,17 +20,27 @@ On the device page of each thermostat under **Configuration**:
 
 - The devices only know **complete sets** (all temperatures or all valve values). If you
   change one value, the integration sends the whole set with the other stored values.
-- The devices do **not** report their configuration back. What is shown is the last
-  **acknowledged** state; a value sent but not yet acknowledged is held in `ausstehend` (pending).
-  **Exception display:** the wall thermostat reports itself whether it shows the set or the
+- What is shown is the last **acknowledged** or **read** state; a value sent but not yet
+  acknowledged is held in `ausstehend` (pending).
+  **Display:** the wall thermostat reports itself whether it shows the set or the
   current temperature. Until its first report `select.…_anzeige` is unknown (no assumed
   factory default). It cannot be changed on the device: its menu (item "S-A") is locked
   while the wall thermostat is paired with a central.
 - Attribute **`quelle`** (source): `homegear` (from the import), `werksvorgabe` (assumed
   factory default, never confirmed), `gesetzt` (acknowledged by the device) or `gemeldet`
-  (reported by the device itself, display only). When factory
-  defaults are sent along, the log says "sending assumed factory values along: …"; after the
-  acknowledgement they are `gesetzt`.
+  (read from the device).
+- **Read instead of guessed (from 0.13.1).** A minute after the start eq3_max asks every
+  radiator and wall thermostat for the sets it did not set itself (`werksvorgabe` or `homegear`)
+  and for a missing week program – one after another, with pauses and as a background telegram
+  that leaves room in the airtime. The device answers with what it holds; the values then show
+  `quelle: gemeldet`. Newly paired devices are read the same way. Not readable are the group id
+  (room), links and firmware.
+- **If a device does not answer** (three times, 15 minutes apart), its values stay unknown. The
+  device only takes whole sets; so an entity refuses a change while the set holds values with
+  `quelle: werksvorgabe`, and a thermostat does not take over room values (below).
+  **Settings → Repairs** lists the devices concerned under "Settings unknown on N devices";
+  **OK** writes the factory settings shown for all of them, known values stay; other values are
+  entered on the page **eQ-3 MAX!** (a confirmation there shows what goes along).
 - Values must lie on the grid (0.5 °C or 5 min/5 %); 21.3 °C is rejected.
 - Every change costs one radio telegram; several quick changes → only the last state.
 - A configuration change leaves the device's week program untouched.

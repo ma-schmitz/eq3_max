@@ -64,7 +64,7 @@ helemaal geen soldeerbout nodig.
    [`esp32.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32.yaml),
    [`esp32-s3.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32-s3.yaml) of
    [`esp32-cam.yaml`](https://github.com/ma-schmitz/eq3_max/blob/main/esphome/examples/esp32-cam.yaml).
-   ESPHome haalt de component zelf uit deze repository (`external_components`, `ref: v0.13.0`).
+   ESPHome haalt de component zelf uit deze repository (`external_components`, `ref: v0.13.1`).
 4. Vul onder **Secrets** wifinaam en -wachtwoord en sleutels voor `api_key` en `ota_password` in
    (ESPHome stelt bij het aanmaken van een apparaat zelf een API-sleutel voor).
 5. **Installeren.** De eerste keer via USB aan de computer ("Plug into this computer"), daarna gaat
@@ -85,7 +85,7 @@ Twee instellingen in de voorbeelden moeten blijven:
 In het ESPHome-log (knop **Logs**) verschijnt na de start ongeveer:
 
 ```text
-[C][eq3_max_radio]: eq3_max_radio 0.13.0:
+[C][eq3_max_radio]: eq3_max_radio 0.13.1:
 [C][eq3_max_radio]:   CC1101-Version: 0x14
 [I][eq3_max_radio]: wartet auf eq3_max an Port 2323
 ```
@@ -94,6 +94,9 @@ Staat er **"CC1101 antwortet nicht"** (CC1101 antwoordt niet), dan klopt de bedr
 MISO, CSN of 3,3 V) of is een soldeerpunt op de module slecht. Zodra een thermostaat zendt, toont het
 log (niveau DEBUG) elk telegram met afzender, ontvanger, signaalsterkte en frequentieafwijking. De
 meldingen van de component zijn voorlopig in het Duits.
+
+De voorbeelden hebben ook de sensor **Uptime** (tijd sinds de laatste start). Valt die in Home
+Assistant terug naar nul, dan is de module opnieuw gestart – bijvoorbeeld door een wankele voeding.
 
 ## 5. Toevoegen aan eq3_max
 

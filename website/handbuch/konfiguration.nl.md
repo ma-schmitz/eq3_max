@@ -20,17 +20,28 @@ Op de apparaatpagina van elke thermostaat onder **Configuratie**:
 
 - De apparaten kennen alleen **volledige sets** (alle temperaturen of alle klepwaarden). Wijzig je
   één waarde, dan zendt de integratie de hele set met de andere opgeslagen waarden.
-- De apparaten melden hun configuratie **niet** terug. Getoond wordt de laatst
-  **bevestigde** stand; een verzonden maar nog niet bevestigde waarde staat in `ausstehend` (in behandeling).
-  **Uitzondering display:** de wandthermostaat meldt zelf of hij de doel- of de
+- Getoond wordt de laatst **bevestigde** of **uitgelezen** stand; een verzonden maar nog niet
+  bevestigde waarde staat in `ausstehend` (in behandeling).
+  **Display:** de wandthermostaat meldt zelf of hij de doel- of de
   huidige temperatuur toont. Tot zijn eerste melding is `select.…_anzeige` onbekend (geen aangenomen
   fabrieksinstelling). Op het apparaat is het niet te wijzigen: zijn menu (punt ‘S-A’) is vergrendeld
   zolang de wandthermostaat aan een centrale is ingeleerd.
 - Attribuut **`quelle`** (bron): `homegear` (uit de import), `werksvorgabe` (aangenomen
   fabrieksinstelling, nooit bevestigd), `gesetzt` (door het apparaat bevestigd) of `gemeldet`
-  (door het apparaat zelf gemeld, alleen display). Worden fabrieksinstellingen
-  meegestuurd, dan meldt het logboek ‘sending assumed factory values along: …’; na de
-  bevestiging zijn ze `gesetzt`.
+  (uit het apparaat uitgelezen).
+- **Uitlezen in plaats van raden (vanaf 0.13.1).** Een minuut na de start vraagt eq3_max elke
+  radiator- en wandthermostaat naar de sets die het niet zelf heeft ingesteld (`werksvorgabe` of
+  `homegear`) en naar een ontbrekend weekprogramma – na elkaar, met pauzes en als
+  achtergrondtelegram dat de zendtijd ruimte laat. Het apparaat antwoordt met wat het heeft; de
+  waarden staan dan met `quelle: gemeldet`. Nieuw ingeleerde apparaten worden net zo uitgelezen.
+  Niet uit te lezen zijn groeps-ID (ruimte), koppelingen en firmware.
+- **Als een apparaat niet antwoordt** (drie keer, met 15 minuten ertussen), blijven zijn waarden
+  onbekend. Het apparaat neemt alleen volledige sets aan; daarom weigert een entiteit een
+  wijziging zolang de set waarden met `quelle: werksvorgabe` bevat, en neemt een thermostaat geen
+  ruimtewaarden (hieronder) over. Onder **Instellingen → Reparaties** staan de betrokken
+  apparaten bij ‘Instellingen onbekend bij N apparaten’; **OK** schrijft voor alle de getoonde
+  fabrieksinstellingen, bekende waarden blijven; andere waarden stel je in op de pagina
+  **eQ-3 MAX!** (een bevestiging laat daar zien wat meegaat).
 - Waarden moeten op het raster liggen (0,5 °C of 5 min/5 %); 21,3 °C wordt geweigerd.
 - Elke wijziging kost één radiotelegram; meerdere snelle wijzigingen → alleen de laatste stand.
 - Een configuratiewijziging laat het weekprogramma van het apparaat ongemoeid.
