@@ -126,6 +126,8 @@ Thermostate weiter.
   nicht: Gezeigt wird, was sie zuletzt quittiert haben; unbekannte Tage stehen grau da.
 - Tag antippen → Zeiträume bearbeiten (Endzeit in 5-Minuten-Schritten, Temperatur, einfügen,
   löschen). Ein unbekannter Tag startet mit dem Werksprogramm als Vorlage.
+- **Vorschau:** Beim Bearbeiten zeigen die Balken des Tages und der gewählten Tage schon den Entwurf,
+  gestrichelt umrandet, bis er geschrieben oder verworfen ist.
 - **Schreiben auf:** die Tage wählen, auf die das Programm geht („alle“ für die ganze Woche).
 - **Kopieren von …** lädt den Tag eines anderen Thermostats in den Editor.
 - **Geht auch an:** eq3_max schreibt das Programm auch an die Thermostate des Raums.
