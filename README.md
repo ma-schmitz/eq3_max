@@ -14,6 +14,11 @@ Replaces Homegear with the legacy `homematic` integration, FHEM (CUL_MAX) or the
 ![Tour: the "eQ-3 MAX!" panel, reception overview, thermostat card, week program](website/assets/tour-en.gif)
 
 > [!IMPORTANT]
+> **New in 0.13.1: settings and week program are read from the device.**
+> eq3_max asks each thermostat for its temperatures, valve and boost values and its week program
+> instead of assuming factory defaults. Whatever was set on the device or in the Cube survives the
+> move. [Device configuration](https://ma-schmitz.github.io/eq3_max/handbuch/konfiguration/)
+>
 > **New in 0.13.0: ESP32 with CC1101 as radio module.**
 > A home-built radio module with the ESPHome component `eq3_max_radio` replaces stick or Cube and
 > connects over Wi-Fi. As main module it also acknowledges for the virtual devices – so the
