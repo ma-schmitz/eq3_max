@@ -123,6 +123,8 @@ thermostats.
   their program: shown is what they acknowledged last; unknown days are grey.
 - Tap a day → edit its periods (end time in 5-minute steps, temperature, insert, delete). An
   unknown day starts with the factory program as template.
+- **Preview:** while editing, the bars of the day and of the chosen days already show the draft,
+  with a dashed outline, until it is written or discarded.
 - **Write to:** choose the days the program goes to ("all" for the whole week).
 - **Copy from …** loads the day of another thermostat into the editor.
 - **Also goes to:** eq3_max writes the program to the thermostats of the room as well.

@@ -7,6 +7,10 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Thermostatkarte:** Die Wochenbalken zeigen schon beim Bearbeiten eine Vorschau (gestrichelt umrandet) –
+  für den geöffneten Tag und die unter „Schreiben auf“ gewählten Tage.
+
 ## [0.13.0] – 2026-12-13
 
 Ein selbstgebautes Funkmodul aus ESP32 und CC1101 ersetzt Stick oder Cube – und quittiert als Hauptmodul

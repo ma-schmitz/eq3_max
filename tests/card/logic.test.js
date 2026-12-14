@@ -10,6 +10,7 @@ import {
   thermostatIcon,
   profileDay,
   weekRows,
+  previewRows,
   segmentsToProfile,
   tabsFor,
   canEdit,
@@ -366,4 +367,21 @@ test("thermostatIcon: the icon set in Home Assistant wins", () => {
   assert.equal(thermostatIcon({ attributes: {} }, false), "mdi:radiator");
   assert.equal(thermostatIcon({ attributes: {} }, true), "mdi:thermostat");
   assert.equal(thermostatIcon({ attributes: { icon: "mdi:heating-coil" } }, false), "mdi:heating-coil");
+});
+
+test("previewRows: the draft shows on the edited day and its targets, discarding brings back the device", () => {
+  const points = [{ temperature: 17, until: "06:00" }, { temperature: 21 }];
+  const rows = weekRows({ Montag: points, Dienstag: points, Mittwoch: points });
+  const segments = profileDay(points);
+  const draft = { day: "Montag", segments, targets: new Set(["Montag", "Donnerstag"]) };
+  // Opened but nothing changed: only the day without a known program differs.
+  assert.deepEqual(previewRows(rows, draft).filter((r) => r.changed).map((r) => r.day), ["Donnerstag"]);
+  segments[0].to = "08:00";
+  const preview = previewRows(rows, draft);
+  assert.deepEqual(preview.filter((r) => r.changed).map((r) => r.day), ["Montag", "Donnerstag"]);
+  assert.deepEqual(preview[0].segments.map((s) => [s.from, s.to]), [["00:00", "08:00"], ["08:00", "24:00"]]);
+  assert.equal(preview[3].known, true);
+  assert.deepEqual(preview[1].segments, rows[1].segments);
+  // "Verwerfen" drops the draft: the acknowledged rows are back.
+  assert.deepEqual(previewRows(rows, null).map(({ changed, ...row }) => row), rows);
 });

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### New
+- **Thermostat card:** the week bars show a preview (dashed outline) while you edit – for the open day
+  and the days chosen under "Write to".
+
 ## [0.13.0] – 2026-12-13
 
 A home-built radio module made of an ESP32 and a CC1101 replaces a stick or Cube – and as main module it

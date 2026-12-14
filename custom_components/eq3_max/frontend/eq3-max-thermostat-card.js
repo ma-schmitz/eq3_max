@@ -71,6 +71,7 @@ const EN = {
   "Letztes Schreiben abgebrochen": "Last write stopped",
   "Gesendet – wartet auf Quittung.": "Sent – waiting for acknowledgement.",
   "Vom Gerät quittiert.": "Acknowledged by the device.",
+  "Gestrichelt: Vorschau, noch nicht geschrieben.": "Dashed: preview, not written yet.",
   "Wochenprogramm wird geschrieben.": "Week program is being written.",
   "bis": "until", "Montag": "Monday", "Dienstag": "Tuesday", "Mittwoch": "Wednesday", "Donnerstag": "Thursday",
   "Freitag": "Friday", "Samstag": "Saturday", "Sonntag": "Sunday",
@@ -199,6 +200,7 @@ const NL = {
   "Letztes Schreiben abgebrochen": "Laatste schrijfactie afgebroken",
   "Gesendet – wartet auf Quittung.": "Verzonden – wacht op bevestiging.",
   "Vom Gerät quittiert.": "Door het apparaat bevestigd.",
+  "Gestrichelt: Vorschau, noch nicht geschrieben.": "Gestippeld: voorbeeld, nog niet geschreven.",
   "Wochenprogramm wird geschrieben.": "Weekprogramma wordt geschreven.",
   "bis": "tot",
   "Montag": "Maandag",
@@ -404,6 +406,23 @@ export function weekRows(profile) {
   return WEEKDAYS.map((day) => {
     const points = profile?.[day];
     return { day, known: Array.isArray(points) && points.length > 0, segments: points?.length ? profileDay(points) : [] };
+  });
+}
+
+/** Week rows while editing: the edited day and the days it will be written to show the
+ *  draft; changed marks bars that differ from what the device acknowledged. Without a
+ *  draft (nothing edited, or discarded) the rows come back as they are. */
+export function previewRows(rows, draft) {
+  const key = (segments) => JSON.stringify(segments.map((s) => [s.to, s.temperature]));
+  return rows.map((row) => {
+    if (!draft || (draft.day !== row.day && !draft.targets.has(row.day))) return { ...row, changed: false };
+    let from = "00:00";
+    const segments = draft.segments.map((s) => {
+      const segment = { from, to: s.to, temperature: s.temperature };
+      from = s.to;
+      return segment;
+    });
+    return { day: row.day, known: true, segments, changed: !row.known || key(segments) !== key(row.segments) };
   });
 }
 
@@ -1339,6 +1358,7 @@ const DIALOG_STYLE = `
   .week { display: grid; grid-template-columns: 30px 1fr; gap: 6px 8px; align-items: center; font-size: 12.5px; }
   .bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; cursor: pointer; border: 0; padding: 0; outline: 2px solid transparent; outline-offset: 2px; background: var(--e3-divider); }
   .bar.sel { outline-color: var(--e3-accent); }
+  .bar.draft { outline: 2px dashed var(--e3-accent); }
   .bar span { display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: #fff; font-weight: 500; overflow: hidden; }
   .bar .unknown { flex: 1; color: var(--e3-muted); }
   .axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--e3-muted); grid-column: 2; }
@@ -1610,21 +1630,22 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
     _weekTab(lang, m) {
       const hass = this._hass;
       const editable = canEdit(hass, m.climate, "week");
-      const rows = weekRows(m.attrs.wochenprogramm);
       const w = this._week;
+      const rows = previewRows(weekRows(m.attrs.wochenprogramm), editable ? w : null);
       const bars = h("div", { class: "week" },
         rows.map((row) => [
           h("span", {}, t(lang, DAY_SHORT[row.day])),
           h("button", {
-            class: `bar${w && w.day === row.day ? " sel" : ""}`, title: t(lang, row.day),
+            class: `bar${w && w.day === row.day ? " sel" : ""}${row.changed ? " draft" : ""}`, title: t(lang, row.day),
             onclick: editable ? () => this._editDay(row) : null,
           }, row.known
-            ? row.segments.map((s) => h("span", { style: { flex: String(minutes(s.to) - minutes(s.from)), background: tempColor(s.temperature) } },
+            ? row.segments.map((s) => h("span", { style: { flex: String(Math.max(0, minutes(s.to) - minutes(s.from))), background: tempColor(s.temperature) } },
               minutes(s.to) - minutes(s.from) >= 120 ? fmt(s.temperature, s.temperature % 1 ? 1 : 0) : ""))
             : h("span", { class: "unknown" }, t(lang, "unbekannt"))),
         ]),
         h("div", { class: "axis" }, ["0", "6", "12", "18", "24"].map((x) => h("span", {}, x))));
       const parts = [bars];
+      if (rows.some((row) => row.changed)) parts.push(h("div", { class: "note" }, t(lang, "Gestrichelt: Vorschau, noch nicht geschrieben.")));
       if (editable && w) parts.push(this._editor(lang, m));
       const writing = m.attrs.wochenprogramm_schreibt || [];
       if (writing.length) parts.push(h("div", { class: "note warn" }, icon("mdi:timer-sand"), " ",
