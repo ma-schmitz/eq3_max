@@ -395,7 +395,8 @@ zurückgesetzt“: am Gerät nachsehen (Anzeige „rES“ bzw. Anlernbereitschaf
 
 !!! danger "Nur bewusst verwenden"
     Ein Werksreset lässt sich nicht rückgängig machen. Gerät nur aus Home Assistant entfernen,
-    ohne Funkbefehl: Geräteseite → „Gerät löschen“.
+    ohne Funkbefehl: Geräteseite → „Gerät löschen“. Ein defektes Gerät gegen ein neues tauschen:
+    besser [Gerät ersetzen](anlernen.md#gerat-ersetzen) – Entitäten und Verlauf bleiben.
 
 ## Einstell-Entitäten
 
@@ -487,6 +488,7 @@ Was sich als Auslöser oder Bedingung eignet:
 |---|---|
 | `ausstehend`, `ausstehend_modus` | gesendeter, noch nicht quittierter Sollwert und Modus |
 | `bis` | Endzeit von Abwesend |
+| `abwesend_temperatur` | Urlaubstemperatur aus den Optionen (Vorgabe der Hauskarte) |
 | `valve` | Ventilöffnung (nur Heizkörper) |
 | `id` | Seriennummer |
 | `fenster` | verknüpfte Fensterkontakte des Geräts und seines Raums (Entitäts-IDs) |

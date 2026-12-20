@@ -27,7 +27,9 @@ automation decides from the current value.
 
 !!! tip "Attributes of the sensor"
     `mittel` (mean valve opening), `offen` (number of open valves), `thermostate` and
-    `bereiche` (widest valve opening per Home Assistant area). For one area alone:
+    `bereiche` (widest valve opening per Home Assistant area), `am_limit` (radiators at their
+    valve maximum) and `median` (median valve opening), see
+    [Hydraulic balancing](abgleich.md#heat-demand-sensor). For one area alone:
     `{{ state_attr('sensor.eq3_max_waermebedarf', 'bereiche')['Living room'] }}` in a
     template sensor.
 

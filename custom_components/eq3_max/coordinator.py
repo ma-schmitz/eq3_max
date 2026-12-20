@@ -14,12 +14,13 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .connection import connection_target, connection_type, hub_connection
 from .registry_compat import find_device
+from .balancing_manager import BalancingManager
 from .const import (
     CONF_MAIN_NAME,
     CONF_ADDRESS,
@@ -34,7 +35,7 @@ from .const import (
     signal_update,
 )
 from .protocol.devices import CONFIG_ENTRY_KEYS, IDENTITY_KEYS, KIND_TEMP, KIND_VALVE, VIRTUAL_KEYS, MaxDevice
-from .protocol.hub import MAIN_RADIO, MaxHub, RadioSpec
+from .protocol.hub import MAIN_RADIO, MaxHub, RadioSpec, ResetResult
 from .protocol.messages import DeviceType, FrameError
 from .radios import extra_radios, radio_identifier, radio_items, radio_names
 from .virtual_source import read_temperature, read_window
@@ -90,11 +91,16 @@ class MaxCulCoordinator:
         # Listener on the source entities of the virtual devices.
         self._unsub_sources: Callable[[], None] | None = None
         self._unsub_renames: Callable[[], None] | None = None
+        # Hydraulic balancing light (#30).
+        self.balancing = BalancingManager(hass, self)
+        self._unsub_balancing: Callable[[], None] | None = None
 
     def identity_devices(self) -> list[MaxDevice]:
         return [MaxDevice.from_dict(d) for d in self.entry.data[CONF_DEVICES]]
 
     async def async_start(self) -> None:
+        await self.balancing.async_load()
+        self._unsub_balancing = async_track_time_change(self.hass, self._balancing_tick, minute=17, second=0)
         loaded = (await self._store.async_load()) or {}
         stored = loaded.get("devices", {})
         devices = []
@@ -236,7 +242,13 @@ class MaxCulCoordinator:
         async_dispatcher_send(self.hass, signal_update(self.entry.entry_id), None)
         async_dispatcher_send(self.hass, SIGNAL_PANEL_UPDATE)
 
+    async def _balancing_tick(self, now: Any) -> None:
+        await self.balancing.async_hourly(now)
+
     async def async_stop(self) -> None:
+        if self._unsub_balancing is not None:
+            self._unsub_balancing()
+            self._unsub_balancing = None
         if self._unsub_refresh is not None:
             self._unsub_refresh()
             self._unsub_refresh = None
@@ -251,6 +263,7 @@ class MaxCulCoordinator:
                 await self.hub.stop()
             finally:
                 await self._store.async_save(self._data_to_save())
+                await self.balancing.async_save()
 
     def _data_to_save(self) -> dict[str, Any]:
         assert self.hub is not None
@@ -280,6 +293,7 @@ class MaxCulCoordinator:
                     ir.async_delete_issue(self.hass, DOMAIN, issue_id("stick_deaf", radio))
             self._store.async_delay_save(self._data_to_save, 10)
             self._sync_entry_config(device)
+            self.balancing.on_update(device)
         async_dispatcher_send(self.hass, signal_update(self.entry.entry_id), None if device is None else device.address)
         async_dispatcher_send(self.hass, SIGNAL_PANEL_UPDATE)
 
@@ -327,6 +341,53 @@ class MaxCulCoordinator:
         devices = [*self.entry.data[CONF_DEVICES], device.identity_dict()]
         self.hass.config_entries.async_update_entry(self.entry, data={**self.entry.data, CONF_DEVICES: devices})
         self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
+
+    async def async_replace(self, old_serial: str, new_serial: str) -> ResetResult | None:
+        """Let the freshly paired device `new_serial` take the place of `old_serial` (#29).
+
+        The hub moves the radio side over; here the old device entry carries on under the
+        new serial (device id, area, name, labels, entity ids and their history stay),
+        the new device's own entry and entities go, the entry lists the new one in the
+        old one's place. Saved at once, then reloaded."""
+        assert self.hub is not None
+        by_serial = {dev.serial: dev for dev in self.hub.devices.values()}
+        old, new = by_serial.get(old_serial), by_serial.get(new_serial)
+        if old is None or new is None:
+            raise FrameError("device not known to the radio module", key="device_unknown")
+        # Checked first, the hub changes nothing on a refusal. The registry moves before
+        # the hub drops the old device: renaming an entity rewrites its state, which
+        # needs its device still in the hub.
+        self.hub.check_replace(old.address, new.address)
+        dev_reg = dr.async_get(self.hass)
+        ent_reg = er.async_get(self.hass)
+        entry_id = self.entry.entry_id
+        own = find_device(dev_reg, entry_id, (DOMAIN, new_serial))
+        if own is not None:
+            # Its entities first: the old ones take their unique ids next.
+            for entity in er.async_entries_for_device(ent_reg, own.id, include_disabled_entities=True):
+                ent_reg.async_remove(entity.entity_id)
+            dev_reg.async_remove_device(own.id)
+        kept = find_device(dev_reg, entry_id, (DOMAIN, old_serial))
+        if kept is not None:
+            dev_reg.async_update_device(kept.id, new_identifiers={(DOMAIN, new_serial)})
+        prefix = f"{old_serial}_"
+        for entity in er.async_entries_for_config_entry(ent_reg, entry_id):
+            if entity.unique_id.startswith(prefix):
+                ent_reg.async_update_entity(
+                    entity.entity_id, new_unique_id=f"{new_serial}_{entity.unique_id[len(prefix):]}"
+                )
+        # Before the hub writes the old settings into the new device: they are no change by hand.
+        self.balancing.on_replace(old_serial, new_serial)
+        result = await self.hub.replace(old.address, new.address)
+        items = [
+            new.identity_dict() if item.get("serial") == new_serial else item
+            for item in self.entry.data[CONF_DEVICES]
+            if item.get("serial") != old_serial
+        ]
+        self.hass.config_entries.async_update_entry(self.entry, data={**self.entry.data, CONF_DEVICES: items})
+        await self._store.async_save(self._data_to_save())
+        self.hass.config_entries.async_schedule_reload(entry_id)
+        return result
 
     @callback
     def _on_device_removed(self, device: MaxDevice) -> None:

@@ -114,6 +114,9 @@ class FakeHub:
     def read_settled(self, address, kind):
         return (address, kind) not in self.reading
 
+    def airtime_of(self, address):
+        return self.airtime_last_hour
+
     def airtime_state(self):
         return self.airtime_stored
 
@@ -168,6 +171,25 @@ class FakeHub:
         dev = self.devices[address]
         dev.commit_config(kind, dict(dev.pending_config[kind]))
         self.on_update(dev)
+
+    def check_replace(self, old, new):
+        from custom_components.eq3_max.protocol.hub import MaxHub  # noqa: PLC0415
+
+        self._resets = getattr(self, "_resets", {})
+        self._replacing = getattr(self, "_replacing", set())
+        return MaxHub.check_replace(self, old, new)
+
+    async def replace(self, old, new):
+        """Like the hub: the new one takes name, module and links, the old one leaves."""
+        old_dev, new_dev = self.devices[old], self.devices[new]
+        self.replaced = (old, new)
+        new_dev.name, new_dev.radio = old_dev.name, old_dev.radio
+        del self.devices[old]
+        for other in self.devices.values():
+            if other.forget_partner(old_dev.serial):
+                self.on_update(other)
+        self.on_update(new_dev)
+        return None
 
     async def factory_reset(self, address):
         _no_radio(self.devices[address])
@@ -362,6 +384,9 @@ class FakeVirtuals:
         # What remove() answers: True = gone at once, False = being removed.
         self.remove_result = True
         self._next = 0x300000
+
+    def throttled(self):
+        return {}
 
     def create(self, device_type, name, source, radio="", *, address=None):
         hub = self._hub

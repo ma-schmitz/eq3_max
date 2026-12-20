@@ -133,6 +133,7 @@ plugins:
             Multiple radio modules: Mehrere Funkmodule
             Pairing devices: Geräte anlernen
             Actions and automations: Aktionen und Automationen
+            Hydraulic balancing: Hydraulischer Abgleich
             Options and permissions: Optionen und Rechte
             Operation and faults: Betrieb und Störungen
         - locale: nl
@@ -182,6 +183,7 @@ plugins:
             Multiple radio modules: Meerdere radiomodules
             Pairing devices: Apparaten inleren
             Actions and automations: Acties en automatiseringen
+            Hydraulic balancing: Hydraulisch inregelen
             Options and permissions: Opties en rechten
             Operation and faults: Werking en storingen
             FAQ: Veelgestelde vragen
@@ -218,6 +220,7 @@ nav:
       - Pairing devices: handbuch/anlernen.md
       - Actions and automations: handbuch/aktionen.md
       - Blueprints: handbuch/blaupausen.md
+      - Hydraulic balancing: handbuch/abgleich.md
       - Options and permissions: handbuch/dienste.md
       - Operation and faults: handbuch/betrieb.md
   - FAQ: faq.md

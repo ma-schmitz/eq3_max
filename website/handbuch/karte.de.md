@@ -6,6 +6,9 @@ Eine eigene Dashboard-Karte für MAX!-Thermostate:
 Ventilstellung, Batterie, Funkempfang, verknüpftes Fenster – und lässt Einstellungen und
 Wochenprogramm direkt im Dashboard ändern.
 
+Dieselbe Datei bringt zwei Karten fürs ganze Haus mit: die [Hauskarte](#hauskarte) und die
+[Verwaltungskarte](#verwaltungskarte) – nichts extra zu installieren.
+
 ![Thermostatkarte, Layout kompakt](../assets/karte/card-kompakt-de-light.png#only-light)
 ![Thermostatkarte, Layout kompakt](../assets/karte/card-kompakt-de-dark.png#only-dark)
 
@@ -141,6 +144,59 @@ Temperatur, Modus und Presets sind für alle Benutzer frei. Geräteeinstellungen
 Wochenprogramme lassen sich in den [Optionen](dienste.md#optionen) von eq3_max für Benutzer
 ohne Admin-Rechte sperren; die Karte zeigt ihnen dann nur die Werte („Nur Anzeige“). Die
 Sperre setzt die Integration selbst durch, sie gilt also auch außerhalb der Karte.
+
+## Hauskarte
+
+Im Dashboard **Karte hinzufügen → „eQ-3 MAX! Haus“**. `eq3-max-overview-card` zeigt alle Räume auf einen Blick, nach Bereichen von Home Assistant
+geordnet (Etagen, dann Name). Je MAX!-Raum gibt es eine Zeile mit Ist- und Soll-Temperatur,
+Modus, Ventil, offenem Fenster, schwacher Batterie und Funkfehler. Führt ein Wandthermostat den
+Raum, steht nur seine Zeile da, mit dem höchsten Ventil seiner Heizkörper. Ein Tipp auf die
+Zeile öffnet den Detaildialog von Home Assistant. Unten zählt die Karte, wie viele Räume
+heizen, wie viele Fenster offen sind und wie viele Batterien schwach.
+
+Mit **Abwesend …** setzt man das ganze Haus oder einzelne Bereiche bis zu einem Zeitpunkt auf
+eine feste Temperatur (Vorgabe: morgen 18:00 und die Urlaubstemperatur aus den Optionen).
+Die Karte ruft dafür `eq3_max.set_away` auf. Solange Thermostate den Befehl noch nicht
+bestätigt haben, steht im Kopf „noch … offen“. Nach 10 Minuten nennt ein Hinweis die Räume,
+die noch fehlen; das Funkmodul sendet weiter. Läuft eine Abwesenheit, zeigt der Kopf
+„Abwesend bis …“. Ein Tipp darauf ändert sie, **beenden** stellt die abwesenden Räume zurück
+auf Automatik. Ein virtuelles Wandthermostat ohne vollständiges Wochenprogramm kann keine
+Automatik und kommt stattdessen auf seinen Komfortwert.
+
+```yaml
+type: custom:eq3-max-overview-card
+title: Heizung          # optional
+areas: [wohnzimmer, bad] # optional, leer = alle
+show_counts: true       # Zählerzeile
+show_away: true         # Abwesend-Knopf
+```
+
+Die Karte braucht keine Admin-Rechte. Sie liest das Attribut `abwesend_temperatur` der
+Thermostate für die Vorgabe.
+
+## Verwaltungskarte
+
+Im Dashboard **Karte hinzufügen → „eQ-3 MAX! Verwaltung“**. `eq3-max-panel-card` bettet die Seite „eQ-3 MAX!“ (Geräte, Anlernen, Verknüpfungen,
+Funkmodule) in ein Dashboard ein, ohne deren eigene Kopfleiste. Sie hat keine Einstellungen:
+
+```yaml
+type: custom:eq3-max-panel-card
+```
+
+Am besten in einer Ansicht vom Typ „Panel“ (eine Karte über die ganze Breite). Benutzer ohne
+Admin-Rechte sehen nur den Hinweis „nur für Administratoren“; die Seite und ihre Befehle bleiben
+Admins vorbehalten.
+
+## Abgleich-Kachel
+
+Im Dashboard **Karte hinzufügen → „eQ-3 MAX! Abgleich“**. `eq3-max-balancing-card` zeigt den
+hydraulischen Abgleich als bewegte Grafik und die Zahl der offenen Vorschläge, auch für Nutzer
+ohne Admin-Rechte. Beschrieben ist sie unter
+[Hydraulischer Abgleich](abgleich.md#die-kachel-furs-dashboard).
+
+```yaml
+type: custom:eq3-max-balancing-card
+```
 
 ## Woher die Karte ihre Daten hat
 

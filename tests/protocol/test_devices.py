@@ -722,3 +722,16 @@ def test_virtual_wall_config_keys():
 
 def test_virtual_contact_has_no_config_keys():
     assert MaxDevice(1, "VIRT000001", DeviceType.SHUTTER_CONTACT, virtual=True).config_keys == ()
+
+
+def test_paired_at_and_pending_week_round_trip():
+    from custom_components.eq3_max.protocol.messages import DeviceType  # noqa: PLC0415
+
+    dev = MaxDevice(0x123456, "SER0000001", DeviceType.HEATING_THERMOSTAT, name="x")
+    assert dev.paired_at is None and dev.week_profile_pending == {}
+    assert "week_profile_pending" not in dev.to_dict()                         # nur wenn etwas aussteht
+    dev.paired_at = 1_700_000_000.0
+    dev.week_profile_pending = {"Montag": [{"temperature": 21.0, "until": "24:00"}]}
+    back = MaxDevice.from_dict(dev.to_dict())
+    assert back.paired_at == 1_700_000_000.0
+    assert back.week_profile_pending == {"Montag": [{"temperature": 21.0, "until": "24:00"}]}

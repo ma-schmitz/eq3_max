@@ -27,7 +27,9 @@ Assistant entscheidet die Automation nach dem aktuellen Wert.
 
 !!! tip "Attribute des Sensors"
     `mittel` (mittlere Ventilöffnung), `offen` (Zahl der offenen Ventile), `thermostate` und
-    `bereiche` (höchste Ventilöffnung je Home-Assistant-Bereich). Für einen Bereich allein:
+    `bereiche` (höchste Ventilöffnung je Home-Assistant-Bereich), `am_limit` (Heizkörper am
+    „Ventil maximal“) und `median` (Median der Ventilöffnung), siehe
+    [Hydraulischer Abgleich](abgleich.md#sensor-warmebedarf). Für einen Bereich allein:
     `{{ state_attr('sensor.eq3_max_waermebedarf', 'bereiche')['Wohnzimmer'] }}` in einem
     Template-Sensor.
 

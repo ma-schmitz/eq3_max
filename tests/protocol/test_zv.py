@@ -7,7 +7,7 @@ import logging
 import pytest
 
 from custom_components.eq3_max.protocol.devices import MaxDevice
-from custom_components.eq3_max.protocol.hub import MaxHub, RadioSpec
+from custom_components.eq3_max.protocol.hub import MAIN_RADIO, MaxHub, RadioSpec
 from custom_components.eq3_max.protocol.messages import DeviceType, FrameError, Mode, MsgType
 
 from .fakes import FakeCul, line, until
@@ -269,11 +269,92 @@ async def test_no_double_ack_before_main_connects():
         await h.stop()
 
 
-async def test_restored_table_address_no_longer_virtual_is_acknowledged():
+async def test_restored_table_skips_addresses_no_longer_virtual():
     h, cul = await make(version=CUBE)
     try:
         h.restore_ack_table({"zv": True, "addresses": [0x333333]})
         assert h._zv_sent == {}
+    finally:
+        await h.stop()
+
+
+def _restarted(expiry=None):
+    """Hub after a restart: the eq3_max_radio main module does not connect (yet), a USB
+    extra module does; the stored table names VC."""
+    esp = FakeCul(RADIO)
+    esp.fail_open = True
+    usb = FakeCul()
+    kwargs = {} if expiry is None else {"zv_restore_expiry": expiry}
+    h = MaxHub(
+        "192.0.2.60:2323", CENTRAL, [*devices(), _virtual_contact()],
+        on_update=lambda d: None, on_button=lambda d, t: None, on_device_added=lambda d: None,
+        on_problem=lambda *a: None, open_connection=_network(esp.open), ack_timeout=0.05,
+        transport_kwargs={"health_interval": 0, "reconnect_delay": 0.01, "first_retry_delay": 0.01},
+        radios=[RadioSpec("og", "/dev/serial/by-path/og", usb.open)], **kwargs,
+    )
+    h.restore_ack_table({"zv": True, "addresses": [VC]})
+    return h, esp, usb
+
+
+async def test_no_second_time_ack_before_main_connects():
+    """A wall thermostat's own time to the central: the main module still answers it from
+    before the restart, the hub must not add its answer over the extra module."""
+    h, esp, usb = _restarted()
+    await h.start()
+    try:
+        await until(lambda: usb.writer is not None and "Za000000" in usb.written)
+        usb.feed(line(3, 0x04, MsgType.TIME_INFORMATION, HT, CENTRAL, 0, "1A0C0D172D"))
+        await asyncio.sleep(0.15)
+        assert fast(usb) == []
+    finally:
+        await h.stop()
+
+
+async def test_restored_table_expires_when_the_main_module_stays_away(caplog):
+    h, esp, usb = _restarted(expiry=0.1)
+    await h.start()
+    try:
+        await until(lambda: usb.writer is not None and "Za000000" in usb.written)
+        with caplog.at_level(logging.INFO):
+            await until(lambda: h._zv_sent == {})
+        usb.feed(line(1, 0x04, MsgType.WAKE_UP, HT, VC, 0, "03"))
+        await until(lambda: len(fast(usb)) == 1)                             # jetzt quittiert der Hub
+        assert "acknowledgement table" in caplog.text
+    finally:
+        await h.stop()
+
+
+async def test_usb_main_module_takes_over_no_table():
+    cul = FakeCul(RADIO)
+    h = MaxHub(
+        "/dev/serial/by-path/x", CENTRAL, [*devices(), _virtual_contact()],
+        on_update=lambda d: None, on_button=lambda d, t: None, on_device_added=lambda d: None,
+        on_problem=lambda *a: None, open_connection=cul.open, ack_timeout=0.05,
+    )
+    h.restore_ack_table({"zv": True, "addresses": [VC]})
+    assert h._zv_sent == {}
+
+
+async def test_a_table_write_broken_off_keeps_what_was_written():
+    h, cul = await make()
+    try:
+        transport = h._radios[MAIN_RADIO].transport
+        real, calls = transport.write_now, []
+
+        def flaky(text):
+            calls.append(text)
+            if len(calls) > 1:
+                raise ConnectionError("gone")
+            real(text)
+
+        transport.write_now = flaky
+        for address in (0x300001, 0x300002):
+            h.devices[address] = _virtual_contact(address)
+        h._sync_ack_table()
+        assert 0x300001 in h._zv_sent and 0x300002 not in h._zv_sent
+        transport.write_now = real
+        h._sync_ack_table()                                                     # der Rest folgt
+        assert 0x300002 in h._zv_sent
     finally:
         await h.stop()
 

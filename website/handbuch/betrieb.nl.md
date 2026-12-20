@@ -31,8 +31,9 @@ slaan automatiseringen niet om.
 
 ## Diagnose { #diagnose }
 
-Apparaatpagina van de radiomodule → ‘Diagnostische gegevens downloaden’: verbindingstype en doel, stickversie, verbinding, zendtijd,
-wachtrij, alle apparaatstatussen en de laatste ruwe telegrammen per apparaat.
+Apparaten & diensten → eQ-3 MAX! → ⋮ → ‘Diagnostische gegevens downloaden’: verbindingstype en doel, stickversie, verbinding, zendtijd,
+wachtrij, alle apparaatstatussen, de laatste ruwe telegrammen per apparaat, de tabel van het hydraulisch inregelen
+(`balancing`) en stille radiatorthermostaten van virtuele wandthermostaten (`silent_room_mates`).
 
 **Telegramtrace.** De logger `custom_components.eq3_max.trace` schrijft op niveau `info`
 elke regel naar (`-> Zs…`) en van de radiomodule (`<- Z…`) en ook het zendvenster van
@@ -57,10 +58,10 @@ integratie opnieuw werd geladen. Geldt vanaf de eerste echte wijziging na de upd
 
 ## Beperkingen
 
-- Weekprogramma’s kunnen worden geschreven ([Acties](aktionen.md#eq3_maxset_week_profile)), maar niet van de apparaten worden gelezen; de
-  integratie kent alleen wat ze zelf heeft geschreven.
-- De configuratie wordt niet van het apparaat gelezen (de apparaten kunnen dat niet). De enige uitzondering:
-  de wandthermostaat meldt of hij de doeltemperatuur of de huidige temperatuur toont.
+- Temperaturen, klepinstellingen en weekprogramma’s leest eq3_max van het apparaat als het ze niet
+  kent (vanaf 0.13.1, zie [Apparaatconfiguratie](konfiguration.md)). Andere instellingen zoals groep
+  en koppelingen kunnen niet worden gelezen; de wandthermostaat meldt wel of hij de doeltemperatuur
+  of de huidige temperatuur toont.
 - Na een batterijwissel vraagt een wandthermostaat op het apparaat om datum en tijd; tijdens deze
   invoer accepteert hij geen radioantwoord. Zijn radiofoutmelding gaat weer uit zodra hij
   met succes een melding heeft afgeleverd.

@@ -4,7 +4,7 @@
 // geprüft), unten die Karte, das Pop-up und der Editor (nur im Browser).
 
 // Gleich der Version der Integration (tests/ha/test_card_resource.py prüft das).
-export const VERSION = "0.13.1";
+export const VERSION = "0.14.0";
 
 // Wochentage, wie eq3_max sie speichert und der Dienst set_week_profile sie nimmt.
 export const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
@@ -34,6 +34,27 @@ export const FACTORY_WEEK_PROFILE = {
 
 // --- Texte (Schlüssel = deutscher Text) -------------------------------------
 const EN = {
+  // house card (#27)
+  "Heizung": "Heating", "Ohne Bereich": "No area", "Keine Thermostate": "No thermostats",
+  "Automatik": "Auto", "Ventil {n} %": "Valve {n} %", "nicht erreichbar": "unreachable",
+  "{n} heizen": "{n} heating", "{n} Fenster offen": "{n} windows open", "{n} Batterie schwach": "{n} batteries low",
+  "Hydraulischer Abgleich": "Hydraulic balancing", "Nur Vorschläge": "Suggestions only", "Automatisch": "Automatic",
+  "{n} Vorschläge": "{n} suggestions", "1 Vorschlag": "1 suggestion", "Keine Vorschläge": "No suggestions", "Details": "Details",
+  "Der hydraulische Abgleich ist aus. Einschalten: Einstellungen → Geräte & Dienste → eQ-3 MAX! → Konfigurieren.":
+    "Hydraulic balancing is off. Switch it on: Settings → Devices & services → eQ-3 MAX! → Configure.",
+  "Abgleich nicht erreichbar": "Balancing not available", "Darstellung": "Layout", "Rohrleitung": "Pipes",
+  "Haus nach Etagen": "House by floors", "Eintrag (leer = alle)": "Entry (empty = all)",
+  "Schnelle Räume werden gedrosselt, damit die langsamen mehr warmes Wasser bekommen.": "Fast rooms are throttled so the slow ones get more hot water.",
+  "Titel": "Title", "Bereiche (leer = alle)": "Areas (empty = all)", "Fußzeile zeigen": "Show footer",
+  "Abwesend-Knopf zeigen": "Show away button",
+  "Abwesend …": "Away …", "Abwesend wird gesendet … noch {n} offen": "Sending away … {n} still open",
+  "Noch nicht angekommen: {names} – das Funkmodul sendet weiter.": "Not arrived yet: {names} – the radio module keeps sending.",
+  "beenden": "end", "Bis": "Until", "Temperatur": "Temperature", "Alle Räume": "All rooms", "Abbrechen": "Cancel",
+  "Abwesend setzen": "Set away", "Das Ende liegt in der Vergangenheit.": "The end lies in the past.",
+  "Abwesenheit beenden? Die Räume gehen zurück auf Automatik.": "End the away? The rooms go back to auto.",
+  "Beenden": "End", "Auf Komfort gestellt (kein Wochenprogramm): {names}": "Set to comfort (no week program): {names}",
+  "Nicht beendet: {names}": "Not ended: {names}",
+  "eQ-3 MAX! verwalten – nur für Administratoren": "Manage eQ-3 MAX! – administrators only",
   "Manuell": "Manual", "Auto": "Auto", "Komfort": "Comfort", "Eco": "Eco", "Boost": "Boost", "Aus": "Off",
   "Abwesend bis {time}": "Away until {time}", "Abwesend": "Away",
   "Ventil": "Valve", "Fenster": "Window", "offen": "open", "zu": "closed",
@@ -113,6 +134,26 @@ const EN = {
 
 // Niederländisch (nl): gleiche deutsche Schlüssel; was fehlt, kommt aus EN.
 const NL = {
+  "Heizung": "Verwarming", "Ohne Bereich": "Geen ruimte", "Keine Thermostate": "Geen thermostaten",
+  "Automatik": "Automatisch", "Ventil {n} %": "Klep {n} %", "nicht erreichbar": "onbereikbaar",
+  "{n} heizen": "{n} verwarmen", "{n} Fenster offen": "{n} ramen open", "{n} Batterie schwach": "{n} batterijen zwak",
+  "Hydraulischer Abgleich": "Hydraulisch inregelen", "Nur Vorschläge": "Alleen voorstellen", "Automatisch": "Automatisch",
+  "{n} Vorschläge": "{n} voorstellen", "1 Vorschlag": "1 voorstel", "Keine Vorschläge": "Geen voorstellen", "Details": "Details",
+  "Der hydraulische Abgleich ist aus. Einschalten: Einstellungen → Geräte & Dienste → eQ-3 MAX! → Konfigurieren.":
+    "Hydraulisch inregelen staat uit. Aanzetten: Instellingen → Apparaten & diensten → eQ-3 MAX! → Configureren.",
+  "Abgleich nicht erreichbar": "Inregelen niet bereikbaar", "Darstellung": "Weergave", "Rohrleitung": "Leidingen",
+  "Haus nach Etagen": "Huis per verdieping", "Eintrag (leer = alle)": "Item (leeg = alle)",
+  "Schnelle Räume werden gedrosselt, damit die langsamen mehr warmes Wasser bekommen.": "Snelle ruimtes worden afgeknepen zodat de langzame meer warm water krijgen.",
+  "Titel": "Titel", "Bereiche (leer = alle)": "Ruimtes (leeg = alle)", "Fußzeile zeigen": "Voettekst tonen",
+  "Abwesend-Knopf zeigen": "Afwezig-knop tonen",
+  "Abwesend …": "Afwezig …", "Abwesend wird gesendet … noch {n} offen": "Afwezig wordt verzonden … nog {n} open",
+  "Noch nicht angekommen: {names} – das Funkmodul sendet weiter.": "Nog niet aangekomen: {names} – de radiomodule blijft zenden.",
+  "beenden": "beëindigen", "Bis": "Tot", "Temperatur": "Temperatuur", "Alle Räume": "Alle ruimtes", "Abbrechen": "Annuleren",
+  "Abwesend setzen": "Afwezig instellen", "Das Ende liegt in der Vergangenheit.": "Het einde ligt in het verleden.",
+  "Abwesenheit beenden? Die Räume gehen zurück auf Automatik.": "Afwezigheid beëindigen? De ruimtes gaan terug naar automatisch.",
+  "Beenden": "Beëindigen", "Auf Komfort gestellt (kein Wochenprogramm): {names}": "Op comfort gezet (geen weekprogramma): {names}",
+  "Nicht beendet: {names}": "Niet beëindigd: {names}",
+  "eQ-3 MAX! verwalten – nur für Administratoren": "eQ-3 MAX! beheren – alleen voor beheerders",
   "Manuell": "Handmatig",
   "Auto": "Auto",
   "Komfort": "Comfort",
@@ -529,6 +570,45 @@ function slug(text) {
 }
 
 /** Name of the radio module behind an attribute key rssi_<slug>; the slug if unknown. */
+// Names in the card picker. HA does not translate window.customCards, so the
+// language is read once at load time: the user's HA language, else the browser.
+const PICKER = {
+  de: {
+    thermostat: ["eQ-3 MAX! Thermostat", "Thermostat mit Ventil, Batterie, Funk und Fenster – Einstellungen und Wochenprogramm im Pop-up (eq3_max)."],
+    house: ["eQ-3 MAX! Haus", "Alle Räume von eq3_max auf einen Blick, nach Bereichen, mit Abwesend-Knopf (eq3_max)."],
+    admin: ["eQ-3 MAX! Verwaltung", "Die Seite eQ-3 MAX! (Geräte, Anlernen, Verknüpfungen) als Karte, für Administratoren (eq3_max)."],
+    balancing: ["eQ-3 MAX! Abgleich", "Hydraulischer Abgleich als animierte Grafik: wer wie viel warmes Wasser bekommt und was vorgeschlagen wird (eq3_max)."],
+  },
+  en: {
+    thermostat: ["eQ-3 MAX! Thermostat", "Thermostat with valve, battery, radio and window – settings and week program in a pop-up (eq3_max)."],
+    house: ["eQ-3 MAX! House", "All rooms of eq3_max at a glance, grouped by area, with an away button (eq3_max)."],
+    admin: ["eQ-3 MAX! Admin", "The page eQ-3 MAX! (devices, pairing, links) as a card, for administrators (eq3_max)."],
+    balancing: ["eQ-3 MAX! Balancing", "Hydraulic balancing as an animated graphic: who gets how much hot water and what is suggested (eq3_max)."],
+  },
+  nl: {
+    thermostat: ["eQ-3 MAX! Thermostaat", "Thermostaat met klep, batterij, radio en raam – instellingen en weekprogramma in een pop-up (eq3_max)."],
+    house: ["eQ-3 MAX! Huis", "Alle ruimtes van eq3_max in één oogopslag, per gebied, met een afwezig-knop (eq3_max)."],
+    admin: ["eQ-3 MAX! Beheer", "De pagina eQ-3 MAX! (apparaten, inleren, koppelingen) als kaart, voor beheerders (eq3_max)."],
+    balancing: ["eQ-3 MAX! Inregelen", "Hydraulisch inregelen als geanimeerde grafiek: wie hoeveel warm water krijgt en wat wordt voorgesteld (eq3_max)."],
+  },
+};
+
+export function pickerLang(hass, browserLang) {
+  const raw = String(hass?.locale?.language || hass?.language || browserLang || "en").toLowerCase();
+  const short = raw.split("-")[0];
+  return PICKER[short] ? short : "en";
+}
+
+export function pickerInfo(lang) {
+  const table = PICKER[lang] || PICKER.en;
+  return Object.fromEntries(Object.entries(table).map(([k, [name, description]]) => [k, { name, description }]));
+}
+
+function pickerNow() {
+  const hass = globalThis.document?.querySelector?.("home-assistant")?.hass;
+  return pickerInfo(pickerLang(hass, globalThis.navigator?.language));
+}
+
 export function moduleLabel(key, names) {
   const s = String(key).replace(/^rssi_/, "");
   return (names || []).find((name) => slug(name) === s) ?? s;
@@ -694,7 +774,11 @@ const STYLE = `
   .alert { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 500;
     color: var(--e3-bad-text); background: color-mix(in srgb, var(--e3-error) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--e3-error) 40%, transparent); }
+  .alert.warn { color: var(--e3-warn-text); background: color-mix(in srgb, var(--e3-open) 12%, transparent);
+    border-color: color-mix(in srgb, var(--e3-open) 45%, transparent); }
   .alert ha-icon { --mdc-icon-size: 18px; }
+  .frame { display: contents; }
+  .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 500;
     background: color-mix(in srgb, var(--e3-open) 16%, transparent); color: var(--e3-warn-text); }
   .chip ha-icon { --mdc-icon-size: 14px; }
@@ -738,8 +822,19 @@ const STYLE = `
   .tile .right .sym { padding: 0; }
   .vcol { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--e3-muted); }
   .vbar { width: 10px; flex: 1; min-height: 60px; border-radius: 5px; background: var(--e3-divider); position: relative; overflow: hidden; }
-  .vbar > span { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tone); border-radius: 5px; }
+  .vbar > span { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v); background: var(--tone); border-radius: 5px; }
   .vcol ha-icon { --mdc-icon-size: 15px; }
+  /* A very narrow tile (a 155 px column): the value part takes the full width, symbols and
+     valve wrap below it, the valve bar lies down. */
+  ha-card.tile { container-type: inline-size; flex-wrap: wrap; }
+  @container (max-width: 280px) {
+    .tile .left { flex-basis: 100%; }
+    .tile .temps { flex-wrap: wrap; }
+    .tile .right { grid-template-columns: none; grid-auto-flow: column; justify-content: start; }
+    .tile .vcol { flex: 1; flex-direction: row; }
+    .tile .vbar { flex: 1; height: 10px; min-height: 0; }
+    .tile .vbar > span { top: 0; right: auto; height: auto; width: var(--v); }
+  }
   .err { padding: 16px; color: var(--e3-error); }
   .unavail { display: flex; align-items: center; gap: 8px; color: var(--e3-muted); font-size: 15px; padding: 6px 0 4px; }
 `;
@@ -822,6 +917,146 @@ export function currentReading(hass, config) {
     : { current: own, currentEntity: config.entity, own, external: false };
 }
 
+// --- house card (eq3-max-overview-card, #27) ---
+
+function valveOf(hass, climateId) {
+  const ents = findEntities(hass, climateId);
+  const sensor = ents.ventil ? num(hass.states[ents.ventil]?.state) : null;
+  return sensor ?? num(hass.states[climateId]?.attributes?.valve);
+}
+
+/** One row per MAX! room: a wall thermostat (no valve) leads its room and stands for it with the
+ *  highest valve of its radiators; radiators of such a room are no rows of their own (wherever
+ *  they are filed); a radiator without a wall thermostat is a row. Only climate of eq3_max. */
+export function overviewRows(hass) {
+  const climates = Object.values(hass?.entities || {})
+    .filter((e) => e.platform === "eq3_max" && e.entity_id.startsWith("climate.") && hass.states[e.entity_id]);
+  const isWall = (id) => {
+    const attrs = hass.states[id]?.attributes || {};
+    return hass.states[id]?.state !== "unavailable" && !("valve" in attrs) && !findEntities(hass, id).ventil;
+  };
+  const flag = (id, key) => {
+    const ent = findEntities(hass, id)[key];
+    return ent ? hass.states[ent]?.state === "on" : false;
+  };
+  const pendingOf = (id) => {
+    const a = hass.states[id]?.attributes || {};
+    return (a.ausstehend !== null && a.ausstehend !== undefined) || !!a.ausstehend_modus;
+  };
+  const led = new Set();
+  for (const e of climates) {
+    if (!isWall(e.entity_id)) continue;
+    for (const id of hass.states[e.entity_id].attributes?.raum || []) if (id !== e.entity_id) led.add(id);
+  }
+  const rows = [];
+  for (const e of climates) {
+    const id = e.entity_id;
+    if (led.has(id)) continue;
+    const climate = hass.states[id];
+    const attrs = climate.attributes || {};
+    const ents = findEntities(hass, id);
+    const wall = isWall(id);
+    const unavailable = climate.state === "unavailable" || climate.state === "unknown";
+    const radiators = wall ? (attrs.raum || []).filter((m) => m !== id) : [id];
+    const valves = radiators.map((m) => valveOf(hass, m)).filter((v) => v !== null);
+    const valve = valves.length ? Math.max(...valves) : null;
+    const device = e.device_id ? hass.devices?.[e.device_id] : undefined;
+    const room = wall ? [id, ...radiators] : [id];
+    rows.push({
+      entity: id,
+      name: device?.name_by_user || device?.name || attrs.friendly_name || id,
+      areaId: e.area_id || device?.area_id || null,
+      isWall: wall,
+      members: [id],
+      hvac: climate.state,
+      preset: attrs.preset_mode || "none",
+      current: num(attrs.current_temperature),
+      target: num(attrs.temperature),
+      valve,
+      heating: !unavailable && valve !== null && valve > 0,
+      window: !unavailable && windowState(hass, climate, ents).open,
+      // A wall row stands for its room: a radiator's weak battery, radio error or pending command
+      // is the room's (a virtual wall thermostat never pends itself, its radiators do).
+      lowBattery: room.some((m) => flag(m, "lowbat")),
+      rf: room.some((m) => flag(m, "funkfehler")),
+      unavailable,
+      pending: room.some(pendingOf),
+      until: attrs.bis || null,
+    });
+  }
+  return rows;
+}
+
+/** Rows grouped by Home Assistant area: by floor level, then area name; rows without area last
+ *  ("Ohne Bereich"). A non-empty filter keeps only those areas. */
+export function overviewGroups(hass, rows, areaFilter = []) {
+  const lang = hass?.locale?.language || "en";
+  const groups = new Map();
+  for (const row of rows) {
+    if (areaFilter?.length && !areaFilter.includes(row.areaId)) continue;
+    if (!groups.has(row.areaId)) groups.set(row.areaId, []);
+    groups.get(row.areaId).push(row);
+  }
+  const level = (id) => {
+    const floor = hass?.floors?.[hass?.areas?.[id]?.floor_id];
+    return typeof floor?.level === "number" ? floor.level : Number.MAX_SAFE_INTEGER;
+  };
+  const name = (id) => (id === null ? t(lang, "Ohne Bereich") : hass?.areas?.[id]?.name || id);
+  const byName = (a, b) => a.name.localeCompare(b.name, lang);
+  return [...groups.entries()]
+    .map(([areaId, list]) => ({ areaId, name: name(areaId), rows: [...list].sort(byName) }))
+    .sort((a, b) => (a.areaId === null) - (b.areaId === null) || level(a.areaId) - level(b.areaId) || byName(a, b));
+}
+
+/** After this many seconds a sent away that has not arrived everywhere becomes a warning. */
+export const AWAY_WARN_S = 600;
+/** How long a sent away waits for its first pending state before it counts as arrived. */
+const AWAY_GRACE_MS = 15000;
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+/** Defaults of the away dialog: until tomorrow 18:00 (local time). */
+export function awayDefaults(now = new Date()) {
+  return { until: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 18, 0, 0) };
+}
+
+/** A local time as eq3_max.set_away takes it ("YYYY-MM-DD HH:MM:00"). */
+export function awayUntilValue(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:00`;
+}
+
+/** Rows that are away, and the earliest end among them. */
+export function awayState(rows) {
+  const active = rows.filter((r) => r.preset === "away");
+  const ends = active.map((r) => r.until).filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b));
+  return { active, until: ends[0] || null };
+}
+
+/** Climate entities an away for "all" or the given areas goes to (a wall thermostat passes it on
+ *  to its room). */
+export function awayTargets(rows, areaIds) {
+  return rows.filter((r) => areaIds === "all" || areaIds.includes(r.areaId)).flatMap((r) => r.members);
+}
+
+/** What "end" sets back: only rows that are away; manual ones stay. */
+export function endTargets(rows) {
+  return rows.filter((r) => r.preset === "away").map((r) => r.entity);
+}
+
+/** Rows of a sent away whose command has not arrived yet. */
+export function pendingAway(rows, sent) {
+  return rows.filter((r) => r.pending && r.members.some((m) => sent.includes(m)));
+}
+
+/** Footer counts of the house card. */
+export function overviewCounts(rows) {
+  return {
+    heating: rows.filter((r) => r.heating).length,
+    windows: rows.filter((r) => r.window).length,
+    lowBattery: rows.filter((r) => r.lowBattery).length,
+  };
+}
+
 /** Everything the card shows, from states and attributes. */
 function readModel(hass, config) {
   const climate = hass.states[config.entity];
@@ -875,6 +1110,11 @@ export function alerts(lang, m) {
   if (m.lowBattery) out.push({ icon: "mdi:battery-alert-variant-outline", cls: "bad", text: t(lang, "Batterie schwach") });
   if (m.rf) out.push({ icon: "mdi:signal-off", cls: "bad", text: t(lang, "Funkfehler") });
   return out;
+}
+
+/** The alerts as one sentence for the card's screen reader region. */
+export function liveText(list) {
+  return list.map((a) => a.text).join(", ");
 }
 
 /** Status symbols (window, battery, radio, links, lock, pending). */
@@ -1056,14 +1296,24 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
       if (!hass || !this._config) return;
       const lang = this._lang;
       const m = readModel(hass, this._config);
-      root.replaceChildren(h("style", {}, STYLE));
+      // Everything below is drawn anew on every update; the screen reader region stays,
+      // or a change in it would never be announced.
+      if (!this._frame) {
+        this._frame = h("div", { class: "frame" });
+        this._live = h("div", { class: "live", role: "status" });
+        root.replaceChildren(h("style", {}, STYLE), this._frame, this._live);
+      }
+      const spoken = m && !isUnavailable(m.climate) ? liveText(alerts(lang, m)) : "";
+      if (this._live.textContent !== spoken) this._live.textContent = spoken;
+      const body = this._frame;
+      body.replaceChildren();
       if (!m) {
-        root.append(h("ha-card", {}, h("div", { class: "err" }, t(lang, "Entität {entity} nicht gefunden.", { entity: this._config.entity }))));
+        body.append(h("ha-card", {}, h("div", { class: "err" }, t(lang, "Entität {entity} nicht gefunden.", { entity: this._config.entity }))));
         return;
       }
       const entry = hass.entities?.[this._config.entity];
       if (entry && entry.platform !== "eq3_max") {
-        root.append(h("ha-card", {}, h("div", { class: "err" }, t(lang, "Entität {entity} gehört nicht zur Integration eq3_max.", { entity: this._config.entity }))));
+        body.append(h("ha-card", {}, h("div", { class: "err" }, t(lang, "Entität {entity} gehört nicht zur Integration eq3_max.", { entity: this._config.entity }))));
         return;
       }
       if (isUnavailable(m.climate)) {
@@ -1071,13 +1321,13 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
           this._head(lang, m, this._kindText(lang, m)),
           h("div", { class: "unavail" }, icon("mdi:lan-disconnect"), t(lang, "nicht verfügbar")));
         card.querySelector(".gear")?.remove();
-        root.append(card);
+        body.append(card);
         return;
       }
       const layout = this._config.layout;
       const card = layout === "ring" ? this._ring(lang, m) : layout === "kachel" ? this._tile(lang, m) : this._compact(lang, m);
       card.classList.add(toneOf(m));
-      root.append(card);
+      body.append(card);
     }
 
     _head(lang, m, kind) {
@@ -1155,7 +1405,7 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
     _alerts(lang, m) {
       const list = alerts(lang, m);
       if (!list.length) return null;
-      return h("div", { class: "alerts", role: "status" },
+      return h("div", { class: "alerts" },
         list.map((a) => h("div", { class: `alert ${a.cls}` }, icon(a.icon), a.text)));
     }
 
@@ -1310,7 +1560,7 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
         h("div", { class: "right" }, symbols(lang, m).slice(0, 6).map((s) =>
           h("span", { class: `sym ${s.cls}`, title: s.title }, icon(s.icon)))),
         m.isWall ? null : h("div", { class: "vcol", title: t(lang, "Ventil"), ...press(() => this._moreInfo(m.ents.ventil)) },
-          h("div", { class: "vbar" }, h("span", { style: { height: `${m.valve ?? 0}%` } })),
+          h("div", { class: "vbar" }, h("span", { style: `--v: ${m.valve ?? 0}%` })),
           icon("mdi:valve"), `${m.valve ?? "–"} %`));
     }
   }
@@ -1319,8 +1569,7 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "eq3-max-thermostat-card",
-    name: "eQ-3 MAX! Thermostat",
-    description: "Thermostat with valve, battery, radio and window – settings and week program in a pop-up (eq3_max).",
+    ...pickerNow().thermostat,
     preview: true,
     documentationURL: "https://ma-schmitz.github.io/eq3_max/handbuch/karte/",
     // Card picker suggestion (HA >= 2026.6): only for climate entities of eq3_max
@@ -1865,4 +2114,749 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
   }
 
   customElements.define("eq3-max-thermostat-card-editor", Eq3MaxThermostatCardEditor);
+}
+
+// --- house card: element -------------------------------------------------------------------------
+
+const OVERVIEW_STYLE = `
+  :host { display: block;
+    --e3-divider: var(--divider-color, rgba(0, 0, 0, .12)); --e3-muted: var(--secondary-text-color, #6b7380);
+    --e3-text: var(--primary-text-color, #1c2430); --e3-error: var(--error-color, #db4437);
+    --e3-accent: var(--primary-color, #03a9f4); --e3-heat: var(--state-climate-heat-color, #ff8100);
+    --e3-open: var(--warning-color, #ff9800); --e3-hover: color-mix(in srgb, var(--e3-text) 6%, transparent); }
+  ha-card { padding: 14px 16px 10px; color: var(--e3-text); box-sizing: border-box; overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; min-height: 36px; flex-wrap: wrap; }
+  .head > ha-icon { color: var(--e3-heat); --mdc-icon-size: 22px; }
+  .title { font-size: 18px; font-weight: 500; flex: 1 1 7em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .area { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--e3-muted); margin: 12px 0 2px; }
+  .room { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px;
+    padding: 8px 4px; border-radius: 8px; cursor: pointer; outline: none; }
+  .room:hover, .room:focus-visible { background: var(--e3-hover); }
+  .room > ha-icon { color: var(--e3-muted); }
+  .room.heating > ha-icon { color: var(--e3-heat); }
+  .room.unavailable { opacity: .6; }
+  .n { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub { font-size: 12px; color: var(--e3-muted); display: flex; flex-wrap: wrap; column-gap: 10px; margin-top: 2px; }
+  .sub .bad { color: var(--e3-error); }
+  .sub .win { color: var(--e3-open); }
+  .sub ha-icon { --mdc-icon-size: 14px; vertical-align: -2px; }
+  .temp { font-size: 20px; text-align: right; white-space: nowrap; }
+  .temp small { font-size: 12px; color: var(--e3-muted); }
+  .target { justify-self: end; font-size: 13px; border-radius: 12px; padding: 3px 9px; white-space: nowrap;
+    background: color-mix(in srgb, var(--e3-muted) 14%, transparent); color: var(--e3-muted); }
+  .target.warm { background: color-mix(in srgb, var(--e3-heat) 15%, transparent); color: color-mix(in srgb, var(--e3-heat) 70%, var(--e3-text)); }
+  .bar { grid-column: 2 / 5; height: 4px; border-radius: 2px; margin-top: 6px; background: color-mix(in srgb, var(--e3-muted) 18%, transparent); }
+  .bar > span { display: block; height: 100%; border-radius: 2px; background: var(--e3-heat); }
+  .sum { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--e3-muted);
+    border-top: 1px solid var(--e3-divider); margin-top: 10px; padding-top: 8px; }
+  .empty { color: var(--e3-muted); padding: 12px 4px; }
+  .away { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--e3-accent); color: var(--e3-accent);
+    background: transparent; border-radius: 18px; padding: 5px 12px; font: inherit; font-size: 13px; max-width: 100%; }
+  .away ha-icon { --mdc-icon-size: 16px; }
+  .away button { all: unset; cursor: pointer; }
+  .away button:focus-visible { outline: 2px solid var(--e3-accent); outline-offset: 2px; border-radius: 4px; }
+  .away.on { background: color-mix(in srgb, var(--e3-accent) 12%, transparent); }
+  .away-end { text-decoration: underline; }
+  .warn { margin: 6px 0 2px; padding: 8px 10px; border-radius: 8px; font-size: 13px;
+    background: color-mix(in srgb, var(--e3-open) 14%, transparent); color: color-mix(in srgb, var(--e3-open) 48%, var(--e3-text)); }
+  .note { margin: 6px 0 2px; font-size: 13px; color: var(--e3-muted); }
+  .overlay { position: fixed; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .32); padding: 16px; box-sizing: border-box; }
+  .dlg, .confirm { background: var(--ha-card-background, var(--card-background-color, #fff)); color: var(--e3-text);
+    border-radius: 14px; padding: 18px; width: min(360px, 100%); box-sizing: border-box; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); }
+  .dlg h2 { font-size: 17px; font-weight: 500; margin: 0 0 12px; }
+  .fld { display: block; margin-bottom: 10px; font-size: 12px; color: var(--e3-muted); }
+  .fld input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 8px 10px; font: inherit; font-size: 15px;
+    color: var(--e3-text); background: transparent; border: 1px solid var(--e3-divider); border-radius: 6px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .chip { all: unset; cursor: pointer; border-radius: 14px; padding: 4px 10px; font-size: 13px;
+    background: color-mix(in srgb, var(--e3-muted) 14%, transparent); }
+  .chip.sel { background: color-mix(in srgb, var(--e3-accent) 18%, transparent); color: var(--e3-accent); }
+  .chip:focus-visible { outline: 2px solid var(--e3-accent); }
+  .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .btn { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 18px; font-size: 14px; color: var(--e3-accent); }
+  .btn.p { background: var(--e3-accent); color: var(--text-primary-color, #fff); }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .btn:focus-visible { outline: 2px solid var(--e3-accent); outline-offset: 2px; }
+  .err { color: var(--e3-error); font-size: 13px; margin-top: 6px; }
+`;
+
+/** Mode of a row as text: Aus, Automatik, Boost, Abwesend, Komfort, Eco, Manuell. */
+function overviewMode(lang, row) {
+  const mode = activeMode(row);
+  return t(lang, { off: "Aus", auto: "Automatik", boost: "Boost", away: "Abwesend", comfort: "Komfort", eco: "Eco" }[mode] || "Manuell");
+}
+
+if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" && !customElements.get("eq3-max-overview-card")) {
+  class Eq3MaxOverviewCard extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this._sig = "";
+    }
+
+    static getConfigElement() {
+      return document.createElement("eq3-max-overview-card-editor");
+    }
+
+    static getStubConfig() {
+      return {};
+    }
+
+    setConfig(config) {
+      if (config?.areas !== undefined && !Array.isArray(config.areas)) throw new Error("areas must be a list of area ids");
+      this._config = { show_counts: true, show_away: true, ...(config || {}) };
+      this._sig = "";
+      if (this._hass) this._render();
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      NUMBER_LOCALE = numberLocale(hass.locale);
+      this._rows = overviewRows(hass);
+      const warnDue = !!this._sent && Date.now() - this._sentAt >= AWAY_WARN_S * 1000;
+      const sig = JSON.stringify(this._rows) + hass.locale?.language + JSON.stringify(hass.areas ? Object.keys(hass.areas) : []) + warnDue;
+      if (sig !== this._sig) {
+        this._sig = sig;
+        this._render();
+      }
+    }
+
+    get hass() {
+      return this._hass;
+    }
+
+    getCardSize() {
+      return 2 + (this._rows?.length || 3);
+    }
+
+    getGridOptions() {
+      return { columns: 12, rows: "auto", min_columns: 6 };
+    }
+
+    _lang() {
+      return this._hass?.locale?.language || "en";
+    }
+
+    _render() {
+      if (!this._hass || !this._config) return;
+      const lang = this._lang();
+      const rows = this._rows || [];
+      const groups = overviewGroups(this._hass, rows, this._config.areas || []);
+      const shown = groups.flatMap((g) => g.rows);
+      const card = h("ha-card", {},
+        h("div", { class: "head" }, icon("mdi:radiator"), h("span", { class: "title" }, this._config.title || t(lang, "Heizung")),
+          this._headExtras(shown)),
+        groups.length ? groups.map((g) => [h("div", { class: "area" }, g.name), g.rows.map((r) => this._row(r))])
+          : h("div", { class: "empty" }, t(lang, "Keine Thermostate")),
+        this._config.show_counts !== false ? this._footer(shown) : null);
+      // Head notices under the title row.
+      card.querySelector(".head").after(...this._notices(shown));
+      this.shadowRoot.replaceChildren(h("style", {}, OVERVIEW_STYLE), card);
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this._warnTimer);
+      this._overlayHost?.remove();
+      this._overlayHost = null;
+    }
+
+    _shownRows() {
+      return overviewGroups(this._hass, this._rows || [], this._config.areas || []).flatMap((g) => g.rows);
+    }
+
+    /** Rows of the last away that are still pending. The away is forgotten once all arrived:
+     *  after its commands were seen pending, or after a grace time (the state with the pending
+     *  command can reach the card after the service result). */
+    _pending(shown) {
+      if (!this._sent) return [];
+      const open = pendingAway(shown, this._sent);
+      if (open.length) this._seenPending = true;
+      else if (this._seenPending || Date.now() - this._sentAt > AWAY_GRACE_MS) this._sent = null;
+      return open;
+    }
+
+    _headExtras(shown) {
+      if (this._config.show_away === false || !shown.length) return null;
+      const lang = this._lang();
+      const state = awayState(shown);
+      if (state.active.length) {
+        return h("span", { class: "away on" }, icon("mdi:airplane"),
+          h("button", { class: "away-open", onclick: () => this._openDialog() },
+            state.until ? t(lang, "Abwesend bis {time}", { time: this._formatEnd(state.until) }) : t(lang, "Abwesend")),
+          " · ", h("button", { class: "away-end", onclick: () => this._openConfirm() }, t(lang, "beenden")));
+      }
+      return h("button", { class: "away away-open", onclick: () => this._openDialog() }, icon("mdi:airplane"), t(lang, "Abwesend …"));
+    }
+
+    _notices(shown) {
+      const lang = this._lang();
+      const out = [];
+      const pending = this._pending(shown);
+      if (pending.length) {
+        out.push(h("div", { class: "note sending", role: "status" },
+          t(lang, "Abwesend wird gesendet … noch {n} offen", { n: pending.length })));
+      }
+      if (pending.length && Date.now() - this._sentAt >= AWAY_WARN_S * 1000) {
+        out.push(h("div", { class: "warn", role: "alert" },
+          t(lang, "Noch nicht angekommen: {names} – das Funkmodul sendet weiter.", { names: pending.map((r) => r.name).join(", ") })));
+      }
+      if (this._note) out.push(h("div", { class: "note", role: "status" }, this._note));
+      return out;
+    }
+
+    _formatEnd(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return iso;
+      try {
+        return date.toLocaleString(this._lang(), { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+      } catch {
+        return date.toLocaleString();
+      }
+    }
+
+    _closeOverlay() {
+      this._overlayHost?.remove();
+      this._overlayHost = null;
+      this._render();
+    }
+
+    /** Dialogs live in their own host on document.body, like the thermostat card's pop-up: a
+     *  transformed or contained dashboard ancestor cannot clip them, and re-drawing the card on
+     *  a state change does not take the focus out of a field being typed in. */
+    _showOverlay(box) {
+      this._overlayHost?.remove();
+      const host = document.createElement("div");
+      host.attachShadow({ mode: "open" });
+      const overlay = h("div", { class: "overlay", onclick: (ev) => { if (ev.target === overlay) this._closeOverlay(); },
+        onkeydown: (ev) => { if (ev.key === "Escape") this._closeOverlay(); } }, box);
+      host.shadowRoot.replaceChildren(h("style", {}, OVERVIEW_STYLE), overlay);
+      document.body.append(host);
+      this._overlayHost = host;
+    }
+
+    /** Away dialog: until, temperature, all rooms or areas. Built once per opening, so a state
+     *  change of Home Assistant meanwhile does not reset what is being typed. */
+    _openDialog() {
+      const lang = this._lang();
+      const shown = this._shownRows();
+      const areas = overviewGroups(this._hass, this._rows || [], this._config.areas || []);
+      const until = awayDefaults(new Date()).until;
+      const local = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      const preset = shown.map((r) => this._hass.states[r.entity]?.attributes?.abwesend_temperatur).find((v) => typeof v === "number");
+      let selected = "all";
+      const untilInput = h("input", { type: "datetime-local", value: local(until), min: local(new Date()) });
+      const tempInput = h("input", { type: "number", min: "5", max: "30", step: "0.5", value: preset ?? "" });
+      const err = h("div", { class: "err", role: "alert" });
+      const chipKey = (id) => (id === null ? "none" : id);
+      const chips = [h("button", { class: "chip", "data-area": "all" }, t(lang, "Alle Räume")),
+        ...areas.map((g) => h("button", { class: "chip", "data-area": chipKey(g.areaId) }, g.name))];
+      const setButton = h("button", { class: "btn p set" }, t(lang, "Abwesend setzen"));
+      const refresh = () => {
+        for (const c of chips) {
+          const key = c.dataset.area;
+          c.classList.toggle("sel", selected === "all" ? key === "all" : selected.includes(key === "none" ? null : key));
+        }
+        const none = selected !== "all" && !selected.length;
+        setButton.toggleAttribute("disabled", none);
+      };
+      for (const c of chips) {
+        c.addEventListener("click", () => {
+          const key = c.dataset.area;
+          if (key === "all") selected = "all";
+          else {
+            const id = key === "none" ? null : key;
+            const list = selected === "all" ? [] : [...selected];
+            selected = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+          }
+          refresh();
+        });
+      }
+      setButton.addEventListener("click", async () => {
+        if (setButton.hasAttribute("disabled")) return;
+        const end = new Date(untilInput.value);
+        if (Number.isNaN(end.getTime()) || end <= new Date()) {
+          err.textContent = t(lang, "Das Ende liegt in der Vergangenheit.");
+          return;
+        }
+        const targets = awayTargets(this._shownRows(), selected);
+        const data = { until: awayUntilValue(end) };
+        if (tempInput.value !== "") data.temperature = Number(tempInput.value);
+        setButton.setAttribute("disabled", "");
+        try {
+          await this._hass.callService("eq3_max", "set_away", data, { entity_id: targets }, false);
+        } catch (e) {
+          err.textContent = e?.message || String(e);
+          setButton.removeAttribute("disabled");
+          return;
+        }
+        this._sent = targets;
+        this._sentAt = Date.now();
+        this._seenPending = false;
+        this._note = null;
+        clearTimeout(this._warnTimer);
+        this._warnTimer = setTimeout(() => this._render(), AWAY_WARN_S * 1000 + 500);
+        this._closeOverlay();
+      });
+      const cancel = h("button", { class: "btn", onclick: () => this._closeOverlay() }, t(lang, "Abbrechen"));
+      const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-label": t(lang, "Abwesend") },
+        h("h2", {}, t(lang, "Abwesend")),
+        h("label", { class: "fld" }, t(lang, "Bis"), untilInput),
+        h("label", { class: "fld" }, `${t(lang, "Temperatur")} (°C)`, tempInput),
+        h("div", { class: "chips" }, chips), err, h("div", { class: "btns" }, cancel, setButton));
+      this._showOverlay(dlg);
+      refresh();
+      untilInput.focus();
+    }
+
+    _openConfirm() {
+      const lang = this._lang();
+      const box = h("div", { class: "confirm", role: "alertdialog", "aria-modal": "true" },
+        h("div", {}, t(lang, "Abwesenheit beenden? Die Räume gehen zurück auf Automatik.")),
+        h("div", { class: "btns" }, h("button", { class: "btn no", onclick: () => this._closeOverlay() }, t(lang, "Abbrechen")),
+          h("button", { class: "btn p yes", onclick: () => this._endAway() }, t(lang, "Beenden"))));
+      this._showOverlay(box);
+      box.querySelector(".yes").focus();
+    }
+
+    /** Back to auto; a room that cannot (virtual wall thermostat without a complete program)
+     *  gets manual at its comfort value instead. */
+    async _endAway() {
+      const lang = this._lang();
+      const shown = this._shownRows();
+      const name = (id) => shown.find((r) => r.entity === id)?.name || id;
+      const comfort = [];
+      const failed = [];
+      this._overlayHost?.remove();
+      this._overlayHost = null;
+      for (const id of endTargets(shown)) {
+        try {
+          await this._hass.callService("climate", "set_hvac_mode", { entity_id: id, hvac_mode: "auto" }, undefined, false);
+        } catch (e) {
+          if (e?.translation_key !== "virtual_no_program") {
+            failed.push(name(id));
+            continue;
+          }
+          try {
+            await this._hass.callService("climate", "set_preset_mode", { entity_id: id, preset_mode: "comfort" });
+            comfort.push(name(id));
+          } catch {
+            failed.push(name(id));
+          }
+        }
+      }
+      const notes = [];
+      if (comfort.length) notes.push(t(lang, "Auf Komfort gestellt (kein Wochenprogramm): {names}", { names: comfort.join(", ") }));
+      if (failed.length) notes.push(t(lang, "Nicht beendet: {names}", { names: failed.join(", ") }));
+      this._note = notes.join(" ") || null;
+      this._sent = null;
+      this._render();
+    }
+
+    _row(r) {
+      const lang = this._lang();
+      const hints = [];
+      if (r.unavailable) hints.push(h("span", { class: "bad" }, t(lang, "nicht erreichbar")));
+      else {
+        hints.push(h("span", {}, overviewMode(lang, r)));
+        if (r.valve !== null && !r.window) hints.push(h("span", {}, t(lang, "Ventil {n} %", { n: r.valve })));
+        if (r.window) hints.push(h("span", { class: "win" }, icon("mdi:window-open-variant"), " ", t(lang, "Fenster offen")));
+        if (r.rf) hints.push(h("span", { class: "bad" }, icon("mdi:access-point-network-off"), " ", t(lang, "Funkfehler")));
+      }
+      if (r.lowBattery) hints.push(h("span", { class: "bad" }, icon("mdi:battery-alert"), " ", t(lang, "Batterie schwach")));
+      const open = () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: r.entity }, bubbles: true, composed: true }));
+      const warm = r.target !== null && r.current !== null && r.target > r.current;
+      return h("div", {
+        class: `room${r.heating ? " heating" : ""}${r.unavailable ? " unavailable" : ""}`, role: "button", tabindex: "0",
+        "data-entity": r.entity, onclick: open,
+        onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } },
+      },
+      icon(r.isWall ? "mdi:thermostat" : "mdi:radiator"),
+      h("div", {}, h("div", { class: "n" }, r.name), h("div", { class: "sub" }, hints)),
+      h("div", { class: "temp" }, r.unavailable ? "–" : [fmt(r.current), " ", h("small", {}, "°C")]),
+      r.unavailable || r.target === null ? h("span") : h("span", { class: `target${warm ? " warm" : ""}` }, `→ ${fmt(r.target)}`),
+      !r.isWall && !r.unavailable && r.valve !== null ? h("div", { class: "bar" }, h("span", { style: { width: `${Math.max(0, Math.min(100, r.valve))}%` } })) : null);
+    }
+
+    _footer(rows) {
+      const lang = this._lang();
+      const c = overviewCounts(rows);
+      const parts = [];
+      if (c.heating) parts.push(t(lang, "{n} heizen", { n: c.heating }));
+      if (c.windows) parts.push(t(lang, "{n} Fenster offen", { n: c.windows }));
+      if (c.lowBattery) parts.push(t(lang, "{n} Batterie schwach", { n: c.lowBattery }));
+      return parts.length ? h("div", { class: "sum" }, parts.map((p) => h("span", {}, p))) : null;
+    }
+  }
+
+  class Eq3MaxOverviewCardEditor extends HTMLElement {
+    setConfig(config) {
+      this._config = { ...config };
+      this._render();
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      if (this._form) this._form.hass = hass;
+      else this._render();
+    }
+
+    _render() {
+      if (!this._hass || !this._config) return;
+      const lang = this._hass.locale?.language || "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (ev) => {
+          const config = { ...this._config, ...ev.detail.value };
+          if (!config.title) delete config.title;
+          if (!config.areas?.length) delete config.areas;
+          this._config = config;
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+        });
+        this.append(this._form);
+      }
+      this._form.hass = this._hass;
+      this._form.schema = [
+        { name: "title", selector: { text: {} } },
+        { name: "areas", selector: { area: { multiple: true } } },
+        { name: "show_counts", selector: { boolean: {} } },
+        { name: "show_away", selector: { boolean: {} } },
+      ];
+      const labels = { title: "Titel", areas: "Bereiche (leer = alle)", show_counts: "Fußzeile zeigen", show_away: "Abwesend-Knopf zeigen" };
+      this._form.computeLabel = (schema) => t(lang, labels[schema.name] || schema.name);
+      this._form.data = { show_counts: true, show_away: true, ...this._config };
+    }
+  }
+
+  customElements.define("eq3-max-overview-card", Eq3MaxOverviewCard);
+  customElements.define("eq3-max-overview-card-editor", Eq3MaxOverviewCardEditor);
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: "eq3-max-overview-card",
+    ...pickerNow().house,
+    preview: true,
+    documentationURL: "https://ma-schmitz.github.io/eq3_max/handbuch/karte/",
+  });
+}
+
+// --- admin card: the page eQ-3 MAX! inside a dashboard (eq3-max-panel-card, #27) ---------------
+
+const PANEL_MODULE = "/eq3_max_static/eq3-max-panel.js";
+/** Below this card width the page uses its narrow layout. */
+const PANEL_NARROW_PX = 870;
+
+const PANEL_CARD_STYLE = `
+  :host { display: block; }
+  ha-card { overflow: hidden; }
+  ha-card.locked { display: flex; align-items: center; gap: 10px; padding: 18px; font-size: 14px;
+    color: var(--secondary-text-color, #6b7380); }
+`;
+
+/** Module URL of the page as registered (with its version suffix, so the browser cache fits),
+ *  else the static path. */
+export function panelUrl(hass) {
+  return hass?.panels?.["eq3-max"]?.config?._panel_custom?.module_url || PANEL_MODULE;
+}
+
+if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" && !customElements.get("eq3-max-panel-card")) {
+  class Eq3MaxPanelCard extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+    }
+
+    static getStubConfig() {
+      return {};
+    }
+
+    setConfig(config) {
+      this._config = { ...(config || {}) };
+    }
+
+    getCardSize() {
+      return 12;
+    }
+
+    getGridOptions() {
+      return { columns: "full", rows: "auto" };
+    }
+
+    connectedCallback() {
+      if (!this._observer && typeof ResizeObserver !== "undefined") {
+        this._observer = new ResizeObserver(() => this._applyNarrow());
+        this._observer.observe(this);
+      }
+    }
+
+    disconnectedCallback() {
+      this._observer?.disconnect();
+      this._observer = null;
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      const lang = hass.locale?.language || "en";
+      if (hass.user?.is_admin !== true) {
+        // The page and its commands are admin only (the server checks too): no module load.
+        if (!this._locked || this._lockedLang !== lang) {
+          this._locked = true;
+          this._lockedLang = lang;
+          this._panel = null;
+          this.shadowRoot.replaceChildren(h("style", {}, PANEL_CARD_STYLE),
+            h("ha-card", { class: "locked" }, icon("mdi:lock-outline"), t(lang, "eQ-3 MAX! verwalten – nur für Administratoren")));
+        }
+        return;
+      }
+      this._locked = false;
+      if (!this._panel) {
+        this._panel = document.createElement("eq3-max-panel");
+        this.shadowRoot.replaceChildren(h("style", {}, PANEL_CARD_STYLE), h("ha-card", {}, this._panel));
+        if (!customElements.get("eq3-max-panel")) {
+          import(panelUrl(hass)).catch((err) => console.error("eq3_max: page module not loaded", err));
+        }
+      }
+      if (!customElements.get("eq3-max-panel")) {
+        // Not defined yet: properties set now would hide the element's own setters.
+        customElements.whenDefined("eq3-max-panel").then(() => this._feed());
+        return;
+      }
+      this._feed();
+    }
+
+    _feed() {
+      if (!this._panel || !this._hass) return;
+      this._panel.embedded = true;
+      this._applyNarrow();
+      this._panel.hass = this._hass;
+    }
+
+    _applyNarrow() {
+      if (!this._panel || !customElements.get("eq3-max-panel")) return;
+      const width = this.getBoundingClientRect().width;
+      if (width) this._panel.narrow = width < PANEL_NARROW_PX;
+    }
+  }
+
+  customElements.define("eq3-max-panel-card", Eq3MaxPanelCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: "eq3-max-panel-card",
+    ...pickerNow().admin,
+    preview: false,
+    documentationURL: "https://ma-schmitz.github.io/eq3_max/handbuch/karte/",
+  });
+}
+
+// --- balancing card: the hydraulic balancing as an animated graphic (eq3-max-balancing-card) ----
+
+/** URL of the shared graphic module next to this file, with the same cache buster. */
+export function balancingModuleUrl(importerUrl) {
+  const url = new URL(importerUrl);
+  url.pathname = url.pathname.replace(/[^/]*$/, "eq3-max-balancing.js");
+  return url.toString();
+}
+
+/** Entries to show (all, or the configured one) with their open suggestions. */
+export function balancingCardModel(result, config) {
+  const all = Array.isArray(result?.entries) ? result.entries : [];
+  const entries = (config?.entry ? all.filter((e) => e.entry_id === config.entry) : all).map((e) => ({
+    ...e,
+    open: (e.rooms || []).filter((r) => r.suggested != null && r.blocked !== "excluded").length,
+  }));
+  return { entries, multi: entries.length > 1 };
+}
+
+/** Path of the tab "Abgleich" on the page, optionally with a room selected. */
+export function balancingPanelPath(room) {
+  return room ? `/eq3-max?tab=abgleich&room=${encodeURIComponent(room)}` : "/eq3-max?tab=abgleich";
+}
+
+const BALANCING_REFRESH_MS = 5 * 60 * 1000;
+
+const BALANCING_STYLE = `
+  :host { display: block; --e3-muted: var(--secondary-text-color, #6b7380); --e3-text: var(--primary-text-color, #1c2430);
+    --e3-accent: var(--primary-color, #03a9f4); --e3-heat: var(--state-climate-heat-color, #ff8100); }
+  ha-card { padding: 14px 16px 12px; color: var(--e3-text); box-sizing: border-box; overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 10px; min-height: 36px; flex-wrap: wrap; }
+  .head > ha-icon { color: var(--e3-heat); --mdc-icon-size: 22px; }
+  .title { font-size: 18px; font-weight: 500; flex: 1 1 7em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mode { font-size: 12px; font-weight: 500; color: var(--e3-accent); background: color-mix(in srgb, var(--e3-accent) 12%, transparent);
+    border-radius: 999px; padding: 3px 10px; }
+  .help, .empty { font-size: 13px; color: var(--e3-muted); margin: 4px 0 8px; }
+  .entry { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--e3-muted); margin: 12px 0 2px; }
+  .foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--divider-color, rgba(0,0,0,.12));
+    margin-top: 8px; padding-top: 10px; font-size: 13px; color: var(--e3-muted); }
+  .foot span { flex: 1; }
+  .foot button { font: inherit; font-size: 14px; font-weight: 500; color: var(--text-primary-color, #fff); background: var(--e3-accent);
+    border: 0; border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+`;
+
+if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" && !customElements.get("eq3-max-balancing-card")) {
+  class Eq3MaxBalancingCard extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this._result = undefined;
+      this._failed = false;
+    }
+
+    static getConfigElement() {
+      return document.createElement("eq3-max-balancing-card-editor");
+    }
+
+    static getStubConfig() {
+      return {};
+    }
+
+    setConfig(config) {
+      this._config = { layout: "pipes", ...(config || {}) };
+      this._sig = "";
+      if (this._hass) this._render();
+    }
+
+    set hass(hass) {
+      const first = !this._hass;
+      this._hass = hass;
+      NUMBER_LOCALE = numberLocale(hass.locale);
+      if (first) {
+        import(balancingModuleUrl(import.meta.url)).catch((err) => console.error("eq3_max: balancing module not loaded", err));
+        this._load();
+      }
+      this._render();
+    }
+
+    get hass() {
+      return this._hass;
+    }
+
+    getCardSize() {
+      return 8;
+    }
+
+    connectedCallback() {
+      if (!this._timer) this._timer = setInterval(() => this._load(), BALANCING_REFRESH_MS);
+      if (this._hass) this._load();
+    }
+
+    disconnectedCallback() {
+      clearInterval(this._timer);
+      this._timer = null;
+    }
+
+    async _load() {
+      if (!this._hass?.connection || this._loading) return;
+      this._loading = true;
+      try {
+        this._result = await this._hass.connection.sendMessagePromise({ type: "eq3_max/balancing/summary" });
+        this._failed = false;
+      } catch (err) {
+        this._failed = true;
+      } finally {
+        this._loading = false;
+      }
+      this._render();
+    }
+
+    _open(room) {
+      if (this._hass?.user?.is_admin !== true) return;
+      history.pushState(null, "", balancingPanelPath(room));
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    }
+
+    _render() {
+      if (!this._hass || !this._config) return;
+      const lang = this._hass.locale?.language || "en";
+      const model = balancingCardModel(this._result, this._config);
+      const sig = JSON.stringify([model, this._result === undefined, this._failed, lang, this._config, this._hass.user?.is_admin,
+        this._hass.areas ? Object.keys(this._hass.areas) : [], this._hass.floors ? Object.keys(this._hass.floors) : []]);
+      if (sig === this._sig) {
+        this.shadowRoot.querySelectorAll("eq3-max-balancing-graphic").forEach((g) => { g.hass = this._hass; });
+        return;
+      }
+      this._sig = sig;
+      const admin = this._hass.user?.is_admin === true;
+      const modes = new Set(model.entries.map((e) => e.mode));
+      const open = model.entries.reduce((n, e) => n + e.open, 0);
+      const body = [];
+      if (this._result === undefined && !this._failed) {
+        body.push(h("div", { class: "empty" }, "…"));
+      } else if (this._failed) {
+        body.push(h("div", { class: "empty" }, t(lang, "Abgleich nicht erreichbar")));
+      } else if (!model.entries.length) {
+        body.push(h("div", { class: "empty" }, t(lang, "Der hydraulische Abgleich ist aus. Einschalten: Einstellungen → Geräte & Dienste → eQ-3 MAX! → Konfigurieren.")));
+      } else {
+        body.push(h("div", { class: "help" }, t(lang, "Schnelle Räume werden gedrosselt, damit die langsamen mehr warmes Wasser bekommen.")));
+        for (const entry of model.entries) {
+          if (model.multi) body.push(h("div", { class: "entry" }, entry.title));
+          const graphic = document.createElement("eq3-max-balancing-graphic");
+          graphic.addEventListener("room-select", (ev) => this._open(ev.detail.room));
+          // Set once the element is defined, else the plain properties hide its setters.
+          customElements.whenDefined("eq3-max-balancing-graphic").then(() => {
+            graphic.layout = this._config.layout || "pipes";
+            graphic.lang = lang;
+            graphic.hass = this._hass;
+            graphic.data = entry;
+          });
+          body.push(graphic);
+        }
+      }
+      const foot = model.entries.length ? h("div", { class: "foot" },
+        h("span", {}, open === 0 ? t(lang, "Keine Vorschläge") : open === 1 ? t(lang, "1 Vorschlag") : t(lang, "{n} Vorschläge", { n: open })),
+        admin ? h("button", { type: "button", onclick: () => this._open() }, t(lang, "Details")) : null) : null;
+      this.shadowRoot.replaceChildren(h("style", {}, BALANCING_STYLE), h("ha-card", {},
+        h("div", { class: "head" }, icon("mdi:pipe-valve"),
+          h("span", { class: "title" }, this._config.title || t(lang, "Hydraulischer Abgleich")),
+          modes.size === 1 ? h("span", { class: "mode" }, t(lang, modes.has("auto") ? "Automatisch" : "Nur Vorschläge")) : null),
+        body, foot));
+    }
+  }
+
+  class Eq3MaxBalancingCardEditor extends HTMLElement {
+    setConfig(config) {
+      this._config = { ...config };
+      this._render();
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      if (this._form) this._form.hass = hass;
+      else this._render();
+    }
+
+    _render() {
+      if (!this._hass || !this._config) return;
+      const lang = this._hass.locale?.language || "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (ev) => {
+          const config = { ...this._config, ...ev.detail.value };
+          if (!config.title) delete config.title;
+          if (!config.entry) delete config.entry;
+          this._config = config;
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+        });
+        this.append(this._form);
+      }
+      this._form.hass = this._hass;
+      this._form.schema = [
+        { name: "title", selector: { text: {} } },
+        { name: "layout", selector: { select: { mode: "dropdown", options: [
+          { value: "pipes", label: t(lang, "Rohrleitung") }, { value: "auto", label: t(lang, "Haus nach Etagen") }] } } },
+        { name: "entry", selector: { config_entry: { integration: "eq3_max" } } },
+      ];
+      const labels = { title: "Titel", layout: "Darstellung", entry: "Eintrag (leer = alle)" };
+      this._form.computeLabel = (schema) => t(lang, labels[schema.name] || schema.name);
+      this._form.data = { layout: "pipes", ...this._config };
+    }
+  }
+
+  customElements.define("eq3-max-balancing-card", Eq3MaxBalancingCard);
+  customElements.define("eq3-max-balancing-card-editor", Eq3MaxBalancingCardEditor);
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: "eq3-max-balancing-card",
+    ...pickerNow().balancing,
+    preview: false,
+    documentationURL: "https://ma-schmitz.github.io/eq3_max/handbuch/abgleich/",
+  });
 }

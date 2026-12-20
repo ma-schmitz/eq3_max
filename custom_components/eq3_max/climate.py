@@ -194,6 +194,9 @@ class MaxClimate(MaxCulEntity, ClimateEntity):
             "ausstehend": dev.pending_target,
             "ausstehend_modus": None if dev.pending_mode is None else dev.pending_mode.name.lower(),
             "bis": None if dev.until is None else dev.until.replace(tzinfo=dt_util.get_default_time_zone()).isoformat(),
+            # The integration's away temperature (options): the house card's default, readable
+            # without admin rights.
+            "abwesend_temperatur": self._away_temperature(),
         }
         if self.device.is_heating_thermostat:
             attrs["valve"] = self.device.valve

@@ -14,12 +14,14 @@ Replaces Homegear with the legacy `homematic` integration, FHEM (CUL_MAX) or the
 ![Tour: the "eQ-3 MAX!" panel, reception overview, thermostat card, week program](website/assets/tour-en.gif)
 
 > [!IMPORTANT]
-> **New in 0.13.1: settings and week program are read from the device.**
-> eq3_max asks each thermostat for its temperatures, valve and boost values and its week program
-> instead of assuming factory defaults. Whatever was set on the device or in the Cube survives the
-> move. [Device configuration](https://ma-schmitz.github.io/eq3_max/handbuch/konfiguration/)
+> **New in 0.14.0: house card, device swap and hydraulic balancing light.**
+> The dashboard card `eq3-max-overview-card` shows all rooms by area and sets the whole house or
+> single areas to away, without admin rights too. A broken thermostat can be replaced in one step
+> by a freshly paired one; name, settings, links and entity IDs stay. And if you like, eq3_max
+> throttles fast rooms so the slow ones get more water. [House card](https://ma-schmitz.github.io/eq3_max/handbuch/karte/#house-card) ·
+> [Replace a device](https://ma-schmitz.github.io/eq3_max/handbuch/anlernen/#replacing-a-device) · [Hydraulic balancing](https://ma-schmitz.github.io/eq3_max/handbuch/abgleich/)
 >
-> **New in 0.13.0: ESP32 with CC1101 as radio module.**
+> **Since 0.13.0: ESP32 with CC1101 as radio module.**
 > A home-built radio module with the ESPHome component `eq3_max_radio` replaces stick or Cube and
 > connects over Wi-Fi. As main module it also acknowledges for the virtual devices – so the
 > virtual wall thermostat works over Wi-Fi too.
@@ -33,7 +35,7 @@ Replaces Homegear with the legacy `homematic` integration, FHEM (CUL_MAX) or the
 > [From the MAX! Cube](https://ma-schmitz.github.io/eq3_max/umstieg/cube/) ·
 > [Flashing the MAX! Cube](https://ma-schmitz.github.io/eq3_max/loslegen/cube-flashen/)
 
-Also since 0.12.0: **heat demand** sensor with ready-made [blueprints](https://ma-schmitz.github.io/eq3_max/handbuch/blaupausen/),
+Also: settings and week program are **read from the device** (0.13.1), **heat demand** sensor with ready-made [blueprints](https://ma-schmitz.github.io/eq3_max/handbuch/blaupausen/),
 **reception overview** on the panel, everything in **Dutch** –
 [what's new](https://ma-schmitz.github.io/eq3_max/neu/).
 
@@ -57,7 +59,11 @@ manual and FAQ. Source in the folder `website/` (Material for MkDocs, locally:
   next switch point of the week program (the thermostat stays in Auto), in **Heat** (manual)
   permanently; **Away** holds a temperature until the end time, a new setpoint ends it
 - Group ids (set per thermostat or for a whole room)
-- Own dashboard card, shipped with the integration: [thermostat card](#thermostat-card) (valve, battery, radio, window, settings and week program in a pop-up)
+- Own dashboard cards, shipped with the integration: [thermostat card](#thermostat-card) (valve, battery, radio, window, settings and week program in a pop-up),
+  [house card](https://ma-schmitz.github.io/eq3_max/handbuch/karte/#house-card) (all rooms, house or areas to away, without admin rights too)
+  and [admin card](https://ma-schmitz.github.io/eq3_max/handbuch/karte/#admin-card) (the "eQ-3 MAX!" panel in a dashboard of your own)
+- Replace a broken device in one step by a freshly paired one; name, settings, links and entity IDs stay
+- [Hydraulic balancing light](https://ma-schmitz.github.io/eq3_max/handbuch/abgleich/), optional: off, suggestions only or automatic
 - Permissions: device settings and week programs can be locked for users without admin rights
 - Device configuration (comfort/eco temperature, offset, window, boost, decalcification, valve;
   wall thermostat display: set or current temperature), every value explained on hover and with ⓘ
@@ -67,7 +73,7 @@ manual and FAQ. Source in the folder `website/` (Material for MkDocs, locally:
 - CUL via USB or on the network (CUN, flashed Cube, ESP32 with CC1101), switchable in the options
 - Several radio modules with one central address (e.g. one per floor); assign devices to
   another module without re-pairing
-- The "eQ-3 MAX!" panel in the sidebar: overview, links and device configuration
+- The "eQ-3 MAX!" panel in the sidebar: overview, links, device configuration, device swap and hydraulic balancing
 - English, German and Dutch: names, messages, dialogs and the panel follow the language of Home Assistant
 
 ## Thermostat card
@@ -98,6 +104,16 @@ layout: kompakt      # kompakt | ring | kachel
 Everything else in the [manual](https://ma-schmitz.github.io/eq3_max/handbuch/karte/). If you
 had installed the card separately through HACS: remove it there and reload the integration;
 nothing changes in the dashboards.
+
+Two more cards cover the whole house: `custom:eq3-max-overview-card` shows all rooms by area and
+sets the house or single areas to away (no admin rights needed), `custom:eq3-max-panel-card`
+brings the "eQ-3 MAX!" page into a dashboard of your own, for admins
+([manual](https://ma-schmitz.github.io/eq3_max/handbuch/karte/#house-card)).
+
+If some rooms warm up much faster than others, the optional hydraulic balancing light suggests a
+"valve maximum" per room or sets it itself at night. An animated graphic on the panel and the card
+`custom:eq3-max-balancing-card` show how the hot water is spread through the house
+([manual](https://ma-schmitz.github.io/eq3_max/handbuch/abgleich/)).
 
 ## Connection (USB or network)
 
@@ -302,6 +318,10 @@ thermostats; the panel shows a hint if that is missing.
   sensor and shows a radio error until the next telegram. A long job can leave a room
   without temperature for up to about an hour. A thermostat that leaves the
   virtual room loses its group ID.
+- **Silent radiator thermostats (from 0.14.0).** If a radiator thermostat leaves the room
+  temperature unanswered three times in a row (empty battery, out of range), it gets it only
+  after 10, then 20, then every 30 minutes; the room's other thermostats keep their rhythm. As
+  soon as it sends anything again, it is back at once.
 - **Window contact.** An undelivered state is repeated every 5 minutes, after three
   failures every 15 minutes; two state changes to the same thermostat are at least one
   minute apart, and at most 12 telegrams per hour go to each thermostat.
@@ -353,15 +373,18 @@ HA theme and adapts to narrow screens.
   text of the sensor `…_verknuepfungen`, "Unlink" per partner, "Send again" for
   failed ones, "Add partner" offering only the devices the service `link`
   would accept. For window contacts and buttons, the hint to open and close the
-  window once or to press the button.
+  window once or to press the button. At the bottom "Replace device" (from 0.14.0).
 - Tab **"Configuration"** (radiator and wall thermostat): per set ("Temperatures",
   for the radiator thermostat also "Valve") a form on the integration's grid,
-  per value the source (Homegear / Factory default / set) and "pending" if applicable –
+  per value the source (Homegear / Factory default / reported / set) and "pending" if applicable –
   only for values that differ from the acknowledged one (the whole set is always sent; that
   it is in transit is shown by "Set pending").
   Change as many values as you like, then **"Send set"**: before sending, the page lists the
   changes and the assumed factory defaults that go along; **one**
   telegram with the whole set is sent.
+- Tab **Balancing** next to "Devices" (from 0.14.0, when switched on in the options): animated
+  graphic of the house by floors, per room figures, suggestion, a chart of the heat-up rates, buttons
+  "Apply", "Exclude" or "Include", "Unfreeze" and the history. `?tab=abgleich&room=…` opens it directly.
 - The page updates itself (push, debounced 250 ms); while you type, the
   update waits until you leave the field.
 
@@ -376,6 +399,14 @@ WebSocket commands (all administrators only; errors with translated text):
 | `eq3_max/pair` | `entry_id` | open pairing for 60 s |
 | `eq3_max/rename_radio` | `entry_id`, `radio`, `name` | rename a radio module (the main one is `""`); the integration reloads |
 | `eq3_max/set_config` | `device_id`, `kind` (`temp`/`valve`), `values` | whole set in one telegram; answer `factory_keys` = factory defaults sent along |
+| `eq3_max/set_poll`, `set_group`, `set_radio`, `set_time` | `device_id` and the value | like the services of the same name |
+| `eq3_max/set_week_profile`, `copy_week_profile` | `device_id` and days | write or copy a week program |
+| `eq3_max/create_virtual`, `update_virtual`, `remove_virtual` | `entry_id` or `device_id`, source | virtual devices |
+| `eq3_max/replace_device` | `device_id`, `new_device_id` | replace a broken device by a freshly paired one (from 0.14.0) |
+| `eq3_max/balancing` | `entry_id` | hydraulic balancing table (from 0.14.0) |
+| `eq3_max/balancing/summary` | – | balancing of all entries for the card, also without admin rights (from 0.14.0) |
+| `eq3_max/balancing/apply`, `balancing/unfreeze` | `entry_id`, `room` | apply a suggestion or lift the freeze of a room |
+| `eq3_max/balancing/exclude` | `entry_id`, `room`, `excluded` | exclude a room or take it back in |
 
 ## Services
 

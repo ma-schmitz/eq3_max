@@ -13,6 +13,7 @@ import {
   previewRows,
   toneOf,
   alerts,
+  liveText,
   segmentsToProfile,
   tabsFor,
   canEdit,
@@ -405,4 +406,11 @@ test("alerts: low battery and radio error as text", () => {
   assert.deepEqual(alerts("de", both).map((a) => [a.icon, a.cls]),
     [["mdi:battery-alert-variant-outline", "bad"], ["mdi:signal-off", "bad"]]);
   assert.deepEqual(alerts("de", model()), []);
+});
+
+
+test("liveText: what a screen reader hears, unchanged while the alerts stay", () => {
+  const both = model({ lowBattery: true, rf: true });
+  assert.equal(liveText(alerts("de", both)), "Batterie schwach, Funkfehler");
+  assert.equal(liveText([]), "");
 });

@@ -46,6 +46,7 @@ radio address as "Hardware version") and sits under the device **"eQ-3 MAX! radi
 | `ausstehend` | (pending) target sent but not yet acknowledged |
 | `ausstehend_modus` | Mode of the pending command |
 | `bis` | (until) end time in "Away" mode (reported by the device) |
+| `abwesend_temperatur` | (away temperature) from the options |
 
 ### Wall thermostat
 
@@ -72,5 +73,5 @@ filtered out.
 | `binary_sensor.eq3_max_verbunden` | Stick connected |
 | `sensor.eq3_max_sendezeit_1h` | Airtime of the last hour in s (legal limit: 36 s = 1 %) |
 | `sensor.eq3_max_warteschlange` | Queued commands |
-| `sensor.eq3_max_waermebedarf` | Heat demand: widest open valve in %, plus mean and per area ([Blueprints](blaupausen.md)) |
+| `sensor.eq3_max_waermebedarf` | Heat demand: widest open valve in %, plus mean and per area ([Blueprints](blaupausen.md)), valves at their limit and median ([Balancing](abgleich.md)) |
 | `button.eq3_max_anlernen` | Opens the pairing window for 60 s |

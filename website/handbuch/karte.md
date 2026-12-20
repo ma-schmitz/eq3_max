@@ -6,6 +6,9 @@ repository of its own). It shows at a glance what the built-in HA card does not 
 position, battery, radio reception, linked window – and lets you change settings and the week
 program right in the dashboard.
 
+The same file also brings two cards for the whole house: the [house card](#house-card) and the
+[admin card](#admin-card) – nothing extra to install.
+
 ![Thermostat card, compact layout](../assets/karte/card-kompakt-en-light.png#only-light)
 ![Thermostat card, compact layout](../assets/karte/card-kompakt-en-dark.png#only-dark)
 
@@ -138,6 +141,56 @@ Temperature, mode and presets are open to all users. Device settings and week pr
 locked for users without admin rights in the [options](dienste.md#options) of eq3_max; the
 card then only shows them the values ("View only"). The integration enforces this itself, so it
 also applies outside the card.
+
+## House card
+
+In the dashboard **Add card → "eQ-3 MAX! House"**. `eq3-max-overview-card` shows all rooms at a glance, ordered by Home Assistant areas (floors,
+then name). Each MAX! room gets one row with current and target temperature, mode, valve, open
+window, low battery and radio error. If a wall thermostat leads the room, only its row is
+shown, with the highest valve of its radiators. Tapping a row opens Home Assistant's more-info
+dialog. At the bottom the card counts how many rooms are heating, how many windows are open and
+how many batteries are low.
+
+**Away …** sets the whole house or single areas to a fixed temperature until a point in time
+(default: tomorrow 18:00 and the away temperature from the options). The card calls
+`eq3_max.set_away` for this. As long as thermostats have not acknowledged the command, the
+header says "… still open". After 10 minutes a notice names the rooms still missing; the radio
+module keeps sending. While an away runs, the header shows "Away until …". Tapping it changes
+it, **end** sets the rooms that are away back to auto. A virtual wall thermostat without a
+complete week program cannot do auto and gets its comfort value instead.
+
+```yaml
+type: custom:eq3-max-overview-card
+title: Heating            # optional
+areas: [living_room, bath] # optional, empty = all
+show_counts: true         # counter line
+show_away: true           # away button
+```
+
+The card needs no admin rights. It reads the thermostats' attribute `abwesend_temperatur` for
+the default.
+
+## Admin card
+
+In the dashboard **Add card → "eQ-3 MAX! Admin"**. `eq3-max-panel-card` embeds the "eQ-3 MAX!" page (devices, pairing, links, radio modules) in a
+dashboard, without the page's own header. It has no settings:
+
+```yaml
+type: custom:eq3-max-panel-card
+```
+
+Best in a view of type "Panel" (one card across the full width). Users without admin rights
+only see the notice "administrators only"; the page and its commands stay with admins.
+
+## Balancing card
+
+In the dashboard **Add card → "eQ-3 MAX! Balancing"**. `eq3-max-balancing-card` shows hydraulic
+balancing as an animated graphic and the number of open suggestions, also for users without
+admin rights. It is described under [Hydraulic balancing](abgleich.md#the-dashboard-card).
+
+```yaml
+type: custom:eq3-max-balancing-card
+```
 
 ## Where the card gets its data
 

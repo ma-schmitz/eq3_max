@@ -99,3 +99,19 @@ async def test_failed_registration_does_not_count_entry(hass, entry, fake_hub):
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert panel(hass) is not None and hass.data[DATA_PANEL]["entries"] == {entry.entry_id}
+
+
+def test_cache_busters_cover_the_balancing_module(tmp_path, monkeypatch):
+    """A change only in the shared graphic module must change the URLs of page and card."""
+    import shutil
+
+    from custom_components.eq3_max import card, panel as panel_mod
+
+    for name in ("eq3-max-panel.js", "eq3-max-thermostat-card.js", "eq3-max-balancing.js"):
+        shutil.copy(panel_mod.FRONTEND_DIR / name, tmp_path / name)
+    monkeypatch.setattr(panel_mod, "FRONTEND_DIR", tmp_path)
+    monkeypatch.setattr(card, "FRONTEND_DIR", tmp_path)
+    before = (panel_mod._module_hash(), card._card_hash())
+    (tmp_path / "eq3-max-balancing.js").write_text("// changed\n", encoding="utf-8")
+    after = (panel_mod._module_hash(), card._card_hash())
+    assert before[0] != after[0] and before[1] != after[1]

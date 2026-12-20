@@ -245,6 +245,17 @@ TEST(zs_wrong_length_ignored) {
   CHECK(r.c.credit() == 1800);
 }
 
+TEST(zs_shorter_than_a_header_ignored) {
+  // Length byte and length agree, but there is no room for counter, flags, type and
+  // both addresses: not a telegram (review 0.13.1).
+  Rig r;
+  r.line("Zs09" + std::string(18, '0'));  // 10 bytes, length byte 9
+  r.line("Zs00");                          // just the length byte
+  CHECK(r.io.sent.empty());
+  CHECK(r.io.lines.empty());
+  CHECK(r.c.credit() == 1800);
+}
+
 TEST(held_send_refunded_when_queue_full) {
   Rig r;
   r.line("Za" + hex(std::vector<uint8_t>{0x65, 0x43, 0x21}));

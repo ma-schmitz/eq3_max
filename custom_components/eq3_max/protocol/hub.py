@@ -124,6 +124,12 @@ AUTO_OVERRIDE_STALE_S = 900.0
 # (a missed report, or a switch point to the same value, would otherwise keep it going).
 HA_OVERRIDE_PAUSE_MAX_S = 12 * 3600
 RESET_MARGIN_S = 5.0
+# Replacing a device: the old one gets a short chance to take a factory reset (it is
+# often already off the wall, batteries out); it is gone either way.
+REPLACE_RESET_WINDOW_S = 5.0
+# A week program taken over from a replaced device and not through yet: tried again with
+# the device's next telegram, at most this often (seconds), and at every start.
+WEEK_PENDING_RETRY_S = 900.0
 # Sleepers: send to them only while they listen after their telegram to us.
 SLEEPER_DEBOUNCE_S = 0.08
 FAST_DEADLINE_S = 0.3
@@ -148,6 +154,9 @@ WAKE_FAST_ACK_TIMEOUT_S = 1.0
 WAKE_GIVE_UP = 2
 # Stored airtime this far (s) ahead of the clock still counts (rounding, small clock steps).
 RESTORE_AHEAD_S = 60.0
+# A stored acknowledgement table is trusted this long (s) after the start: if the network
+# main module has not connected by then, the hub answers for the virtual devices again.
+ZV_RESTORE_EXPIRY_S = 600.0
 
 
 # What a link waiting for a sleeping device shows, by the sleeper's type.
@@ -471,6 +480,7 @@ class MaxHub:
         read_back_delay: float | None = None,
         read_back_spacing: float = READ_SPACING_S,
         read_back_retry: float = READ_RETRY_S,
+        zv_restore_expiry: float = ZV_RESTORE_EXPIRY_S,
         read_back_backoff: float = READ_BACKOFF_S,
     ) -> None:
         self.address = address
@@ -510,6 +520,12 @@ class MaxHub:
         self._read_back_retry = read_back_retry
         self._read_back_backoff = read_back_backoff
         self._read_task: asyncio.Task | None = None
+        # Writes of a taken-over week program (week_profile_pending) and when each device
+        # got its last try (hub wall time).
+        self._pending_week_tasks: dict[int, asyncio.Task[None]] = {}
+        self._pending_week_at: dict[int, float] = {}
+        # Addresses in a swap still running (old and new): no second swap may take them.
+        self._replacing: set[int] = set()
         # Open reads: (address, kind) -> counter of the request on air.
         self._read_waiting: dict[tuple[int, str], int] = {}
         # Week answers being collected: address -> {(day, part): words}.
@@ -544,6 +560,10 @@ class MaxHub:
         # from a table the hub keeps: address -> the line last written for it.
         self._zv_sent: dict[int, str] = {}
         self._zv_full_warned = False
+        # The table came from the store and the main module has not connected since.
+        self._zv_restored = False
+        self._zv_restore_expiry = zv_restore_expiry
+        self._zv_expiry_handle: asyncio.TimerHandle | None = None
         # Main module first: it answers for everything the device assignment does not cover.
         self._radios: dict[str, _Radio] = {}
         for spec in (RadioSpec(MAIN_RADIO, port, open_connection), *radios):
@@ -764,16 +784,30 @@ class MaxHub:
     def restore_ack_table(self, state: Mapping[str, Any]) -> None:
         """Take over ack_table_state from before a restart (only devices still virtual).
         Until the main module is connected, the hub leaves these to its table."""
-        if not state.get("zv"):
-            return
+        if not state.get("zv") or not self._radios[MAIN_RADIO].network:
+            return  # a USB main module keeps no table across a restart
         addresses = state.get("addresses") or []
         self._zv_sent = {
             a: "" for a in addresses
             if isinstance(a, int) and (dev := self.devices.get(a)) is not None and dev.virtual
         }
+        self._zv_restored = True
+
+    def _zv_restore_expired(self) -> None:
+        self._zv_expiry_handle = None
+        if not self._zv_restored:
+            return
+        self._zv_restored = False
+        self._zv_sent = {}
+        _LOGGER.info(
+            "Radio main module not connected %.0f min after the start: Home Assistant acknowledges "
+            "for the virtual devices itself instead of the stored acknowledgement table",
+            self._zv_restore_expiry / 60,
+        )
 
     def _zv_init_lines(self) -> list[str]:
         """Written by the main module's transport after every connect: the whole table."""
+        self._zv_restored = False
         if not self.zv_active:
             self._zv_sent = {}
             return []
@@ -798,13 +832,18 @@ class MaxHub:
         lines += [text for address, text in desired.items() if self._zv_sent.get(address) != text]
         if not lines:
             return
-        try:
-            for text in lines:
+        for text in lines:
+            try:
                 main.transport.write_now(text)
-        except ConnectionError as err:
-            _LOGGER.debug("acknowledgement table not written: %s", err)
-            return  # the next connect writes the whole table
-        self._zv_sent = desired
+            except ConnectionError as err:
+                _LOGGER.debug("acknowledgement table not written completely: %s", err)
+                return  # what went through counts; the next connect writes the whole table
+            # Line by line: what the module holds is what the hub leaves to it.
+            address = int(text[3:9] if text[2] in "-W" else text[2:8], 16)  # Zv-<a>, ZvW<a>…, Zv<a>…
+            if address in desired:
+                self._zv_sent[address] = desired[address]
+            else:
+                self._zv_sent.pop(address, None)
 
     def radio_is_network(self, radio_id: str) -> bool:
         """The module is reached over the network (its lines arrive late)."""
@@ -827,6 +866,10 @@ class MaxHub:
     @property
     def queue_length(self) -> int:
         return sum(radio.scheduler.queue_length for radio in self._radios.values())
+
+    def airtime_of(self, address: int) -> float:
+        """Airtime of the last hour of the module the device sends through (s)."""
+        return self._radio_of(self.devices.get(address)).scheduler.airtime_last_hour
 
     def airtime_state(self) -> dict[str, list[list[float]]]:
         """Per module the transmissions of the last hour as [wall-clock time, airtime]:
@@ -871,6 +914,10 @@ class MaxHub:
                 self._submit_group(dev)
             self._start_links(dev)
         self.virtual.resume_removals()
+        if self._zv_restored:
+            self._zv_expiry_handle = asyncio.get_running_loop().call_later(
+                self._zv_restore_expiry, self._zv_restore_expired
+            )
         self._poll_task = asyncio.create_task(self._poll_loop())
         if self._read_back_delay is not None:
             self._read_task = asyncio.create_task(self._read_loop())
@@ -893,11 +940,19 @@ class MaxHub:
 
     async def stop(self) -> None:
         self.virtual.stop()
+        if self._zv_expiry_handle is not None:
+            self._zv_expiry_handle.cancel()
+            self._zv_expiry_handle = None
         if self._read_task is not None:
             self._read_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await self._read_task
             self._read_task = None
+        for task in list(self._pending_week_tasks.values()):
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        self._pending_week_tasks.clear()
         if self._poll_task is not None:
             self._poll_task.cancel()
             self._poll_task = None
@@ -1201,7 +1256,7 @@ class MaxHub:
 
     async def set_week_profile(
         self, address: int, days: Mapping[int, Sequence[ProfilePoint]], *, exclude: Iterable[int] = (),
-        force: bool = False,
+        force: bool = False, keep_pending: bool = False,
     ) -> set[int]:
         """Write whole days of the week profile (0 = Saturday ... 6 = Friday) to a
         thermostat: one telegram per part, acknowledged one after the other. The stored
@@ -1239,6 +1294,15 @@ class MaxHub:
                 raise FrameError(f"{WEEKDAYS_EN[day]}: {err}", key="week_profile_day_invalid", detail=err, **_day(day)) from err
         name = dev.name or dev.serial
         job = self._profile_jobs.get(address)
+        if not keep_pending:
+            # A new program beats days taken over from a replaced device (not yet written).
+            names = {WEEKDAYS[day] for day in days}
+            skip_mates = set(exclude)
+            for target in [dev, *(m for m in self.room_of(dev) if m.address not in skip_mates)]:
+                left = {d: p for d, p in target.week_profile_pending.items() if d not in names}
+                if left != target.week_profile_pending:
+                    target.week_profile_pending = left
+                    self._notify(target)
         if (
             (job is not None and not self._joins(address, encoded, force))
             or address in self._profile_followups
@@ -1874,6 +1938,8 @@ class MaxHub:
         pause between, as a background telegram. A silent device is asked again later;
         after READ_ROUNDS it is left to the fallback."""
         await asyncio.sleep(self._read_back_delay or 0.0)
+        for dev in list(self.devices.values()):
+            self._write_pending_week(dev)
         loop = asyncio.get_running_loop()
         rounds: dict[tuple[int, str], int] = {}
         not_before: dict[tuple[int, str], float] = {}
@@ -2390,22 +2456,7 @@ class MaxHub:
             if ok:
                 # Synchronously, before the scheduler picks the next command: queued
                 # set commands for the reset device must not go out any more.
-                if self.devices.get(dev.address) is dev:
-                    del self.devices[dev.address]
-                for prefix in ("set", "cfg_temp", "cfg_valve", *(f"read_{k}" for k in _READ_TYPES)):
-                    self._cancel_key(f"{prefix}:{dev.address}")
-                for entry in dev.pending_links:
-                    self._cancel_key(self._link_key(dev, entry["address"]))
-                # The reset device is gone: drop it from what the others show and have
-                # pending. Partners that have it in their radio link table get a
-                # RemoveLinkPartner (address/type captured from the removed device).
-                for other in self.devices.values():
-                    had_link = dev.serial in other.links
-                    if other.forget_partner(dev.serial):
-                        self._cancel_key(self._link_key(other, dev.address))
-                        unlinked.append(other)
-                    if had_link:
-                        self._queue_link(other, dev.serial, dev.address, dev.device_type, LINK_REMOVE)
+                unlinked.extend(self._drop_device(dev))
             done.set_result(ok)
 
         cmd = Command(
@@ -2432,6 +2483,175 @@ class MaxHub:
             self._notify(other)
         self._notify(None)
         return ResetResult.ACKED
+
+    def _drop_device(self, dev: MaxDevice) -> list[MaxDevice]:
+        """Remove a real device from the hub (reset, or replaced): its queued commands no
+        longer go out, the others forget it, and partners that have it in their radio
+        link table get a RemoveLinkPartner (address and type taken from it now, so the
+        removal outlives it and a restart). Returns the partners that changed."""
+        if self.devices.get(dev.address) is dev:
+            del self.devices[dev.address]
+        for prefix in ("set", "cfg_temp", "cfg_valve", *(f"read_{k}" for k in _READ_TYPES)):
+            self._cancel_key(f"{prefix}:{dev.address}")
+        for entry in dev.pending_links:
+            self._cancel_key(self._link_key(dev, entry["address"]))
+        changed: list[MaxDevice] = []
+        for other in self.devices.values():
+            had_link = dev.serial in other.links
+            if other.forget_partner(dev.serial):
+                self._cancel_key(self._link_key(other, dev.address))
+                changed.append(other)
+            if had_link:
+                self._queue_link(other, dev.serial, dev.address, dev.device_type, LINK_REMOVE)
+        return changed
+
+    def check_replace(self, old: int, new: int) -> tuple[MaxDevice, MaxDevice]:
+        """Whether `new` (freshly paired, free) can take the place of `old`; raises
+        FrameError with a translation key, changes nothing."""
+        old_dev, new_dev = self.devices.get(old), self.devices.get(new)
+        if old_dev is None or new_dev is None:
+            raise FrameError("device not known to the radio module", key="device_unknown")
+        if old == new:
+            raise FrameError("a device cannot replace itself", key="replace_same")
+        if old_dev.virtual or new_dev.virtual:
+            raise FrameError("virtual devices are not replaced", key="replace_virtual")
+        same = (
+            old_dev.is_heating_thermostat and new_dev.is_heating_thermostat
+        ) or old_dev.device_type is new_dev.device_type
+        if not same:
+            raise FrameError(
+                f"{new_dev.serial} is a {new_dev.device_type.name}, {old_dev.serial} a {old_dev.device_type.name}",
+                key="replace_type",
+            )
+        if new_dev.links or new_dev.pending_links or new_dev.group or new_dev.pending_group is not None:
+            raise FrameError(f"{new_dev.serial} is already in use (links or group)", key="replace_not_free")
+        if {old, new} & self._replacing:
+            raise FrameError("a swap with this device is already running", key="replace_running")
+        if old in self._resets or new in self._resets:
+            raise FrameError("factory reset already running", key="reset_running")
+        return old_dev, new_dev
+
+    async def replace(
+        self, old: int, new: int, *, reset_window: float = REPLACE_RESET_WINDOW_S
+    ) -> ResetResult | None:
+        """Let the freshly paired `new` take the place of `old` (same type): module, group,
+        settings, poll interval, week program (written later, see week_profile_pending)
+        and every link. The old device gets one factory reset attempt (not a sleeper:
+        that one never hears it in time) and leaves the hub either way; its real partners
+        are told to let go of it. Returns the reset result, None without an attempt."""
+        old_dev, new_dev = self.check_replace(old, new)
+        # Reserved before the first await: a second swap must not take either of them.
+        self._replacing |= {old, new}
+        try:
+            return await self._replace(old_dev, new_dev, reset_window)
+        finally:
+            self._replacing -= {old, new}
+
+    async def _replace(self, old_dev: MaxDevice, new_dev: MaxDevice, reset_window: float) -> ResetResult | None:
+        old, new = old_dev.address, new_dev.address
+        new_dev.name = old_dev.name
+        new_dev.paired_at = None  # placed now: no "replaces an old device?" hint
+        if old_dev.radio in self._radios and old_dev.radio != new_dev.radio:
+            # Through set_radio: what is queued for the new one moves along, so the sets
+            # taken over below replace the factory sets still waiting.
+            try:
+                self.set_radio(new, old_dev.radio)
+            except FrameError as err:
+                _LOGGER.warning("MAX! %s: radio module %r not taken over: %s", new_dev.serial, old_dev.radio, err)
+        if new_dev.is_heating_thermostat and old_dev.poll_minutes in POLL_CHOICES:
+            new_dev.poll_minutes = old_dev.poll_minutes
+        group = old_dev.group if old_dev.pending_group is None else old_dev.pending_group
+        if group and old_dev.is_climate:
+            self.set_group(new, group)
+        # Settings: what the old one had (pending beats stored), as far as the new one
+        # takes it; this replaces factory sets still on their way to the new one.
+        for kind in CONFIG_KINDS:
+            known = old_dev.config_set(kind)
+            values = {
+                key: value for key, value in known.items()
+                if key in new_dev.config_keys and config_kind(key) == kind
+            }
+            if values:
+                try:
+                    self.set_config_set(new, kind, values)
+                except FrameError as err:  # checked before: a swap is never left half done
+                    _LOGGER.warning("MAX! %s: settings %s not taken over: %s", new_dev.serial, kind, err)
+        new_dev.week_profile_pending = {
+            day: [dict(point) for point in points]
+            for day, points in old_dev.week_profile.items()
+            if day in WEEKDAYS and day not in old_dev.week_profile_doubt
+        }
+        partners = [*old_dev.links]
+        partners += [
+            entry["partner"] for entry in old_dev.pending_links
+            if entry["op"] == LINK_ADD and entry["partner"] not in partners
+        ]
+        by_serial = {dev.serial: dev for dev in self.devices.values()}
+        for serial in partners:
+            partner = by_serial.get(serial)
+            if partner is not None and partner is not new_dev:
+                try:
+                    self.link(new, partner.address)
+                except FrameError as err:
+                    _LOGGER.warning("MAX! %s: link with %s not taken over: %s", new_dev.serial, serial, err)
+        _LOGGER.warning(
+            "MAX! %s: replaced %s (%06X) by %s (%06X)",
+            old_dev.name or old_dev.serial, old_dev.serial, old, new_dev.serial, new,
+        )
+        result: ResetResult | None = None
+        if not old_dev.is_sleeper:
+            result = await self.factory_reset(old, send_window=reset_window)
+        if self.devices.get(old) is old_dev:
+            for other in self._drop_device(old_dev):
+                self._notify(other)
+        self._write_pending_week(new_dev)
+        self._notify(new_dev)
+        self._notify(None)
+        return result
+
+    def _write_pending_week(self, dev: MaxDevice) -> None:
+        """Write the days in week_profile_pending to the device alone (its room keeps its
+        own copy); a day leaves the list once the device holds it. One write per device
+        at a time; a failure waits for the next try (telegram after WEEK_PENDING_RETRY_S,
+        or the next start)."""
+        if (
+            not dev.week_profile_pending
+            or dev.virtual
+            or self.devices.get(dev.address) is not dev
+            or dev.address in self._pending_week_tasks
+        ):
+            return
+        self._pending_week_at[dev.address] = self._now()
+        task = asyncio.create_task(self._pending_week_run(dev))
+        self._pending_week_tasks[dev.address] = task
+        task.add_done_callback(lambda _: self._pending_week_tasks.pop(dev.address, None))
+
+    async def _pending_week_run(self, dev: MaxDevice) -> None:
+        name = dev.name or dev.serial
+        days = {
+            WEEKDAYS.index(day): [ProfilePoint(float(p["temperature"]), parse_until(p["until"])) for p in points]
+            for day, points in dev.week_profile_pending.items()
+            if day in WEEKDAYS
+        }
+        try:
+            await self.set_week_profile(
+                dev.address, days, exclude=[mate.address for mate in self.room_of(dev)], keep_pending=True
+            )
+            _LOGGER.info("MAX! %s (%s): week program taken over written", name, dev.serial)
+        except FrameError as err:
+            _LOGGER.info("MAX! %s (%s): week program taken over not through yet: %s", name, dev.serial, err)
+        finally:
+            self._clear_pending_week(dev)
+
+    def _clear_pending_week(self, dev: MaxDevice) -> None:
+        """Drop the days the device now holds (acknowledged copy equal, not in doubt)."""
+        left = {
+            day: points for day, points in dev.week_profile_pending.items()
+            if day in WEEKDAYS and (dev.week_profile.get(day) != points or day in dev.week_profile_doubt)
+        }
+        if left != dev.week_profile_pending:
+            dev.week_profile_pending = left
+            self._notify(dev)
 
     def open_pairing(self, seconds: float = 60, radio: str | None = None) -> None:
         """Accept new devices for `seconds`. With `radio` only that module answers them
@@ -2565,6 +2785,12 @@ class MaxHub:
     def _note_heard(self, src: int, radio: str) -> None:
         if src == self.address:
             return
+        self.virtual.mate_heard(src)  # a silent thermostat is back in its room's round
+        heard = self.devices.get(src)
+        if heard is not None and heard.week_profile_pending:
+            last = self._pending_week_at.get(src)
+            if last is None or self._now() - last >= WEEK_PENDING_RETRY_S:
+                self._write_pending_week(heard)
         if src in self._silent or src in self._suspects:
             self._silent.discard(src)
             self._suspects.pop(src, None)
@@ -2666,8 +2892,8 @@ class MaxHub:
             if not time_told and (kind not in ACKNOWLEDGED_TYPES or self._firmware_ack):
                 # Not to be answered, or the main module's firmware answers it.
                 return
-            if time_told and self.zv_active:
-                return  # an eq3_max_radio module answers it too
+            if time_told and (self.zv_active or self._zv_restored):
+                return  # an eq3_max_radio module answers it too (also from before a restart)
         now = time.monotonic()
         self._acknowledged = {k: t for k, t in self._acknowledged.items() if now - t < self._ack_guard}
         key = (frame.src, frame.counter, int(frame.msg_type))
@@ -3067,6 +3293,7 @@ class MaxHub:
             )
             # A freshly paired device runs on factory settings.
             dev.ensure_config_defaults()
+            dev.paired_at = self._now()
             self.devices[dev.address] = dev
             added = dev
         else:

@@ -15,24 +15,25 @@
   {{ super() }}
   {% set de = config.theme.language == "de" %}
   {% set nl = config.theme.language == "nl" %}
+  {% set lp = "de/" if de else ("nl/" if nl else "") %}
   <section class="e3-hero">
     <div class="e3-hero__inner">
       <div>
-        <a class="e3-new" href="{{ 'loslegen/esp32-funkmodul/' | url }}"><span class="e3-new__tag">{{ "Neu" if de else ("Nieuw" if nl else "New") }} · 0.13</span>{{ "ESP32 mit CC1101 als Funkmodul – selbst gebaut" if de else ("ESP32 met CC1101 als radiomodule – zelf gebouwd" if nl else "ESP32 with CC1101 as radio module – build your own") }} →</a>
+        <a class="e3-new" href="{{ (lp ~ 'neu/') | url }}"><span class="e3-new__tag">{{ "Neu" if de else ("Nieuw" if nl else "New") }} · 0.14</span>{{ "Hauskarte, Gerätetausch und hydraulischer Abgleich" if de else ("Huiskaart, apparaat vervangen en hydraulisch inregelen" if nl else "House card, device swap and hydraulic balancing") }} →</a>
         <div class="e3-hero__kicker">{{ "Home-Assistant-Integration" if de else ("Home Assistant-integratie" if nl else "Home Assistant integration") }} · v{{ config.extra.version }}</div>
         <h1>{{ "Alles, was MAX! kann. Und mehr, als der Cube je konnte." if de else ("Alles wat MAX! kan. En meer dan de Cube ooit kon." if nl else "Everything MAX! can do. And more than the Cube ever could.") }}</h1>
         <p>{% if de %}eQ-3 MAX! lokal in Home&nbsp;Assistant – Umzug ohne Neuanlernen, virtuelle Fensterkontakte
-          und Wandthermostate, mehrere Funkmodule, und ab 0.13.0 ein ESP32 mit CC1101 als Funkmodul. Ohne
+          und Wandthermostate, mehrere Funkmodule, ein ESP32 mit CC1101 als Funkmodul und ab 0.14 ein hydraulischer Abgleich light. Ohne
           Homegear, ohne Cloud.{% elif nl %}eQ-3 MAX! lokaal in Home&nbsp;Assistant – overstappen zonder
-          opnieuw inleren, virtuele raamcontacten en wandthermostaten, meerdere radiomodules, en vanaf 0.13.0
-          een ESP32 met CC1101 als radiomodule. Zonder Homegear, zonder cloud.{% else %}eQ-3 MAX! locally in
+          opnieuw inleren, virtuele raamcontacten en wandthermostaten, meerdere radiomodules, een ESP32 met CC1101
+          als radiomodule en vanaf 0.14 hydraulisch inregelen light. Zonder Homegear, zonder cloud.{% else %}eQ-3 MAX! locally in
           Home&nbsp;Assistant – migration without re-pairing, virtual window contacts and wall thermostats,
-          multiple radio modules, and from 0.13.0 an ESP32 with CC1101 as radio module. No Homegear, no
+          multiple radio modules, an ESP32 with CC1101 as radio module and from 0.14 hydraulic balancing light. No Homegear, no
           cloud.{% endif %}</p>
         <div class="e3-hero__buttons">
-          <a class="e3-btn e3-btn--primary" href="{{ 'loslegen/installation/' | url }}">{{ "Installieren" if de else ("Installeren" if nl else "Install") }}</a>
-          <a class="e3-btn e3-btn--hot" href="{{ 'umstieg/cube/' | url }}">{{ "Vom MAX! Cube umsteigen" if de else ("Overstappen vanaf de MAX! Cube" if nl else "Move from the MAX! Cube") }}</a>
-          <a class="e3-btn" href="{{ 'umstieg/' | url }}">{{ "Von Homegear oder FHEM umsteigen" if de else ("Overstappen vanuit Homegear of FHEM" if nl else "Migrate from Homegear or FHEM") }}</a>
+          <a class="e3-btn e3-btn--primary" href="{{ (lp ~ 'loslegen/installation/') | url }}">{{ "Installieren" if de else ("Installeren" if nl else "Install") }}</a>
+          <a class="e3-btn e3-btn--hot" href="{{ (lp ~ 'umstieg/cube/') | url }}">{{ "Vom MAX! Cube umsteigen" if de else ("Overstappen vanaf de MAX! Cube" if nl else "Move from the MAX! Cube") }}</a>
+          <a class="e3-btn" href="{{ (lp ~ 'umstieg/') | url }}">{{ "Von Homegear oder FHEM umsteigen" if de else ("Overstappen vanuit Homegear of FHEM" if nl else "Migrate from Homegear or FHEM") }}</a>
         </div>
       </div>
       <div class="e3-hero__shot">
@@ -45,8 +46,9 @@
 {% block content %}
   {% set de = config.theme.language == "de" %}
   {% set nl = config.theme.language == "nl" %}
+  {% set lp = "de/" if de else ("nl/" if nl else "") %}
 
-  {#- Seit 0.12.0: Cube-Umstieg groß, die Neuheiten (ESP32 aus 0.13.0 zuerst) darunter. -#}
+  {#- Seit 0.12.0: Cube-Umstieg groß, die Neuheiten (0.14 zuerst) darunter. -#}
   {% set T = {
     "de": {
       "tag": "Seit 0.12.0", "test": "Am echten Cube erprobt",
@@ -58,12 +60,12 @@
       "b1": "Zur Umstiegsanleitung", "b2": "Cube-Assistent",
       "note": "Gebaut nach dem dokumentierten Cube-Protokoll und der a-culfw-Anleitung; der erste Umzug von einem echten Cube (10 Geräte) hat geklappt. Wer einen Original-Cube hat: Rückmeldungen in den Diskussionen helfen allen.",
       "more": "Außerdem neu",
-      "m": [["📖", "Vom Gerät gelesen", "Einstellungen und Wochenprogramm kommen aus dem Thermostat selbst, nicht aus Werksvorgaben (0.13.1).", "handbuch/konfiguration/"],
+      "m": [["⚖️", "Hydraulischer Abgleich", "Schnelle Räume drosseln, damit die langsamen mehr Wasser bekommen – als Vorschlag oder automatisch (0.14).", "handbuch/abgleich/"],
+            ["🏠", "Hauskarte", "Alle Räume auf einer Dashboard-Karte, das Haus mit einem Tipp auf Abwesend (0.14).", "handbuch/karte/#hauskarte"],
+            ["🔁", "Gerät ersetzen", "Defektes Thermostat tauschen, Einstellungen und Entity-IDs bleiben (0.14).", "handbuch/anlernen/#gerat-ersetzen"],
+            ["📖", "Vom Gerät gelesen", "Einstellungen und Wochenprogramm kommen aus dem Thermostat selbst, nicht aus Werksvorgaben (0.13.1).", "handbuch/konfiguration/"],
             ["📡", "ESP32 mit CC1101", "Ein selbstgebautes Funkmodul per WLAN (0.13.0). Als Hauptmodul geht damit auch der virtuelle Wandthermostat.", "loslegen/esp32-funkmodul/"],
-            ["🔥", "Wärmebedarf", "Ein Sensor zeigt, wie stark das Haus Wärme braucht – Kessel, Pelletofen oder Wärmepumpe danach schalten.", "handbuch/blaupausen/"],
-            ["🧩", "Blaupausen", "Wärmeerzeuger nach Bedarf, Absenken bei Abwesenheit, Urlaub – mit einem Klick importiert.", "handbuch/blaupausen/"],
-            ["📶", "Empfangsübersicht", "Welche Geräte schlecht empfangen werden und welches Funkmodul sie besser hört.", "handbuch/seite/"],
-            ["🇳🇱", "Nederlands", "Oberfläche, Karte, Meldungen und die ganze Dokumentation auf Niederländisch.", "neu/"]],
+            ["🔥", "Wärmebedarf", "Ein Sensor zeigt, wie stark das Haus Wärme braucht – Kessel, Pelletofen oder Wärmepumpe danach schalten.", "handbuch/blaupausen/"]],
     },
     "nl": {
       "tag": "Sinds 0.12.0", "test": "Getest op een echte Cube",
@@ -75,12 +77,12 @@
       "b1": "Naar de overstaphandleiding", "b2": "Cube-assistent",
       "note": "Gebouwd volgens het gedocumenteerde Cube-protocol en de a-culfw-handleiding; de eerste overstap vanaf een echte Cube (10 apparaten) is gelukt. Heb je een originele Cube? Reacties in de discussies helpen iedereen.",
       "more": "Ook nieuw",
-      "m": [["📖", "Uit het apparaat gelezen", "Instellingen en weekprogramma komen uit de thermostaat zelf, niet uit fabriekswaarden (0.13.1).", "handbuch/konfiguration/"],
+      "m": [["⚖️", "Hydraulisch inregelen", "Snelle ruimtes afknijpen zodat de langzame meer water krijgen – als voorstel of automatisch (0.14).", "handbuch/abgleich/"],
+            ["🏠", "Huiskaart", "Alle ruimtes op één dashboardkaart, het huis met één tik op afwezig (0.14).", "handbuch/karte/#huiskaart"],
+            ["🔁", "Apparaat vervangen", "Defecte thermostaat wisselen, instellingen en entiteits-ID's blijven (0.14).", "handbuch/anlernen/#apparaat-vervangen"],
+            ["📖", "Uit het apparaat gelezen", "Instellingen en weekprogramma komen uit de thermostaat zelf, niet uit fabriekswaarden (0.13.1).", "handbuch/konfiguration/"],
             ["📡", "ESP32 met CC1101", "Een zelfgebouwde radiomodule via wifi (0.13.0). Als hoofdmodule werkt daarmee ook de virtuele wandthermostaat.", "loslegen/esp32-funkmodul/"],
-            ["🔥", "Warmtevraag", "Een sensor toont hoeveel warmte het huis nodig heeft – ketel, pelletkachel of warmtepomp daarop schakelen.", "handbuch/blaupausen/"],
-            ["🧩", "Blauwdrukken", "Warmtebron op vraag, verlagen bij afwezigheid, vakantie – met één klik geïmporteerd.", "handbuch/blaupausen/"],
-            ["📶", "Ontvangstoverzicht", "Welke apparaten slecht worden ontvangen en welke radiomodule ze beter hoort.", "handbuch/seite/"],
-            ["🇳🇱", "Nederlands", "Interface, kaart, meldingen en de hele documentatie in het Nederlands.", "neu/"]],
+            ["🔥", "Warmtevraag", "Een sensor toont hoeveel warmte het huis nodig heeft – ketel, pelletkachel of warmtepomp daarop schakelen.", "handbuch/blaupausen/"]],
     },
     "en": {
       "tag": "Since 0.12.0", "test": "Tested on a real Cube",
@@ -92,12 +94,12 @@
       "b1": "Read the migration guide", "b2": "Cube assistant",
       "note": "Built after the documented Cube protocol and the a-culfw guide; the first move from a real Cube (10 devices) worked. Got an original Cube? Reports in the discussions help everybody.",
       "more": "Also new",
-      "m": [["📖", "Read from the device", "Settings and week program come from the thermostat itself, not from factory defaults (0.13.1).", "handbuch/konfiguration/"],
+      "m": [["⚖️", "Hydraulic balancing", "Throttle fast rooms so the slow ones get more water – as a suggestion or automatically (0.14).", "handbuch/abgleich/"],
+            ["🏠", "House card", "All rooms on one dashboard card, the whole house away with one tap (0.14).", "handbuch/karte/#house-card"],
+            ["🔁", "Replace a device", "Swap a broken thermostat; settings and entity IDs stay (0.14).", "handbuch/anlernen/#replacing-a-device"],
+            ["📖", "Read from the device", "Settings and week program come from the thermostat itself, not from factory defaults (0.13.1).", "handbuch/konfiguration/"],
             ["📡", "ESP32 with CC1101", "A home-built radio module over Wi-Fi (0.13.0). As main module it also makes the virtual wall thermostat work.", "loslegen/esp32-funkmodul/"],
-            ["🔥", "Heat demand", "A sensor shows how much heat the house needs – switch boiler, pellet stove or heat pump by it.", "handbuch/blaupausen/"],
-            ["🧩", "Blueprints", "Heat source on demand, setback while away, vacation – imported with one click.", "handbuch/blaupausen/"],
-            ["📶", "Reception overview", "Which devices are received poorly and which radio module hears them better.", "handbuch/seite/"],
-            ["🇳🇱", "Nederlands", "Interface, card, messages and the whole documentation in Dutch.", "neu/"]],
+            ["🔥", "Heat demand", "A sensor shows how much heat the house needs – switch boiler, pellet stove or heat pump by it.", "handbuch/blaupausen/"]],
     },
   } %}
   {% set t = T["de" if de else ("nl" if nl else "en")] %}
@@ -113,8 +115,8 @@
       <div class="e3-spot__step"><span>3</span><h3>{{ t.s3h }}</h3><p>{{ t.s3p }}</p></div>
     </div>
     <div class="e3-hero__buttons">
-      <a class="e3-btn e3-btn--hot" href="{{ 'umstieg/cube/' | url }}">{{ t.b1 }}</a>
-      <a class="e3-btn" href="{{ 'loslegen/cube-flashen/' | url }}">{{ t.b2 }}</a>
+      <a class="e3-btn e3-btn--hot" href="{{ (lp ~ 'umstieg/cube/') | url }}">{{ t.b1 }}</a>
+      <a class="e3-btn" href="{{ (lp ~ 'loslegen/cube-flashen/') | url }}">{{ t.b2 }}</a>
     </div>
     <p class="e3-spot__note">{{ t.note }}</p>
   </div>
@@ -122,7 +124,7 @@
     <h2>{{ t.more }}</h2>
     <div class="e3-grid e3-grid--4">
       {% for icon, title, text, link in t.m %}
-      <a class="e3-card e3-card--link" href="{{ link | url }}"><div class="e3-card__icon">{{ icon }}</div><h3>{{ title }} <small>{{ "neu" if de else ("nieuw" if nl else "new") }}</small></h3><p>{{ text }}</p></a>
+      <a class="e3-card e3-card--link" href="{{ (lp ~ link) | url }}"><div class="e3-card__icon">{{ icon }}</div><h3>{{ title }} <small>{{ "neu" if de else ("nieuw" if nl else "new") }}</small></h3><p>{{ text }}</p></a>
       {% endfor %}
     </div>
   </div>
@@ -156,14 +158,14 @@
       <div class="e3-card"><div class="e3-card__icon">⏱️</div><h3>Sendezeit im Griff</h3>
         <p>1-%-Regel eingehalten, unveränderte Wochentage werden nicht neu gesendet, die Seite zeigt, wer gerade bremst.</p></div>
     </div>
-    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ 'neu/' | url }}">Was ist neu →</a></p>
+    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ (lp ~ 'neu/') | url }}">Was ist neu →</a></p>
   </div>
 
   <div class="e3-section">
     <h2>Die Thermostatkarte</h2>
     <p>Für das Dashboard: alles zu einem Thermostat auf einer Karte – und die Einstellungen ohne Seitenwechsel.</p>
     <p><img src="{{ 'assets/karte/card-kompakt-de-light.png' | url }}" alt="Thermostatkarte im Layout kompakt" style="max-width:100%;border-radius:14px"></p>
-    <p style="text-align:center"><a class="md-button" href="{{ 'handbuch/karte/' | url }}">Zur Thermostatkarte →</a></p>
+    <p style="text-align:center"><a class="md-button" href="{{ (lp ~ 'handbuch/karte/') | url }}">Zur Thermostatkarte →</a></p>
   </div>
 
   <div class="e3-section">
@@ -216,14 +218,14 @@
       <div class="e3-card"><div class="e3-card__icon">⏱️</div><h3>Zendtijd onder controle</h3>
         <p>De 1%-regel wordt nageleefd, ongewijzigde weekdagen worden niet opnieuw verzonden, en de pagina toont wie er inhoudt.</p></div>
     </div>
-    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ 'neu/' | url }}">Wat is er nieuw →</a></p>
+    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ (lp ~ 'neu/') | url }}">Wat is er nieuw →</a></p>
   </div>
 
   <div class="e3-section">
     <h2>De thermostaatkaart</h2>
     <p>Voor het dashboard: alles over een thermostaat op één kaart – en de instellingen zonder van pagina te wisselen.</p>
     <p><img src="{{ 'assets/karte/card-kompakt-en-light.png' | url }}" alt="Thermostaatkaart in de lay-out compact" style="max-width:100%;border-radius:14px"></p>
-    <p style="text-align:center"><a class="md-button" href="{{ 'handbuch/karte/' | url }}">Naar de thermostaatkaart →</a></p>
+    <p style="text-align:center"><a class="md-button" href="{{ (lp ~ 'handbuch/karte/') | url }}">Naar de thermostaatkaart →</a></p>
   </div>
 
   <div class="e3-section">
@@ -276,14 +278,14 @@
       <div class="e3-card"><div class="e3-card__icon">⏱️</div><h3>Airtime under control</h3>
         <p>The 1% rule is kept, unchanged weekdays are not sent again, and the panel shows who is holding back.</p></div>
     </div>
-    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ 'neu/' | url }}">What's new →</a></p>
+    <p style="text-align:center;margin-top:20px"><a class="md-button" href="{{ (lp ~ 'neu/') | url }}">What's new →</a></p>
   </div>
 
   <div class="e3-section">
     <h2>The thermostat card</h2>
     <p>For the dashboard: everything about a thermostat on one card – and the settings without changing pages.</p>
     <p><img src="{{ 'assets/karte/card-kompakt-en-light.png' | url }}" alt="Thermostat card, compact layout" style="max-width:100%;border-radius:14px"></p>
-    <p style="text-align:center"><a class="md-button" href="{{ 'handbuch/karte/' | url }}">To the thermostat card →</a></p>
+    <p style="text-align:center"><a class="md-button" href="{{ (lp ~ 'handbuch/karte/') | url }}">To the thermostat card →</a></p>
   </div>
 
   <div class="e3-section">
@@ -308,7 +310,7 @@
   {% endif %}
 
   <div class="e3-footer-cta">
-    <a class="e3-btn e3-btn--primary" href="{{ 'handbuch/' | url }}">{{ "Zum Handbuch" if de else ("Naar het handboek" if nl else "Read the manual") }}</a>
+    <a class="e3-btn e3-btn--primary" href="{{ (lp ~ 'handbuch/') | url }}">{{ "Zum Handbuch" if de else ("Naar het handboek" if nl else "Read the manual") }}</a>
     <p>{{ "Läuft eq3_max bei dir? Dann lass gern einen" if de else ("Draait eq3_max bij jou? Laat dan gerust een" if nl else "Is eq3_max working for you? Then feel free to leave a") }} <a href="{{ config.repo_url }}">{{ "⭐ auf GitHub" if de else ("⭐ achter op GitHub" if nl else "⭐ on GitHub") }}</a>{{ " da – so finden andere MAX!-Besitzer das Projekt leichter." if de else (" – zo vinden andere MAX!-bezitters het project makkelijker." if nl else " – it helps other MAX! owners find the project.") }}</p>
     <p>{{ "Fragen und Fehler:" if de else ("Vragen en fouten:" if nl else "Questions and bugs:") }} <a href="{{ config.repo_url }}/issues">{{ "Issues auf GitHub" if de else ("Issues op GitHub" if nl else "Issues on GitHub") }}</a></p>
   </div>

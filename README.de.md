@@ -14,12 +14,15 @@ Ersetzt Homegear mit der legacy `homematic`-Integration, FHEM (CUL_MAX) oder den
 ![Rundgang: Seite „eQ-3 MAX!“, Empfangsübersicht, Thermostatkarte, Wochenprogramm](website/assets/tour-de.gif)
 
 > [!IMPORTANT]
-> **Neu in 0.13.1: Einstellungen und Wochenprogramm werden vom Gerät gelesen.**
-> eq3_max fragt jedes Thermostat nach seinen Temperaturen, Ventil- und Boost-Werten und dem
-> Wochenprogramm, statt Werksvorgaben anzunehmen. Was im Gerät oder im Cube eingestellt war, bleibt
-> beim Umstieg erhalten. [Gerätekonfiguration](https://ma-schmitz.github.io/eq3_max/de/handbuch/konfiguration/)
+> **Neu in 0.14.0: Hauskarte, Gerätetausch und hydraulischer Abgleich light.**
+> Die Dashboard-Karte `eq3-max-overview-card` zeigt alle Räume nach Bereichen und setzt das ganze
+> Haus oder einzelne Bereiche auf Abwesend, auch ohne Admin-Rechte. Ein defektes Thermostat lässt
+> sich in einem Schritt durch ein neu angelerntes ersetzen; Name, Einstellungen, Verknüpfungen und
+> Entity-IDs bleiben. Und wer möchte, lässt eq3_max schnelle Räume drosseln, damit die langsamen
+> mehr Wasser bekommen. [Hauskarte](https://ma-schmitz.github.io/eq3_max/de/handbuch/karte/#hauskarte) ·
+> [Gerät ersetzen](https://ma-schmitz.github.io/eq3_max/de/handbuch/anlernen/#gerat-ersetzen) · [Hydraulischer Abgleich](https://ma-schmitz.github.io/eq3_max/de/handbuch/abgleich/)
 >
-> **Neu in 0.13.0: ESP32 mit CC1101 als Funkmodul.**
+> **Seit 0.13.0: ESP32 mit CC1101 als Funkmodul.**
 > Ein selbstgebautes Funkmodul mit der ESPHome-Komponente `eq3_max_radio` ersetzt Stick oder Cube
 > und hängt per WLAN am Netz. Als Hauptmodul quittiert es auch für die virtuellen Geräte – damit
 > geht der virtuelle Wandthermostat auch über WLAN.
@@ -33,7 +36,7 @@ Ersetzt Homegear mit der legacy `homematic`-Integration, FHEM (CUL_MAX) oder den
 > [Vom MAX! Cube](https://ma-schmitz.github.io/eq3_max/de/umstieg/cube/) ·
 > [MAX! Cube flashen](https://ma-schmitz.github.io/eq3_max/de/loslegen/cube-flashen/)
 
-Außerdem seit 0.12.0: Sensor **Wärmebedarf** mit fertigen [Blaupausen](https://ma-schmitz.github.io/eq3_max/de/handbuch/blaupausen/),
+Außerdem: Einstellungen und Wochenprogramm werden **vom Gerät gelesen** (0.13.1), Sensor **Wärmebedarf** mit fertigen [Blaupausen](https://ma-schmitz.github.io/eq3_max/de/handbuch/blaupausen/),
 **Empfangsübersicht** auf der Seite, alles auf **Niederländisch** –
 [alles Neue](https://ma-schmitz.github.io/eq3_max/de/neu/).
 
@@ -58,7 +61,11 @@ Handbuch und FAQ. Quelle im Ordner `website/` (Material for MkDocs, lokal:
   (manuell) dauerhaft; **Abwesend** hält eine Temperatur bis zur Endzeit, ein neuer Sollwert
   beendet es
 - Gruppen-IDs (je Thermostat oder für einen ganzen Raum)
-- Eigene Dashboard-Karte, wird mitgeliefert: [Thermostatkarte](#thermostatkarte) (Ventil, Batterie, Funk, Fenster, Einstellungen und Wochenprogramm im Pop-up)
+- Eigene Dashboard-Karten, werden mitgeliefert: [Thermostatkarte](#thermostatkarte) (Ventil, Batterie, Funk, Fenster, Einstellungen und Wochenprogramm im Pop-up),
+  [Hauskarte](https://ma-schmitz.github.io/eq3_max/de/handbuch/karte/#hauskarte) (alle Räume, Haus oder Bereiche auf Abwesend, auch ohne Admin-Rechte)
+  und [Verwaltungskarte](https://ma-schmitz.github.io/eq3_max/de/handbuch/karte/#verwaltungskarte) (die Seite „eQ-3 MAX!“ im eigenen Dashboard)
+- Defektes Gerät in einem Schritt durch ein neu angelerntes ersetzen; Name, Einstellungen, Verknüpfungen und Entity-IDs bleiben
+- [Hydraulischer Abgleich light](https://ma-schmitz.github.io/eq3_max/de/handbuch/abgleich/), zuschaltbar: aus, nur Vorschläge oder automatisch
 - Freigaben: Geräteeinstellungen und Wochenprogramme für Benutzer ohne Admin-Rechte sperrbar
 - Gerätekonfiguration (Komfort-/Eco-Temperatur, Offset, Fenster, Boost, Entkalkung, Ventil;
   Anzeige Soll/Ist am Wandthermostat), jeder Wert per Mouseover und ⓘ erklärt
@@ -68,7 +75,7 @@ Handbuch und FAQ. Quelle im Ordner `website/` (Material for MkDocs, lokal:
 - CUL per USB oder im Netzwerk (CUN, geflashter Cube, ESP32 mit CC1101), Wechsel in den Optionen
 - Mehrere Funkmodule mit einer Zentralen-Adresse (z. B. eins pro Etage); Geräte ohne
   Neuanlernen einem anderen Modul zuordnen
-- Seite „eQ-3 MAX!“ in der Seitenleiste: Überblick, Verknüpfungen und Gerätekonfiguration
+- Seite „eQ-3 MAX!“ in der Seitenleiste: Überblick, Verknüpfungen, Gerätekonfiguration, Gerätetausch und hydraulischer Abgleich
 - Deutsch, Englisch und Niederländisch: Namen, Meldungen, Dialoge und die Seite folgen der Sprache von Home Assistant
 
 ## Thermostatkarte
@@ -99,6 +106,16 @@ layout: kompakt      # kompakt | ring | kachel
 Alles Weitere im [Handbuch](https://ma-schmitz.github.io/eq3_max/de/handbuch/karte/). Wer die
 Karte bisher getrennt über HACS installiert hatte: dort entfernen und die Integration neu
 laden; an den Dashboards ändert sich nichts.
+
+Dazu kommen zwei Karten für das ganze Haus: `custom:eq3-max-overview-card` zeigt alle Räume nach
+Bereichen und setzt Haus oder Bereiche auf Abwesend (auch ohne Admin-Rechte),
+`custom:eq3-max-panel-card` holt die Seite „eQ-3 MAX!“ für Admins in ein eigenes Dashboard
+([Handbuch](https://ma-schmitz.github.io/eq3_max/de/handbuch/karte/#hauskarte)).
+
+Werden manche Räume viel schneller warm als andere, schlägt der zuschaltbare hydraulische Abgleich
+light je Raum ein „Ventil maximal“ vor oder setzt es nachts selbst. Eine bewegte Grafik auf der Seite und
+die Kachel `custom:eq3-max-balancing-card` zeigen, wie das warme Wasser im Haus verteilt wird
+([Handbuch](https://ma-schmitz.github.io/eq3_max/de/handbuch/abgleich/)).
 
 ## Verbindung (USB oder Netzwerk)
 
@@ -297,6 +314,10 @@ verknüpft, nicht nur mit den Thermostaten; fehlt das, zeigt die Seite einen Hin
   es nach dem eigenen Fühler und zeigt einen Funkfehler bis zum nächsten Telegramm. Ein langer
   Auftrag kann einen Raum bis zu etwa einer Stunde ohne Temperatur lassen. Ein Thermostat, das den
   virtuellen Raum verlässt, verliert seine Gruppen-ID.
+- **Stumme Heizkörperthermostate (ab 0.14.0).** Lässt ein Heizkörperthermostat die
+  Raumtemperatur dreimal hintereinander unbeantwortet (Batterie leer, außer Reichweite), bekommt
+  es sie nur noch nach 10, dann 20, dann alle 30 Minuten; die anderen Thermostate des Raums
+  behalten ihren Takt. Sobald es wieder etwas sendet, ist es sofort zurück.
 - **Fensterkontakt.** Ein nicht zugestellter Zustand wird alle 5 Minuten wiederholt, nach
   drei Fehlschlägen alle 15 Minuten; zwei Zustandswechsel an dasselbe Thermostat liegen
   mindestens eine Minute auseinander, und je Thermostat gehen höchstens 12 Telegramme je
@@ -348,15 +369,19 @@ HA-Design und passt sich schmalen Bildschirmen an.
   Text des Sensors `…_verknuepfungen`, „Lösen“ je Partner, „Erneut senden“ bei
   fehlgeschlagenen, „Partner hinzufügen“ mit nur den Geräten, die der Dienst `link`
   annehmen würde. Bei Fensterkontakten und Tastern der Hinweis, das Fenster einmal zu
-  öffnen und zu schließen bzw. den Taster zu drücken.
+  öffnen und zu schließen bzw. den Taster zu drücken. Ganz unten „Gerät ersetzen“ (ab 0.14.0).
 - Reiter **Konfiguration** (Heizkörper- und Wandthermostat): je Satz („Temperaturen“,
   beim Heizkörperthermostat zusätzlich „Ventil“) ein Formular auf dem Raster der
-  Integration, je Wert Quelle (Homegear / Werksvorgabe / gesetzt) und ggf. „ausstehend“ –
+  Integration, je Wert Quelle (Homegear / Werksvorgabe / gemeldet / gesetzt) und ggf. „ausstehend“ –
   nur bei Werten, die vom quittierten abweichen (gesendet wird immer der ganze Satz; dass
   er unterwegs ist, zeigt „Satz ausstehend“).
   Beliebig viele Werte ändern, dann **„Satz senden“**: Vor dem Senden listet die Seite die
   Änderungen und die angenommenen Werksvorgaben, die mitgehen; gesendet wird **ein**
   Telegramm mit dem ganzen Satz.
+- Reiter **Abgleich** neben „Geräte“ (ab 0.14.0, wenn in den Optionen eingeschaltet): bewegte
+  Grafik des Hauses nach Etagen, je Raum Kennzahlen, Vorschlag, eine Kurve der Aufheizraten, Knöpfe
+  „Übernehmen“, „Ausnehmen“ bzw. „Einbeziehen“, „Einfrieren aufheben“ und der Verlauf.
+  `?tab=abgleich&room=…` öffnet ihn direkt.
 - Die Seite aktualisiert sich selbst (Push, entprellt 250 ms); während man tippt, wartet
   die Aktualisierung, bis das Feld verlassen wird.
 
@@ -371,6 +396,14 @@ WebSocket-Befehle (alle nur für Administratoren; Fehler in der Sprache des Benu
 | `eq3_max/pair` | `entry_id` | Anlernen 60 s öffnen |
 | `eq3_max/rename_radio` | `entry_id`, `radio`, `name` | Funkmodul umbenennen (das Hauptmodul ist `""`); die Integration lädt neu |
 | `eq3_max/set_config` | `device_id`, `kind` (`temp`/`valve`), `values` | ganzer Satz in einem Telegramm; Antwort `factory_keys` = mitgesendete Werksvorgaben |
+| `eq3_max/set_poll`, `set_group`, `set_radio`, `set_time` | `device_id` und der jeweilige Wert | wie die gleichnamigen Dienste |
+| `eq3_max/set_week_profile`, `copy_week_profile` | `device_id` und Tage | Wochenprogramm schreiben bzw. kopieren |
+| `eq3_max/create_virtual`, `update_virtual`, `remove_virtual` | `entry_id` bzw. `device_id`, Quelle | virtuelle Geräte |
+| `eq3_max/replace_device` | `device_id`, `new_device_id` | defektes Gerät durch ein neu angelerntes ersetzen (ab 0.14.0) |
+| `eq3_max/balancing` | `entry_id` | Tabelle des hydraulischen Abgleichs (ab 0.14.0) |
+| `eq3_max/balancing/summary` | – | Abgleich aller Einträge für die Kachel, auch ohne Adminrechte (ab 0.14.0) |
+| `eq3_max/balancing/apply`, `balancing/unfreeze` | `entry_id`, `room` | Vorschlag übernehmen bzw. Einfrieren aufheben |
+| `eq3_max/balancing/exclude` | `entry_id`, `room`, `excluded` | Raum aus- oder wieder einschließen |
 
 ## Dienste
 

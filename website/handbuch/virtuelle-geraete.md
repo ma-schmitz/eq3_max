@@ -180,6 +180,13 @@ for two.** Spread more rooms over several radio modules ([Multiple radio modules
     **an hour**. The thermostats then regulate on their own sensor and return to the room
     sensor afterwards.
 
+**Silent radiator thermostats (from 0.14.0).** If a radiator thermostat leaves the room
+temperature unanswered three times in a row (empty battery, out of range), it gets it only
+after 10, then 20, then every 30 minutes. Each of these telegrams costs over a second of the
+36 s per hour. The room's other thermostats keep their rhythm. As soon as the device sends
+anything again, it is back at once. The log reports both; the diagnostics list the devices
+under `silent_room_mates`.
+
 ## Limits in 0.10.0
 
 - The **thermostats** you link with a virtual wall thermostat must be on a radio module

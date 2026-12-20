@@ -47,6 +47,12 @@ und die Geräte darin verschieben lassen. Die Reihenfolge wird je Benutzer in Ho
 gespeichert und gilt auf allen Geräten; Neues reiht sich dahinter ein, „Reihenfolge
 zurücksetzen“ stellt die alphabetische wieder her.
 
+**Hydraulischer Abgleich:** Ist er in den Optionen eingeschaltet, hat die Seite oben die Reiter
+„Geräte“ und „Abgleich“. Im Reiter „Abgleich“ zeigt eine bewegte Grafik das Haus nach Etagen; ein
+Klick auf einen Raum zeigt Kennzahlen, Vorschlag für „Ventil maximal“, Begründung, eine Kurve
+und die Knöpfe „Übernehmen“ und „Ausnehmen“. Alles dazu steht unter
+[Hydraulischer Abgleich](abgleich.md).
+
 ![„Anordnen“ am Handy: Pfeile an Bereichen und Geräten, Obergeschoss eingeklappt](../assets/panel-handy-de.png){ width="360" }
 
 **„On“/„Off“ statt 30,5/4,5 °C** (ab 0.9.1): Unter Einstellungen → Geräte & Dienste →
@@ -75,12 +81,14 @@ Geräte.
   **Mit allen Geräten im Bereich verknüpfen** (ab 0.8.1) verknüpft das Gerät mit allen
   passenden Geräten desselben Home-Assistant-Bereichs und listet vorher auf, was beauftragt wird. Bei Fensterkontakt und Taster steht oben der
   Hinweis, dass Änderungen erst nach dem nächsten Öffnen/Schließen bzw. Drücken rausgehen.
+  Ganz unten **Gerät ersetzen** (ab 0.14.0, nicht bei virtuellen Geräten): ein frisch angelerntes
+  Gerät desselben Typs wählen, siehe [Gerät ersetzen](anlernen.md#gerat-ersetzen).
 - **Konfiguration** (nur Thermostate): Satz **Temperaturen** (komfort, eco, maximal, minimal,
   offset, fenster_temperatur, fenster_dauer), beim Heizkörperthermostat zusätzlich **Ventil**
   (boost_dauer, boost_ventil, entkalkung_tag, entkalkung_stunde, ventil_max, ventil_offset),
   beim Wandthermostat **Ventil** nur mit boost_dauer und zusätzlich **Anzeige**
   (Soll- oder Ist-Temperatur im Display, ab 0.8.0).
-  - Je Wert die Quelle (**Homegear** / **Werksvorgabe** / **gesetzt**) und, wenn gesendet aber
+  - Je Wert die Quelle (**Homegear** / **Werksvorgabe** / **gemeldet** / **gesetzt**) und, wenn gesendet aber
     nicht quittiert, „ausstehend: <Wert>“ neben dem quittierten. Das steht nur bei Werten, die
     sich vom quittierten unterscheiden; dass der ganze Satz unterwegs ist, zeigt „Satz
     ausstehend“ (die Entitäten führen dagegen jeden Wert des Satzes unter `ausstehend`).
@@ -98,8 +106,7 @@ Geräte.
 - Die Seite aktualisiert sich von selbst. Während man in ein Feld tippt, wartet die
   Aktualisierung, bis man es verlässt.
 - **Wochenprogramm** (nur Thermostate, ab 0.6.0): oben die zuletzt quittierten Tage („nicht
-  geschrieben“, solange die Integration den Tag nie geschrieben hat; die Geräte melden ihr
-  Programm nicht), „In den Editor“ übernimmt einen Tag. Darunter der Editor: Tage ankreuzen
+  geschrieben“, solange der Tag unbekannt ist; fehlende Tage liest eq3_max ab 0.13.1 vom Gerät), „In den Editor“ übernimmt einen Tag. Darunter der Editor: Tage ankreuzen
   (oder „alle“), Punkte mit Temperatur und Bis-Uhrzeit (der letzte gilt bis 24:00, bis zu 13),
   **„Schreiben“** wartet auf die Quittungen des Geräts. Geschrieben wird im Hintergrund: Die
   Seite darf zwischendurch geschlossen werden, beim nächsten Öffnen steht oben, welche Tage noch
@@ -114,4 +121,6 @@ Die Seite folgt der Sprache des Benutzers in Home Assistant (Deutsch oder Englis
 Mit mehreren Funkmodulen steht neben „Anlernen“ die Auswahl des Moduls
 (siehe [Geräte anlernen](anlernen.md)).
 
-Nicht auf der Seite: Werksreset ([Aktionen](aktionen.md#eq3_maxfactory_reset)), Namen und Bereiche (wie gewohnt in HA).
+Nicht auf der Seite: Werksreset ([Aktionen](aktionen.md#eq3_maxfactory_reset)) und Namen (wie gewohnt in HA).
+
+Die ganze Seite lässt sich auch in ein eigenes Dashboard holen: [Verwaltungskarte](karte.md#verwaltungskarte).

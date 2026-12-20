@@ -148,14 +148,18 @@
           "away_hours": "Urlaubsdauer (Stunden)",
           "allow_user_config": "Benutzer ohne Admin-Rechte dürfen Geräteeinstellungen ändern",
           "allow_user_week_profile": "Benutzer ohne Admin-Rechte dürfen Wochenprogramme ändern",
-          "show_on_off": "Sollwerte 4,5 und 30,5 °C als „Off“ und „On“ anzeigen"
+          "show_on_off": "Sollwerte 4,5 und 30,5 °C als „Off“ und „On“ anzeigen",
+          "balancing": "Hydraulischer Abgleich light",
+          "outdoor_sensor": "Außentemperatur (optional)"
         },
         "data_description": {
           "away_temperature": "Solltemperatur des Presets Abwesend.",
           "away_hours": "Das Preset Abwesend endet nach so vielen Stunden, aufgerundet auf die nächste halbe Stunde.",
           "allow_user_config": "Komfort/Eco, Offset, Fenster, Boost, Ventil und Anzeige, z. B. über die Thermostatkarte. Temperatur und Modus bleiben für alle frei; Admins und Automationen dürfen immer.",
           "allow_user_week_profile": "Wochenprogramme schreiben (Dienst set_week_profile/copy_week_profile, Thermostatkarte).",
-          "show_on_off": "Seite „eQ-3 MAX!“: wie auf dem Display der Geräte. Die Thermostat-Entitäten melden weiter die Temperatur."
+          "show_on_off": "Seite „eQ-3 MAX!“: wie auf dem Display der Geräte. Die Thermostat-Entitäten melden weiter die Temperatur.",
+          "balancing": "Vergleicht, wie schnell die Räume warm werden, und schlägt je Raum ein „Ventil maximal“ vor. „Automatisch“ schreibt höchstens einen Raum pro Nacht, einen Schritt je Raum und Woche.",
+          "outdoor_sensor": "Aufheizvorgänge bei 15 °C oder mehr draußen zählen nicht."
         }
       },
       "radios": {
@@ -634,6 +638,21 @@
     "reset_running": {
       "message": "Ein Werksreset läuft bereits"
     },
+    "replace_same": {
+      "message": "Ein Gerät kann sich nicht selbst ersetzen"
+    },
+    "replace_virtual": {
+      "message": "Virtuelle Geräte werden nicht ersetzt"
+    },
+    "replace_type": {
+      "message": "Nur ein Gerät desselben Typs kann ein anderes ersetzen"
+    },
+    "replace_not_free": {
+      "message": "Das neue Gerät hat schon Verknüpfungen oder eine Gruppe – ein frisch angelerntes wählen"
+    },
+    "replace_running": {
+      "message": "Für dieses Gerät läuft bereits ein Tausch"
+    },
     "link_self": {
       "message": "Ein Gerät kann nicht mit sich selbst verknüpft werden"
     },
@@ -825,6 +844,15 @@
     },
     "import_path_not_allowed": {
       "message": "Die Datei {path} liegt außerhalb des Konfigurationsordners und der unter allowlist_external_dirs freigegebenen Ordner"
+    },
+    "balancing_blocked": {
+      "message": "Der Raum darf gerade nicht geändert werden ({reason})"
+    },
+    "balancing_no_step": {
+      "message": "Für diesen Raum gibt es keinen Vorschlag"
+    },
+    "balancing_unread": {
+      "message": "Die Ventil-Einstellungen von {devices} sind noch nicht gelesen und würden überschrieben. Bitte erneut versuchen, sobald sie gelesen sind."
     }
   },
   "selector": {
@@ -838,6 +866,13 @@
         "donnerstag": "Donnerstag",
         "freitag": "Freitag",
         "alle": "alle Tage"
+      }
+    },
+    "balancing": {
+      "options": {
+        "off": "Aus",
+        "suggest": "Nur Vorschläge",
+        "auto": "Automatisch"
       }
     }
   }

@@ -3665,3 +3665,35 @@ async def test_removal_refused_at_once_stays_rejected(hub):
     ack(cul, HT, sent(cul)[0], ok=False)
     await until(lambda: (h.devices[HT].link_op(WT_S) or {}).get("state") == "fehlgeschlagen (abgelehnt)")
     assert h.devices[HT].links == [WT_S]
+
+
+async def test_new_device_gets_paired_at(hub):
+    h, cul, rec = hub
+    h.open_pairing(60)
+    cul.feed(line(0, 0x04, MsgType.PAIR_PING, 0x123ABC, 0, 0, "100100" + b"ABC1234567".hex()))
+    await until(lambda: len(rec.added) == 1, timeout=1.0)
+    assert h.devices[0x123ABC].paired_at == 1_700_000_000.0                    # Hub-Uhr der Testumgebung
+
+
+async def test_dropped_device_leaves_a_removal_at_each_partner_that_survives_a_restart(hub):
+    from custom_components.eq3_max.protocol.devices import LINK_REMOVE  # noqa: PLC0415
+
+    h, cul, _ = hub
+    ht, wt, fk = h.devices[HT], h.devices[WT], h.devices[FK]
+    ht.links, wt.links, fk.links = [wt.serial, fk.serial], [ht.serial], [ht.serial]
+    changed = h._drop_device(ht)
+    assert HT not in h.devices
+    assert {d.address for d in changed} == {WT, FK}
+    assert ht.serial not in wt.links and ht.serial not in fk.links
+    for partner in (wt, fk):
+        assert partner.link_op(ht.serial)["op"] == LINK_REMOVE
+    h._forget_unknown_partners()                                               # wie beim nächsten Start
+    for partner in (wt, fk):
+        assert partner.link_op(ht.serial)["op"] == LINK_REMOVE
+
+
+async def test_airtime_of_returns_the_device_module(hub):
+    h, _cul, _rec = hub
+    h.set_temperature(HT, 21.0, Mode.MANUAL)
+    assert h.airtime_of(HT) == h.airtime_last_hour
+    assert h.airtime_of(0x999999) == h.airtime_last_hour      # unknown: main module

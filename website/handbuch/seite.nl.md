@@ -44,6 +44,12 @@ rechtsboven de ruimtes toont pijlknoppen die ruimtes en de apparaten daarin verp
 volgorde wordt per gebruiker in Home Assistant opgeslagen en geldt op elk apparaat; nieuwe items
 sluiten achteraan aan, en ‘Volgorde herstellen’ brengt de alfabetische terug.
 
+**Hydraulisch inregelen:** is het in de opties ingeschakeld, dan heeft de pagina bovenaan de
+tabbladen „Apparaten” en „Inregelen”. In het tabblad „Inregelen” toont een bewegende grafiek het
+huis per verdieping; een klik op een ruimte toont kengetallen, een voorstel voor „klep maximaal”,
+de reden, een grafiek en de knoppen „Overnemen” en „Uitsluiten”. Alles daarover staat onder
+[Hydraulisch inregelen](abgleich.md).
+
 ![‘Ordenen’ op een telefoon: pijlen bij ruimtes en apparaten, bovenverdieping ingeklapt](../assets/panel-handy-en.png){ width="360" }
 
 **‘Aan’/‘Uit’ in plaats van 30,5/4,5 °C** (vanaf 0.9.1): onder Instellingen → Apparaten & diensten →
@@ -72,12 +78,14 @@ keuzelijst (vanaf 0.8.2) – stel haar daar direct in, bijv. voor nieuw ingeleer
   apparaten in dezelfde Home Assistant-ruimte en toont vooraf wat er wordt aangevraagd.
   Bij raamcontacten en schakelaars meldt een opmerking bovenaan dat wijzigingen pas
   uitgaan na het volgende openen/sluiten of indrukken.
+  Helemaal onderaan **Apparaat vervangen** (vanaf 0.14.0, niet bij virtuele apparaten): kies een
+  vers ingeleerd apparaat van hetzelfde type, zie [Apparaat vervangen](anlernen.md#apparaat-vervangen).
 - **Configuratie** (alleen thermostaten): **Temperaturen** instellen (komfort, eco, maximal, minimal,
   offset, fenster_temperatur, fenster_dauer), bij radiatorthermostaten daarnaast **Klep**
   (boost_dauer, boost_ventil, entkalkung_tag, entkalkung_stunde, ventil_max, ventil_offset);
   bij wandthermostaten **Klep** alleen met boost_dauer, plus **Display** (doel- of huidige
   temperatuur op het display, vanaf 0.8.0).
-  - Per waarde de herkomst (**Homegear** / **Fabrieksinstelling** / **ingesteld**) en, als ze
+  - Per waarde de herkomst (**Homegear** / **Fabrieksinstelling** / **gemeld** / **ingesteld**) en, als ze
     verzonden maar niet bevestigd is, ‘in behandeling: &lt;waarde&gt;’ naast de bevestigde. Dat verschijnt
     alleen bij waarden die afwijken van de bevestigde; dat de hele set onderweg is, toont
     ‘Set in behandeling’ (de entiteiten daarentegen noemen elke waarde van de set onder `ausstehend`).
@@ -95,8 +103,8 @@ keuzelijst (vanaf 0.8.2) – stel haar daar direct in, bijv. voor nieuw ingeleer
 - De pagina ververst zichzelf. Terwijl je in een veld typt, wacht het verversen tot je het
   verlaat.
 - **Weekprogramma** (alleen thermostaten, vanaf 0.6.0): bovenaan de laatst bevestigde dagen
-  (‘niet geschreven’ zolang de integratie die dag nooit heeft geschreven; de apparaten melden hun
-  programma niet), ‘Naar de editor’ neemt een dag over. Daaronder de editor: dagen aanvinken
+  (‘niet geschreven’ zolang de dag onbekend is; ontbrekende dagen leest eq3_max vanaf 0.13.1 van
+  het apparaat), ‘Naar de editor’ neemt een dag over. Daaronder de editor: dagen aanvinken
   (of ‘alle’), punten met temperatuur en eindtijd (het laatste geldt tot 24:00, tot 13),
   **‘Schrijven’** wacht op de bevestigingen van het apparaat. Het schrijven gebeurt op de
   achtergrond: de pagina mag tussendoor gesloten worden; wordt ze weer geopend, dan toont het
@@ -112,4 +120,6 @@ De pagina volgt de taal van de gebruiker in Home Assistant (Duits of Engels vana
 Bij meerdere radiomodules staat de modulekeuze naast ‘Inleren’
 (zie [Apparaten inleren](anlernen.md)).
 
-Niet op de pagina: fabrieksreset ([Acties](aktionen.md#eq3_maxfactory_reset)), namen en ruimtes (zoals gebruikelijk in HA).
+Niet op de pagina: fabrieksreset ([Acties](aktionen.md#eq3_maxfactory_reset)) en namen (zoals gebruikelijk in HA).
+
+De hele pagina kan ook in een eigen dashboard: [beheerkaart](karte.md#beheerkaart).

@@ -396,7 +396,9 @@ controleer het apparaat (display ‘rES’ of klaar om in te leren).
 
 !!! danger "Bewust gebruiken"
     Een fabrieksreset kan niet ongedaan worden gemaakt. Om een apparaat alleen uit Home
-    Assistant te verwijderen, zonder radio-opdracht: apparaatpagina → ‘Apparaat verwijderen’.
+    Assistant te verwijderen, zonder radio-opdracht: apparaatpagina → ‘Apparaat verwijderen’. Een
+    defect apparaat door een nieuw vervangen: beter [Apparaat vervangen](anlernen.md#apparaat-vervangen) –
+    entiteiten en verloop blijven.
 
 ## Instellingsentiteiten
 
@@ -488,6 +490,7 @@ Wat als trigger of voorwaarde werkt:
 |---|---|
 | `ausstehend`, `ausstehend_modus` | doeltemperatuur en modus verzonden, maar nog niet bevestigd |
 | `bis` | eindtijd van afwezig |
+| `abwesend_temperatur` | afwezigheidstemperatuur uit de opties (standaard van de huiskaart) |
 | `valve` | klepopening (alleen radiator) |
 | `id` | serienummer |
 | `fenster` | gekoppelde raamcontacten van het apparaat en zijn kamer (entiteit-ID's) |

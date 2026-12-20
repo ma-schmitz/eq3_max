@@ -12,7 +12,7 @@ Op de apparaatpagina van elke thermostaat onder **Configuratie**:
 | `select.…_boost_dauer` | Boostduur | ✓ | ✓ (vanaf 0.7.0) |
 | `number.…_boost_ventil` | Klepopening tijdens boost | ✓ | – |
 | `select.…_entkalkung_tag`, `number.…_entkalkung_stunde` | Wekelijkse ontkalking van de klep | ✓ | – |
-| `number.…_ventil_max` / `_ventil_offset` | Maximale opening, klepcorrectie (%) | ✓ | – |
+| `number.…_ventil_max` / `_ventil_offset` | Maximale opening, klepcorrectie (%); het maximum kan ook [hydraulisch inregelen](abgleich.md) zetten | ✓ | – |
 | `select.…_anzeige` | Display toont doel- of huidige temperatuur | – | ✓ (vanaf 0.8.0) |
 | `select.…_ist_abfragen` | Huidige temperatuur opvragen (uit, 15 min … 4 uur) | ✓ (vanaf 0.8.0) | – |
 

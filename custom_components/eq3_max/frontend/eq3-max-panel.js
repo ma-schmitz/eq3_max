@@ -405,10 +405,80 @@ const EN = {
   "Noch keine Empfangswerte.": "No reception values yet.",
   "Schwach heißt: unter −85 dBm am besten Modul. Abhilfe: das Funkmodul höher und mittiger aufstellen, weg von Metall, oder ein zweites Funkmodul in die Nähe der schwachen Geräte.": "Weak means: below −85 dBm at the best module. Remedy: place the radio module higher and more central, away from metal, or put a second radio module near the weak devices.",
   "„besser über …“: Ein anderes Modul hört das Gerät mindestens 6 dB besser als das zugeordnete. Im Gerät unter „Funkmodul“ umstellen; das sendet nichts und braucht kein Neuanlernen.": "“better via …”: another module hears the device at least 6 dB better than the assigned one. Switch it in the device under “Radio module”; this sends nothing and needs no new pairing.",
+  "Ersetzt es ein altes Gerät? Dann beim alten Gerät „Gerät ersetzen“ wählen.": "Does it replace an old device? Then choose “Replace device” at the old one.",
+  "Neues Gerät auswählen": "Choose the new device",
+  "Neues Gerät auswählen …": "Choose the new device …",
+  "kein passendes neues Gerät": "no suitable new device",
+  "{old} durch {new} ersetzt – die Integration lädt neu.": "{old} replaced by {new} – the integration reloads.",
+  "{old} hat den Werksreset nicht bestätigt; ist es noch angelernt, von Hand zurücksetzen.": "{old} did not acknowledge the factory reset; if it is still paired, reset it by hand.",
+  "Gerät ersetzen": "Replace device",
+  "Ersetzen …": "Replace …",
+  "Ersetzen": "Replace",
+  "Für ein defektes oder ausgetauschtes Gerät: Das neue übernimmt alles, Entitäten und Verlauf bleiben.": "For a broken or swapped device: the new one takes over everything, entities and history stay.",
+  "Zuerst das neue Gerät desselben Typs anlernen, dann hier ersetzen.": "First pair the new device of the same type, then replace it here.",
+  "{old} wird durch {new} ersetzt. {new} übernimmt Name, Bereich, Verknüpfungen, Einstellungen und Wochenprogramm; {old} wird gelöscht.": "{old} is replaced by {new}. {new} takes over name, area, links, settings and week program; {old} is deleted.",
+  "{label} · neu": "{label} · new",
+  "Achtung: {new} wurde nicht in den letzten sieben Tagen angelernt. Seine eigenen Entitäten und sein Verlauf werden gelöscht.": "Note: {new} was not paired within the last seven days. Its own entities and history will be deleted.",
+  "Vom ersetzten Gerät übernommen, noch nicht geschrieben: {days}.": "Taken over from the replaced device, not written yet: {days}.",
+  " Die Integration versucht es bei der nächsten Meldung des Geräts erneut.": " The integration tries again with the device's next report.",
+  "Erreicht die Solltemperatur oft nicht – mehr Durchfluss.": "Often does not reach its target – more flow.",
+  "Heizt deutlich langsamer auf als die anderen Räume – mehr Durchfluss.": "Heats up clearly slower than the other rooms – more flow.",
+  "Ventil steht dauerhaft weiter offen als in den anderen Räumen – mehr Durchfluss.": "The valve stays open wider than in the other rooms – more flow.",
+  "Heizt deutlich schneller auf als die anderen Räume – weniger Durchfluss.": "Heats up clearly faster than the other rooms – less flow.",
+  "Entlastet einen Raum, der schon ganz offen steht – weniger Durchfluss.": "Relieves a room that is already fully open – less flow.",
+  "Ventil steht dauerhaft weit weniger offen als in den anderen Räumen – weniger Durchfluss.": "The valve stays open far less than in the other rooms – less flow.",
+  "Steht schon bei 100 % und bekommt trotzdem zu wenig: Vorlauftemperatur oder Pumpe prüfen.": "Already at 100 % and still short of heat: check the flow temperature or the pump.",
+  "Ventil kaum offen: der Heizkörper ist für den Raum reichlich.": "Valve hardly open: the radiator is generous for the room.",
+  "Lernt noch – {events} Ereignisse, {days} Tage.": "Still learning – {events} heat-ups, {days} days.",
+  "Ventil-Einstellungen noch nicht gelesen – sie werden gerade abgefragt.": "Valve settings not read yet – they are being requested.",
+  "Vom Abgleich ausgenommen.": "Excluded from balancing.",
+  "Eingefroren: die letzten Schritte gingen hin und her.": "Frozen: the last steps went back and forth.",
+  "Von Hand geändert – die Automatik wartet 28 Tage.": "Changed by hand – the automatic mode waits 28 days.",
+  "Letzter Schritt vor weniger als einer Woche.": "Last step less than a week ago.",
+  "Passt – kein Schritt nötig.": "Fine – no step needed.",
+  "Hydraulischer Abgleich": "Hydraulic balancing",
+  "Geräte": "Devices",
+  "Abgleich": "Balancing",
+  "Hausmittel": "House median",
+  "Aufheizrate je Heizvorgang": "Heat-up rate per heating cycle",
+  "Noch keine Räume mit Thermostat.": "No rooms with a thermostat yet.",
+  "Automatisch – ein Raum pro Nacht": "Automatic – one room per night",
+  "Nur Vorschläge": "Suggestions only",
+  "nur Ventil": "valve only",
+  "Aufheizen": "Heat-up",
+  "Dauerventil": "Steady valve",
+  "Ventil max.": "Valve max.",
+  "Übernehmen": "Apply",
+  "Ausnehmen": "Exclude",
+  "Einbeziehen": "Include",
+  "Einfrieren aufheben": "Unfreeze",
+  "Verlauf": "History",
+  "„Ventil maximal“ in {room} von {old} auf {new} % setzen?": "Set “valve maximum” in {room} from {old} to {new} %?",
+  "„Ventil maximal“ in {room} auf {new} % gesetzt.": "“Valve maximum” in {room} set to {new} %.",
+  "von Hand": "by hand",
+  "automatisch": "automatic",
+  "{k} K/h · {min} min": "{k} K/h · {min} min",
+  "Mit einem Wandthermostat zählt, wie schnell der Raum warm wird; ohne nur, wie weit das Ventil im Mittel offen steht. Ein Schritt ist 10 %, höchstens einer pro Raum und Woche.": "With a wall thermostat it counts how fast the room warms up; without, only how far the valve is open on average. One step is 10 %, at most one per room and week.",
 };
 
 // Niederländisch (nl): gleiche deutsche Schlüssel; was fehlt, kommt aus EN.
 const NL = {
+  "{label} · neu": "{label} · nieuw",
+  "Achtung: {new} wurde nicht in den letzten sieben Tagen angelernt. Seine eigenen Entitäten und sein Verlauf werden gelöscht.": "Let op: {new} is niet in de afgelopen zeven dagen ingeleerd. Zijn eigen entiteiten en geschiedenis worden verwijderd.",
+  "Vom ersetzten Gerät übernommen, noch nicht geschrieben: {days}.": "Overgenomen van het vervangen apparaat, nog niet geschreven: {days}.",
+  " Die Integration versucht es bei der nächsten Meldung des Geräts erneut.": " De integratie probeert het opnieuw bij de volgende melding van het apparaat.",
+  "Ersetzt es ein altes Gerät? Dann beim alten Gerät „Gerät ersetzen“ wählen.": "Vervangt het een oud apparaat? Kies dan bij het oude apparaat „Apparaat vervangen”.",
+  "Neues Gerät auswählen": "Nieuw apparaat kiezen",
+  "Neues Gerät auswählen …": "Nieuw apparaat kiezen …",
+  "kein passendes neues Gerät": "geen passend nieuw apparaat",
+  "{old} durch {new} ersetzt – die Integration lädt neu.": "{old} vervangen door {new} – de integratie laadt opnieuw.",
+  "{old} hat den Werksreset nicht bestätigt; ist es noch angelernt, von Hand zurücksetzen.": "{old} heeft de fabrieksreset niet bevestigd; is het nog ingeleerd, zet het dan met de hand terug.",
+  "Gerät ersetzen": "Apparaat vervangen",
+  "Ersetzen …": "Vervangen …",
+  "Ersetzen": "Vervangen",
+  "Für ein defektes oder ausgetauschtes Gerät: Das neue übernimmt alles, Entitäten und Verlauf bleiben.": "Voor een defect of uitgewisseld apparaat: het nieuwe neemt alles over, entiteiten en geschiedenis blijven.",
+  "Zuerst das neue Gerät desselben Typs anlernen, dann hier ersetzen.": "Leer eerst het nieuwe apparaat van hetzelfde type in en vervang het dan hier.",
+  "{old} wird durch {new} ersetzt. {new} übernimmt Name, Bereich, Verknüpfungen, Einstellungen und Wochenprogramm; {old} wird gelöscht.": "{old} wordt vervangen door {new}. {new} neemt naam, ruimte, koppelingen, instellingen en weekprogramma over; {old} wordt verwijderd.",
   "Automatik": "Auto",
   "Manuell": "Handmatig",
   "Temporär": "Tijdelijk",
@@ -743,6 +813,44 @@ const NL = {
   "Noch keine Empfangswerte.": "Nog geen ontvangstwaarden.",
   "Schwach heißt: unter −85 dBm am besten Modul. Abhilfe: das Funkmodul höher und mittiger aufstellen, weg von Metall, oder ein zweites Funkmodul in die Nähe der schwachen Geräte.": "Zwak betekent: onder −85 dBm bij de beste module. Oplossing: de radiomodule hoger en centraler plaatsen, weg van metaal, of een tweede radiomodule bij de zwakke apparaten zetten.",
   "„besser über …“: Ein anderes Modul hört das Gerät mindestens 6 dB besser als das zugeordnete. Im Gerät unter „Funkmodul“ umstellen; das sendet nichts und braucht kein Neuanlernen.": "‘beter via …’: een andere module hoort het apparaat minstens 6 dB beter dan de toegewezen module. Wijzig dit bij het apparaat onder ‘Radiomodule’; er wordt niets verzonden en opnieuw inleren is niet nodig.",
+  "Erreicht die Solltemperatur oft nicht – mehr Durchfluss.": "Haalt de doeltemperatuur vaak niet – meer doorstroming.",
+  "Heizt deutlich langsamer auf als die anderen Räume – mehr Durchfluss.": "Warmt duidelijk langzamer op dan de andere ruimtes – meer doorstroming.",
+  "Ventil steht dauerhaft weiter offen als in den anderen Räumen – mehr Durchfluss.": "De klep staat blijvend verder open dan in de andere ruimtes – meer doorstroming.",
+  "Heizt deutlich schneller auf als die anderen Räume – weniger Durchfluss.": "Warmt duidelijk sneller op dan de andere ruimtes – minder doorstroming.",
+  "Entlastet einen Raum, der schon ganz offen steht – weniger Durchfluss.": "Ontlast een ruimte die al volledig open staat – minder doorstroming.",
+  "Ventil steht dauerhaft weit weniger offen als in den anderen Räumen – weniger Durchfluss.": "De klep staat blijvend veel minder open dan in de andere ruimtes – minder doorstroming.",
+  "Steht schon bei 100 % und bekommt trotzdem zu wenig: Vorlauftemperatur oder Pumpe prüfen.": "Staat al op 100 % en krijgt toch te weinig: aanvoertemperatuur of pomp controleren.",
+  "Ventil kaum offen: der Heizkörper ist für den Raum reichlich.": "Klep nauwelijks open: de radiator is ruim voor de ruimte.",
+  "Lernt noch – {events} Ereignisse, {days} Tage.": "Leert nog – {events} opwarmingen, {days} dagen.",
+  "Ventil-Einstellungen noch nicht gelesen – sie werden gerade abgefragt.": "Klepinstellingen nog niet gelezen – ze worden opgevraagd.",
+  "Vom Abgleich ausgenommen.": "Uitgesloten van inregelen.",
+  "Eingefroren: die letzten Schritte gingen hin und her.": "Bevroren: de laatste stappen gingen heen en weer.",
+  "Von Hand geändert – die Automatik wartet 28 Tage.": "Met de hand gewijzigd – de automatische stand wacht 28 dagen.",
+  "Letzter Schritt vor weniger als einer Woche.": "Laatste stap minder dan een week geleden.",
+  "Passt – kein Schritt nötig.": "Prima – geen stap nodig.",
+  "Hydraulischer Abgleich": "Hydraulisch inregelen",
+  "Geräte": "Apparaten",
+  "Abgleich": "Inregelen",
+  "Hausmittel": "Huisgemiddelde",
+  "Aufheizrate je Heizvorgang": "Opwarmsnelheid per verwarmingsbeurt",
+  "Noch keine Räume mit Thermostat.": "Nog geen ruimtes met thermostaat.",
+  "Automatisch – ein Raum pro Nacht": "Automatisch – één ruimte per nacht",
+  "Nur Vorschläge": "Alleen voorstellen",
+  "nur Ventil": "alleen klep",
+  "Aufheizen": "Opwarmen",
+  "Dauerventil": "Gemiddelde klep",
+  "Ventil max.": "Klep max.",
+  "Übernehmen": "Overnemen",
+  "Ausnehmen": "Uitsluiten",
+  "Einbeziehen": "Meenemen",
+  "Einfrieren aufheben": "Bevriezing opheffen",
+  "Verlauf": "Verloop",
+  "„Ventil maximal“ in {room} von {old} auf {new} % setzen?": "„Klep maximaal” in {room} van {old} naar {new} % zetten?",
+  "„Ventil maximal“ in {room} auf {new} % gesetzt.": "„Klep maximaal” in {room} op {new} % gezet.",
+  "von Hand": "met de hand",
+  "automatisch": "automatisch",
+  "{k} K/h · {min} min": "{k} K/u · {min} min",
+  "Mit einem Wandthermostat zählt, wie schnell der Raum warm wird; ohne nur, wie weit das Ventil im Mittel offen steht. Ein Schritt ist 10 %, höchstens einer pro Raum und Woche.": "Met een wandthermostaat telt hoe snel de ruimte opwarmt; zonder alleen hoe ver de klep gemiddeld open staat. Eén stap is 10 %, hoogstens één per ruimte en week.",
 };
 
 /** Text in der Sprache des Benutzers; {name}-Platzhalter aus params. */
@@ -810,6 +918,73 @@ function iconSignature(hass, data) {
 
 /** Items in the user's order: those named in `order` first, in that order; the rest
  * behind them as they came (the default order). Unknown keys in `order` are ignored. */
+/** Devices that can take `dev`'s place (#29), as the server names them: by name, with
+ * the serial (a freshly paired device is often still called by it). */
+// --- Abgleich (#30) ---------------------------------------------------------
+const BALANCING_REASONS = {
+  not_reached: "Erreicht die Solltemperatur oft nicht – mehr Durchfluss.",
+  slow: "Heizt deutlich langsamer auf als die anderen Räume – mehr Durchfluss.",
+  steady_high: "Ventil steht dauerhaft weiter offen als in den anderen Räumen – mehr Durchfluss.",
+  fast: "Heizt deutlich schneller auf als die anderen Räume – weniger Durchfluss.",
+  relieve: "Entlastet einen Raum, der schon ganz offen steht – weniger Durchfluss.",
+  steady_low: "Ventil steht dauerhaft weit weniger offen als in den anderen Räumen – weniger Durchfluss.",
+};
+const BALANCING_HINTS = {
+  check_supply: "Steht schon bei 100 % und bekommt trotzdem zu wenig: Vorlauftemperatur oder Pumpe prüfen.",
+  oversupplied: "Ventil kaum offen: der Heizkörper ist für den Raum reichlich.",
+  learning: "Lernt noch – {events} Ereignisse, {days} Tage.",
+  unread: "Ventil-Einstellungen noch nicht gelesen – sie werden gerade abgefragt.",
+};
+const BALANCING_BLOCKS = {
+  excluded: "Vom Abgleich ausgenommen.",
+  frozen: "Eingefroren: die letzten Schritte gingen hin und her.",
+  manual: "Von Hand geändert – die Automatik wartet 28 Tage.",
+  week: "Letzter Schritt vor weniger als einer Woche.",
+};
+
+/** Ein Satz je Grund, Hinweis und Sperre einer Zeile von eq3_max/balancing, in `lang`. */
+/** Reiter der Seite: „Geräte | Abgleich“ nur, wenn ein Eintrag den Abgleich eingeschaltet hat. */
+export function panelTabs(balancing) {
+  const on = Object.values(balancing || {}).some((data) => data && data.mode && data.mode !== "off");
+  return on ? ["devices", "balancing"] : [];
+}
+
+/** Reiter und Raum aus der Adresse (?tab=abgleich&room=…), so verlinkt die Kachel hierher. */
+export function panelView(search) {
+  const qs = new URLSearchParams(search || "");
+  return qs.get("tab") === "abgleich" ? { view: "balancing", room: qs.get("room") || null } : { view: "devices", room: null };
+}
+
+/** URL des Grafikmoduls neben dieser Datei, mit demselben Cache-Buster. */
+function balancingModuleUrl(importerUrl) {
+  const url = new URL(importerUrl);
+  url.pathname = url.pathname.replace(/[^/]*$/, "eq3-max-balancing.js");
+  return url.toString();
+}
+
+export function balancingReason(row, lang) {
+  const before = LANG;
+  if (lang) LANG = lang;
+  try {
+    const parts = [];
+    if (row.reason && BALANCING_REASONS[row.reason]) parts.push(t(BALANCING_REASONS[row.reason]));
+    if (row.hint && BALANCING_HINTS[row.hint]) parts.push(t(BALANCING_HINTS[row.hint], { events: row.events || 0, days: row.days || 0 }));
+    if (row.blocked && BALANCING_BLOCKS[row.blocked]) parts.push(t(BALANCING_BLOCKS[row.blocked]));
+    return parts.length ? parts.join(" ") : t("Passt – kein Schritt nötig.");
+  } finally {
+    LANG = before;
+  }
+}
+
+export function replaceOptions(entry, dev) {
+  const wanted = new Set(dev.replace_candidates || []);
+  // replace_hint: paired within the last week and still free, i.e. really new.
+  return entry.devices
+    .filter((d) => wanted.has(d.serial))
+    .map((d) => ({ serial: d.serial, name: d.name, label: `${d.name} · ${d.serial}`, fresh: !!d.replace_hint }))
+    .sort((a, b) => (b.fresh - a.fresh) || a.name.localeCompare(b.name));
+}
+
 export function applyOrder(items, keyOf, order) {
   if (!order || !order.length) return items;
   const rank = new Map(order.map((key, index) => [key, index]));
@@ -933,6 +1108,7 @@ const STYLE = `
     --e3-open: var(--warning-color, #ff9800);
     --e3-shadow: var(--ha-card-box-shadow, 0 1px 2px rgba(0, 0, 0, .08), 0 2px 8px rgba(0, 0, 0, .05));
   }
+  :host([embedded]) { min-height: 0; }
   * { box-sizing: border-box; }
   ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
   .toolbar {
@@ -1026,6 +1202,43 @@ const STYLE = `
   button.action.primary:hover:not(:disabled) { box-shadow: 0 2px 8px color-mix(in srgb, var(--e3-accent) 40%, transparent); background: var(--e3-accent); }
   button.action.danger { border-color: var(--e3-error); color: var(--e3-error); }
   button.action:disabled { opacity: 0.45; cursor: default; }
+
+  /* --- Abgleich (#30) --- */
+  .views {
+    display: flex; gap: 4px; padding: 4px; border-radius: 12px; max-width: 360px;
+    background: color-mix(in srgb, var(--e3-divider) 45%, transparent);
+  }
+  .views button {
+    flex: 1; background: none; border: 0; padding: 8px 10px; min-height: 40px; cursor: pointer; border-radius: 9px;
+    color: var(--e3-muted); font: inherit; font-size: 14px; font-weight: 500;
+  }
+  .views button.active { background: var(--e3-card); color: var(--primary-text-color); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .balhelp { margin: 0 2px 10px; font-size: 13px; color: var(--e3-muted); }
+  .balgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .balgrid.narrow { grid-template-columns: minmax(0, 1fr); }
+  .balpic, .baldetail { background: var(--e3-card); border-radius: 12px; padding: 12px; box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0, 0, 0, .1)); }
+  .baldetail.off { opacity: 0.7; }
+  .balhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .balname { font-size: 18px; font-weight: 600; margin: 0; }
+  .balmembers { font-size: 12px; color: var(--e3-muted); margin-top: 2px; }
+  .balmetrics { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; }
+  .balreason { margin-top: 6px; font-size: 13px; color: var(--e3-muted); }
+  .balchartwrap { margin-top: 10px; }
+  svg.balchart { width: 100%; height: auto; display: block; }
+  svg.balchart .axis { stroke: var(--e3-divider); }
+  svg.balchart .rise { fill: none; stroke: #e8743b; stroke-width: 2.5; stroke-linejoin: round; }
+  svg.balchart .dot { fill: #e8743b; }
+  svg.balchart .lim { fill: none; stroke: var(--primary-color, #1d5fd1); stroke-width: 2; }
+  svg.balchart .med { stroke: var(--e3-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .ballegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--e3-muted); margin-top: 4px; }
+  .ballegend .k::before { content: ""; display: inline-block; width: 14px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+  .ballegend .k.rise::before { border-color: #e8743b; }
+  .ballegend .k.lim::before { border-color: var(--primary-color, #1d5fd1); }
+  .ballegend .k.med::before { border-top-style: dashed; border-width: 1.5px; }
+  .balbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .balbtns:empty { display: none; }
+  .balsub { margin-top: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--e3-muted); }
+  ul.balhist { margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--e3-muted); }
 
   /* --- Bereiche und Karten --- */
   h2.area {
@@ -1490,6 +1703,13 @@ class Eq3MaxPanel extends HTMLElement {
     this._pairRadio = {}; // entry_id -> Funkmodul fürs Anlernen ("*" = alle)
     this._queueOpen = new Set(); // entry_ids, deren Warteschlange aufgeklappt ist
     this._rfOpen = new Set(); // entry_ids, deren Empfangsübersicht aufgeklappt ist
+    this._balancing = {}; // entry_id -> Antwort von eq3_max/balancing (#30)
+    this._balConfirm = null; // "entry_id|room" mit offener Rückfrage „Übernehmen“
+    const view = panelView(typeof location !== "undefined" ? location.search : "");
+    this._view = view.view; // "devices" | "balancing"
+    this._balRoom = view.room; // gewählter Raum im Reiter „Abgleich“
+    this._balMod = null; // Grafikmodul eq3-max-balancing.js, sobald geladen
+    this._balGraphics = new Map(); // entry_id -> <eq3-max-balancing-graphic>, bleibt zwischen Renders erhalten
     this._renaming = null; // {entry_id, radio, value}: Funkmodul, dessen Name gerade bearbeitet wird
     this._pairingUntil = {}; // entry_id -> ms
     this._toast = null;
@@ -1617,13 +1837,32 @@ class Eq3MaxPanel extends HTMLElement {
     this._panel = value;
   }
 
+  /** Inside the dashboard card (eq3-max-panel-card): without the page's own toolbar (menu
+   *  button and title would be there twice), otherwise the same. */
+  set embedded(value) {
+    const changed = this._embedded !== !!value;
+    this._embedded = !!value;
+    this.toggleAttribute("embedded", this._embedded);
+    if (changed) this._render();
+  }
+
+  get embedded() {
+    return !!this._embedded;
+  }
+
   connectedCallback() {
+    // HA keeps the page element between visits: a link from the balancing card must still pick the tab.
+    this._onLocation = () => this._syncFromUrl();
+    window.addEventListener("location-changed", this._onLocation);
+    this._syncFromUrl();
     if (this._hass) this._start();
     this._timer = window.setInterval(() => this._tick(), 1000);
     this._render();
   }
 
   disconnectedCallback() {
+    if (this._onLocation) window.removeEventListener("location-changed", this._onLocation);
+    this._onLocation = null;
     window.clearInterval(this._timer);
     this._removeEscape();
     if (this._onPopState) window.removeEventListener("popstate", this._onPopState);
@@ -1692,6 +1931,28 @@ class Eq3MaxPanel extends HTMLElement {
         const remaining = entry.hub.pairing_remaining;
         this._pairingUntil[entry.entry_id] = remaining > 0 ? Date.now() + remaining * 1000 : 0;
       }
+    }
+    this._requestRender();
+    if (data) this._loadBalancing(data, seq);
+  }
+
+  /** Abgleich je geladenem Eintrag (#30); ohne Antwort bleibt der Abschnitt weg. */
+  async _loadBalancing(data, seq) {
+    const next = {};
+    for (const entry of data.entries) {
+      if (!entry.loaded) continue;
+      try {
+        const result = await this._hass.connection.sendMessagePromise({ type: "eq3_max/balancing", entry_id: entry.entry_id });
+        if (result && result.mode) next[entry.entry_id] = result;
+      } catch (err) { /* ältere Integration oder nicht geladen: kein Abschnitt */ }
+    }
+    if (seq !== this._loadSeq) return;
+    this._balancing = next;
+    if (panelTabs(next).length && !this._balMod && !this._balModLoading) {
+      this._balModLoading = true;
+      import(balancingModuleUrl(import.meta.url))
+        .then((mod) => { this._balMod = mod; this._requestRender(); })
+        .catch((err) => { this._balModLoading = false; console.error("eq3_max: balancing module not loaded", err); });
     }
     this._requestRender();
   }
@@ -1860,7 +2121,7 @@ class Eq3MaxPanel extends HTMLElement {
 
     const nodes = [
       h("style", {}, STYLE),
-      this._renderToolbar(),
+      this._embedded ? null : this._renderToolbar(),
       h("main", {}, this._renderMain()),
       this._renderDrawer(),
       this._toast ? h("div", { class: `toast ${this._toast.error ? "error" : ""}`, role: "status" }, this._toast.text) : null,
@@ -1913,7 +2174,49 @@ class Eq3MaxPanel extends HTMLElement {
     if (this._error && !this._data) return h("div", { class: "notice" }, t("Fehler: {error}", { error: this._error }));
     if (!this._data) return h("div", { class: "empty" }, t("Lade …"));
     if (!this._data.entries.length) return h("div", { class: "empty" }, t("Keine eQ-3-MAX!-Integration eingerichtet."));
-    return this._data.entries.map((entry) => this._renderEntry(entry));
+    const tabs = panelTabs(this._balancing);
+    const view = tabs.length ? this._view : "devices";
+    const bar = tabs.length ? h("div", { class: "views", role: "tablist" }, tabs.map((key) => h("button", {
+      type: "button", role: "tab", class: view === key ? "active" : "", "aria-selected": view === key ? "true" : "false",
+      onclick: () => this._setView(key),
+    }, t(key === "devices" ? "Geräte" : "Abgleich")))) : null;
+    const content = view === "balancing"
+      ? this._data.entries.map((entry) => this._renderBalancing(entry))
+      : this._data.entries.map((entry) => this._renderEntry(entry));
+    return [bar, content];
+  }
+
+  /** Called by HA with every navigation inside the page. */
+  set route(route) {
+    this._route = route;
+    this._syncFromUrl();
+  }
+
+  get route() {
+    return this._route;
+  }
+
+  /** ?tab=abgleich&room=… from the address; only on the page itself, not in the admin card. */
+  _syncFromUrl() {
+    if (this._embedded || typeof location === "undefined") return;
+    const view = panelView(location.search);
+    if (view.view !== "balancing") return;
+    if (this._view === view.view && (!view.room || this._balRoom === view.room)) return;
+    this._view = view.view;
+    if (view.room) this._balRoom = view.room;
+    this._balConfirm = null;
+    this._render();
+  }
+
+  _setView(view) {
+    this._view = view;
+    if (!this._embedded && typeof history !== "undefined") {
+      const url = new URL(location.href);
+      if (view === "balancing") url.searchParams.set("tab", "abgleich");
+      else { url.searchParams.delete("tab"); url.searchParams.delete("room"); }
+      history.replaceState(history.state, "", url);
+    }
+    this._render();
   }
 
   async _loadLayout(connection) {
@@ -2034,6 +2337,111 @@ class Eq3MaxPanel extends HTMLElement {
         }, icon(this._arrange ? "mdi:check" : "mdi:sort"), " ", t(this._arrange ? "Fertig" : "Anordnen"))) : null,
       ordered.map(([key, group]) => this._renderArea(entry, key, group, keys)),
     );
+  }
+
+  /* --- Abgleich (#30) --- */
+  _renderBalancing(entry) {
+    const data = this._balancing[entry.entry_id];
+    if (!data || !data.mode || data.mode === "off" || !Array.isArray(data.rooms)) return null;
+    const id = entry.entry_id;
+    const rooms = data.rooms;
+    const pick = rooms.find((r) => r.room === this._balRoom)
+      || rooms.find((r) => r.suggested != null && r.blocked !== "excluded") || rooms[0];
+    // Created only once the module is loaded: an element made before its definition keeps the
+    // properties set on it as plain fields, which hide the setters after the upgrade.
+    let graphic = this._balGraphics.get(id);
+    if (!graphic && this._balMod) {
+      graphic = document.createElement("eq3-max-balancing-graphic");
+      graphic.addEventListener("room-select", (ev) => { this._balRoom = ev.detail.room; this._balConfirm = null; this._render(); });
+      this._balGraphics.set(id, graphic);
+    }
+    if (graphic) {
+      graphic.layout = "auto";
+      graphic.lang = LANG;
+      graphic.hass = this._hass;
+      graphic.selected = pick ? pick.room : null;
+      graphic.data = data;
+    }
+    return h("section", { class: "balview" },
+      h("h2", { class: "area" }, this._data.entries.length > 1 ? `${t("Hydraulischer Abgleich")} · ${entry.title}` : t("Hydraulischer Abgleich"),
+        h("span", { class: "count" }, t(data.mode === "auto" ? "Automatisch – ein Raum pro Nacht" : "Nur Vorschläge"))),
+      h("p", { class: "balhelp" }, t("Mit einem Wandthermostat zählt, wie schnell der Raum warm wird; ohne nur, wie weit das Ventil im Mittel offen steht. Ein Schritt ist 10 %, höchstens einer pro Raum und Woche.")),
+      rooms.length
+        ? h("div", { class: `balgrid${this._narrow ? " narrow" : ""}` },
+          h("div", { class: "balpic" }, this._balMod ? graphic : h("div", { class: "empty" }, t("Lade …"))),
+          pick ? this._renderBalancingRoom(entry, data, pick) : null)
+        : h("div", { class: "empty" }, t("Noch keine Räume mit Thermostat.")));
+  }
+
+  _renderBalancingRoom(entry, data, row) {
+    const id = entry.entry_id;
+    const key = `${id}|${row.room}`;
+    const busy = this._busy.has(`bal:${key}`);
+    const num = (value, digits = 0) => Number(value).toLocaleString(numberLocale(), { maximumFractionDigits: digits });
+    const metrics = [];
+    if (row.kind === "wall" && row.rise != null && row.minutes != null) {
+      metrics.push(h("span", {}, t("Aufheizen"), ": ", t("{k} K/h · {min} min", { k: num(row.rise, 1), min: num(row.minutes) })));
+    }
+    if (row.steady != null) metrics.push(h("span", {}, t("Dauerventil"), ": ", `${num(row.steady)} %`));
+    metrics.push(h("span", {}, t("Ventil max."), ": ",
+      row.suggested != null ? h("b", {}, `${row.limit} → ${row.suggested} %`) : `${row.limit} %`));
+    // A change by hand only keeps the automatic away; applying by hand stays possible.
+    const canApply = row.suggested != null && (!row.blocked || row.blocked === "manual") && row.hint !== "unread";
+    const send = (message, success) => this._call(`bal:${key}`, { entry_id: id, room: row.room, ...message }, success);
+    const buttons = [
+      canApply ? h("button", { class: "action primary", disabled: busy, onclick: () => { this._balConfirm = key; this._render(); } }, t("Übernehmen")) : null,
+      h("button", { class: "action", disabled: busy,
+        onclick: () => send({ type: "eq3_max/balancing/exclude", excluded: row.blocked !== "excluded" }) },
+        t(row.blocked === "excluded" ? "Einbeziehen" : "Ausnehmen")),
+      row.blocked === "frozen" ? h("button", { class: "action", disabled: busy,
+        onclick: () => send({ type: "eq3_max/balancing/unfreeze" }) }, t("Einfrieren aufheben")) : null,
+    ];
+    const confirm = this._balConfirm === key ? h("div", { class: "confirm" },
+      h("div", {}, t("„Ventil maximal“ in {room} von {old} auf {new} % setzen?", { room: row.name, old: row.limit, new: row.suggested })),
+      h("div", { class: "setfoot" },
+        h("button", { class: "action", onclick: () => { this._balConfirm = null; this._render(); } }, t("Abbrechen")),
+        h("button", { class: "action danger", disabled: busy, onclick: () => {
+          this._balConfirm = null;
+          send({ type: "eq3_max/balancing/apply" }, t("„Ventil maximal“ in {room} auf {new} % gesetzt.", { room: row.name, new: row.suggested }));
+        } }, t("Übernehmen")))) : null;
+    const history = row.history && row.history.length ? h("ul", { class: "balhist" },
+      [...row.history].reverse().map((step) => h("li", {},
+        new Date(step.t * 1000).toLocaleDateString(numberLocale()), ": ",
+        `${step.old} → ${step.new} % · `,
+        t(step.source === "auto" ? "automatisch" : "von Hand"),
+        step.reason && BALANCING_REASONS[step.reason] ? ` · ${t(BALANCING_REASONS[step.reason])}` : ""))) : null;
+    return h("div", { class: `baldetail${row.blocked === "excluded" ? " off" : ""}`, "data-room": row.room },
+      h("div", { class: "balhead" },
+        h("h3", { class: "balname" }, row.name),
+        row.kind === "valve" ? h("span", { class: "chip info" }, t("nur Ventil")) : null),
+      row.members && row.members.length > 1 ? h("div", { class: "balmembers" }, row.members.join(" · ")) : null,
+      h("div", { class: "balmetrics" }, metrics),
+      h("div", { class: "balreason" }, balancingReason(row)),
+      this._balancingChart(data, row),
+      h("div", { class: "balbtns" }, buttons),
+      confirm,
+      history ? h("div", { class: "balsub" }, t("Verlauf")) : null,
+      history);
+  }
+
+  /** Aufheizrate je Heizvorgang (Linie), „Ventil maximal“ (Stufen) und Hausmittel (gestrichelt). */
+  _balancingChart(data, row) {
+    if (!this._balMod || !(row.rises && row.rises.length)) return null;
+    const W = 300;
+    const H = 110;
+    const pts = this._balMod.historyPoints(row, W, H, data.median_rise);
+    const box = h("div", { class: "balchartbox" });
+    box.innerHTML = `<svg class="balchart" viewBox="-4 -4 ${W + 8} ${H + 8}" role="img" aria-label="${this._balMod.esc(t("Aufheizrate je Heizvorgang"))}">`
+      + `<line class="axis" x1="0" y1="${H}" x2="${W}" y2="${H}" />`
+      + (pts.median != null ? `<line class="med" x1="0" y1="${pts.median}" x2="${W}" y2="${pts.median}" />` : "")
+      + `<polyline class="lim" points="${pts.limit}" />`
+      + `<polyline class="rise" points="${pts.rise}" />`
+      + pts.dots.map(([x, y]) => `<circle class="dot" cx="${x}" cy="${y}" r="3" />`).join("") + "</svg>";
+    return h("div", { class: "balchartwrap" }, box,
+      h("div", { class: "ballegend" },
+        h("span", { class: "k rise" }, t("Aufheizrate je Heizvorgang")),
+        h("span", { class: "k lim" }, t("Ventil maximal")),
+        pts.median != null ? h("span", { class: "k med" }, t("Hausmittel")) : null));
   }
 
   _airtime(airtime, limit) {
@@ -2642,6 +3050,12 @@ class Eq3MaxPanel extends HTMLElement {
           : "",
         t(" Die Seite muss dafür nicht offen bleiben."))
       : null;
+    const takenOver = dev.week_profile_pending || [];
+    const pendingNote = takenOver.length && !writing.length
+      ? h("div", { class: "wp-note" },
+        h("b", {}, t("Vom ersetzten Gerät übernommen, noch nicht geschrieben: {days}.", { days: daysLabel(takenOver) })),
+        t(" Die Integration versucht es bei der nächsten Meldung des Geräts erneut."))
+      : null;
     const failure = !writing.length && dev.week_profile_error
       ? h("div", { class: "wp-note bad" }, h("b", {}, t("Letztes Schreiben abgebrochen: ")), this._weekProfileError(dev.week_profile_error))
       : null;
@@ -2868,6 +3282,7 @@ class Eq3MaxPanel extends HTMLElement {
       h("div", { class: "sub", style: "color:var(--e3-muted);font-size:13px" },
         t("Das Gerät folgt dem Wochenprogramm im Modus Automatik. Es meldet sein Programm nicht; gezeigt werden die Tage, die es zuletzt quittiert hat.")),
       progress,
+      pendingNote,
       failure,
       h("fieldset", {}, h("legend", {}, t("Gespeichert")), storedRows),
       h("fieldset", {},
@@ -3163,6 +3578,9 @@ class Eq3MaxPanel extends HTMLElement {
     const chosen = dev.candidates.find((c) => c.serial === select.value);
 
     return [
+      dev.replace_hint
+        ? h("div", { class: "notice" }, t("Ersetzt es ein altes Gerät? Dann beim alten Gerät „Gerät ersetzen“ wählen."))
+        : null,
       dev.virtual ? this._renderVirtual(entry, dev) : null,
       dev.virtual && dev.type === "wall_thermostat" ? this._virtualWallHints(entry, dev) : null,
       dev.sleeper && SLEEPER_HINTS[dev.type] ? h("div", { class: "notice" }, t(SLEEPER_HINTS[dev.type])) : null,
@@ -3185,7 +3603,56 @@ class Eq3MaxPanel extends HTMLElement {
           t("Zur Auswahl stehen nur Geräte, die sich mit diesem verknüpfen lassen und noch nicht verknüpft oder beauftragt sind.")),
         this._renderAreaLink(dev)),
       dev.config && dev.config.length ? this._renderGroup(dev) : null,
+      dev.virtual ? null : this._renderReplace(entry, dev),
     ];
+  }
+
+  /** "Gerät ersetzen" (#29): a freshly paired device of the same type takes this one's
+   * place; the server names the candidates. */
+  _renderReplace(entry, dev) {
+    const options = replaceOptions(entry, dev);
+    const key = `replace:${dev.serial}`;
+    const busy = this._busy.has(key) || !dev.device_id;
+    const select = h("select", { "data-focus": `replace:${dev.serial}`, "aria-label": t("Neues Gerät auswählen") },
+      h("option", { value: "" }, options.length ? t("Neues Gerät auswählen …") : t("kein passendes neues Gerät")),
+      options.map((o) => h("option", { value: o.serial }, o.fresh ? t("{label} · neu", { label: o.label }) : o.label)));
+    if (this._replaceWith && options.some((o) => o.serial === this._replaceWith)) select.value = this._replaceWith;
+    select.addEventListener("change", () => { this._replaceWith = select.value; this._render(); });
+    const chosen = options.length ? entry.devices.find((d) => d.serial === select.value) : null;
+    const chosenFresh = !!chosen && options.some((o) => o.serial === chosen.serial && o.fresh);
+    const run = async () => {
+      this._confirm = null;
+      this._replaceWith = null;
+      await this._call(key, { type: "eq3_max/replace_device", device_id: dev.device_id, new_device_id: chosen.device_id },
+        (result) => {
+          const done = t("{old} durch {new} ersetzt – die Integration lädt neu.", { old: dev.name, new: chosen.name });
+          if (!result || result.reset == null || result.reset === "acked") return done;
+          return `${done} ${t("{old} hat den Werksreset nicht bestätigt; ist es noch angelernt, von Hand zurücksetzen.", { old: dev.name })}`;
+        });
+    };
+    return h("div", { class: "replace" },
+      h("div", { class: "sub", style: "margin:14px 0 6px;font-weight:500" }, t("Gerät ersetzen")),
+      options.length
+        ? h("div", { class: "add" },
+          select,
+          h("button", { class: "action", disabled: !chosen || busy,
+            onclick: () => { this._confirm = key; this._render(); } }, t("Ersetzen …")))
+        : null,
+      h("div", { class: "sub", style: "margin-top:6px;color:var(--e3-muted);font-size:12px" },
+        options.length
+          ? t("Für ein defektes oder ausgetauschtes Gerät: Das neue übernimmt alles, Entitäten und Verlauf bleiben.")
+          : t("Zuerst das neue Gerät desselben Typs anlernen, dann hier ersetzen.")),
+      this._confirm === key && chosen
+        ? h("div", { class: "confirm" },
+          h("div", {}, t("{old} wird durch {new} ersetzt. {new} übernimmt Name, Bereich, Verknüpfungen, Einstellungen und Wochenprogramm; {old} wird gelöscht.",
+            { old: dev.name, new: chosen.name })),
+          chosenFresh ? null : h("div", { class: "warn-text", style: "margin-top:6px;color:var(--e3-error)" },
+            t("Achtung: {new} wurde nicht in den letzten sieben Tagen angelernt. Seine eigenen Entitäten und sein Verlauf werden gelöscht.",
+              { new: chosen.name })),
+          h("div", { class: "setfoot" },
+            h("button", { class: "action", onclick: () => { this._confirm = null; this._render(); } }, t("Abbrechen")),
+            h("button", { class: "action danger", disabled: busy, onclick: run }, t("Ersetzen"))))
+        : null);
   }
 
   _renderAreaLink(dev) {

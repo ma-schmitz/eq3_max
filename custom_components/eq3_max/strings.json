@@ -148,14 +148,18 @@
           "away_hours": "Away duration (hours)",
           "allow_user_config": "Users without admin rights may change device settings",
           "allow_user_week_profile": "Users without admin rights may change week programs",
-          "show_on_off": "Show targets 4.5 and 30.5 °C as “Off” and “On”"
+          "show_on_off": "Show targets 4.5 and 30.5 °C as “Off” and “On”",
+          "balancing": "Hydraulic balancing light",
+          "outdoor_sensor": "Outdoor temperature (optional)"
         },
         "data_description": {
           "away_temperature": "Target temperature of the preset away.",
           "away_hours": "The preset away ends after this many hours, rounded up to the next half hour.",
           "allow_user_config": "Comfort/eco, offset, window, boost, valve and display, e.g. from the thermostat card. Temperature and mode stay open to everyone; admins and automations may always.",
           "allow_user_week_profile": "Writing week programs (service set_week_profile/copy_week_profile, thermostat card).",
-          "show_on_off": "Page “eQ-3 MAX!”: as on the devices' display. The thermostat entities still report the temperature."
+          "show_on_off": "Page “eQ-3 MAX!”: as on the devices' display. The thermostat entities still report the temperature.",
+          "balancing": "Compares how fast the rooms heat and suggests a maximum valve opening per room. “Automatic” writes at most one room per night, one step per room and week.",
+          "outdoor_sensor": "Heat-ups at 15 °C or more outside are left out."
         }
       },
       "radios": {
@@ -634,6 +638,21 @@
     "reset_running": {
       "message": "A factory reset is already running"
     },
+    "replace_same": {
+      "message": "A device cannot replace itself"
+    },
+    "replace_virtual": {
+      "message": "Virtual devices are not replaced"
+    },
+    "replace_type": {
+      "message": "Only a device of the same type can take the place of another"
+    },
+    "replace_not_free": {
+      "message": "The new device already has links or a group – pick a freshly paired one"
+    },
+    "replace_running": {
+      "message": "A swap with this device is already running"
+    },
     "link_self": {
       "message": "A device cannot be linked with itself"
     },
@@ -825,6 +844,15 @@
     },
     "import_path_not_allowed": {
       "message": "The file {path} is outside the configuration folder and the folders allowed under allowlist_external_dirs"
+    },
+    "balancing_blocked": {
+      "message": "The room may not change now ({reason})"
+    },
+    "balancing_no_step": {
+      "message": "No change is suggested for this room"
+    },
+    "balancing_unread": {
+      "message": "The valve settings of {devices} have not been read yet; they would be overwritten. Try again once they are read."
     }
   },
   "selector": {
@@ -838,6 +866,13 @@
         "donnerstag": "Thursday",
         "freitag": "Friday",
         "alle": "all days"
+      }
+    },
+    "balancing": {
+      "options": {
+        "off": "Off",
+        "suggest": "Suggestions only",
+        "auto": "Automatic"
       }
     }
   }

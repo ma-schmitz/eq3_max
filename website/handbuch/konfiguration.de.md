@@ -12,7 +12,7 @@ Auf der Geräteseite jedes Thermostats unter **Konfiguration**:
 | `select.…_boost_dauer` | Boost-Dauer | ✓ | ✓ (ab 0.7.0) |
 | `number.…_boost_ventil` | Ventilöffnung im Boost | ✓ | – |
 | `select.…_entkalkung_tag`, `number.…_entkalkung_stunde` | wöchentliche Ventil-Entkalkung | ✓ | – |
-| `number.…_ventil_max` / `_ventil_offset` | maximale Öffnung, Ventil-Offset (%) | ✓ | – |
+| `number.…_ventil_max` / `_ventil_offset` | maximale Öffnung, Ventil-Offset (%); das Maximum kann auch der [hydraulische Abgleich](abgleich.md) setzen | ✓ | – |
 | `select.…_anzeige` | Display zeigt Soll- oder Ist-Temperatur | – | ✓ (ab 0.8.0) |
 | `select.…_ist_abfragen` | Ist-Temperatur regelmäßig abfragen (aus, 15 min … 4 h) | ✓ (ab 0.8.0) | – |
 

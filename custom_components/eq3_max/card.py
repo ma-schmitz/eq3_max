@@ -28,6 +28,7 @@ _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 CARD_FILE = "eq3-max-thermostat-card.js"
+BALANCING_FILE = "eq3-max-balancing.js"
 CARD_URL = f"/{DOMAIN}_static/{CARD_FILE}"
 ISSUE_FOREIGN_CARD = "card_installed_separately"
 DATA_CARD = f"{DOMAIN}_card"
@@ -36,7 +37,11 @@ MODE_STORAGE = "storage"
 
 
 def _card_hash() -> str:
-    return hashlib.sha256((FRONTEND_DIR / CARD_FILE).read_bytes()).hexdigest()[:8]
+    # The card loads the shared balancing graphic with its own suffix: both count.
+    digest = hashlib.sha256()
+    for name in (CARD_FILE, BALANCING_FILE):
+        digest.update((FRONTEND_DIR / name).read_bytes())
+    return digest.hexdigest()[:8]
 
 
 async def async_card_url(hass: HomeAssistant) -> str:

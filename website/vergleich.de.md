@@ -36,10 +36,12 @@ fehlt, weil es sich gerade schnell entwickelt; der aktuelle Stand steht in seine
 | Fensterkontakt / Wandthermostat aus einem beliebigen HA-Sensor | ✓ | – | ✓ |
 | Mehrere Funkmodule mit **einer** Zentralen-Adresse | ✓ | – | – (ein Eintrag je CUL) |
 | Sendezeit-Sensor und 1-%-Bremse | ✓ | – | ✓ (Sendebudget) |
-| Eigene Seite und Dashboard-Karte | ✓ | – | ✓ (mehrere Karten) |
-| Urlaub | Preset „Abwesend“ + [Blaupause](handbuch/blaupausen.md) | Preset „Abwesend“ | ✓ (eigene Karte) |
+| Eigene Seite und Dashboard-Karten (Thermostat, Haus, Verwaltung) | ✓ | – | ✓ (mehrere Karten) |
+| Urlaub | Preset „Abwesend“, [Hauskarte](handbuch/karte.md#hauskarte) + [Blaupause](handbuch/blaupausen.md) | Preset „Abwesend“ | ✓ (eigene Karte) |
 | Sommerbetrieb (Ventile auf oder aus) | – | – | ✓ |
 | Sensor Wärmebedarf | ✓ | – | – |
+| Hydraulischer Abgleich (Vorschläge oder automatisch) | ✓ | – | – |
+| Defektes Gerät in einem Schritt ersetzen | ✓ | – | – |
 | Sprachen | DE, EN, NL | HA-Sprachen | DE, EN |
 | Lizenz | MIT | Apache 2.0 (HA-Kern) | GPL-3.0 |
 
@@ -62,7 +64,8 @@ neu einrichten. Hier unterscheidet sich eq3_max:
 - **Du kommst von Homegear, FHEM oder einem Cube und willst deine Kopplungen behalten:** eq3_max.
 - **Du fängst mit einem CUL neu an:** eq3_max und MAX-via-Cul passen beide. MAX-via-Cul hat fertige
   Karten für Wochenprogramm, Urlaub und Sommerbetrieb; eq3_max hat die eigene Seite, die
-  Thermostatkarte, mehrere Funkmodule unter einer Adresse und den Wärmebedarf. Probier das aus,
+  Thermostat- und die Hauskarte, mehrere Funkmodule unter einer Adresse, den Wärmebedarf und den
+  hydraulischen Abgleich light. Probier das aus,
   dessen Bilder dir besser gefallen – beide laufen lokal und kostenlos.
 - **Du willst ein ESP32-Funkmodul statt eines Sticks:** Beide gehen. esphome-max ist von Grund auf
   für den ESP gebaut (GPL-3.0); bereits angelernte Geräte müssen dafür auf Werkseinstellungen

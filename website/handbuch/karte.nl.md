@@ -6,6 +6,9 @@ een eigen repository). Ze toont in één oogopslag wat de ingebouwde HA-kaart ni
 klepstand, batterij, radio-ontvangst, gekoppeld raam – en laat je instellingen en het
 weekprogramma direct in het dashboard wijzigen.
 
+Hetzelfde bestand brengt ook twee kaarten voor het hele huis mee: de [huiskaart](#huiskaart) en de
+[beheerkaart](#beheerkaart) – niets extra te installeren.
+
 ![Thermostaatkaart, layout compact](../assets/karte/card-kompakt-en-light.png#only-light)
 ![Thermostaatkaart, layout compact](../assets/karte/card-kompakt-en-dark.png#only-dark)
 
@@ -15,7 +18,7 @@ Er valt niets te installeren: de integratie brengt de kaart mee en zet haar zelf
 Instellingen → Dashboards → Bronnen (`/eq3_max_static/eq3-max-thermostat-card.js`), bij elke
 update in de passende versie. Kaart en integratie delen één versienummer.
 
-Kies in het dashboard **Kaart toevoegen → ‘eQ-3 MAX! Thermostat’** en kies de thermostaat. Verschijnt
+Kies in het dashboard **Kaart toevoegen → ‘eQ-3 MAX! Thermostaat’** en kies de thermostaat. Verschijnt
 de kaart na een update niet, laad de pagina dan één keer opnieuw in de browser.
 
 !!! note "Bronnen in configuration.yaml"
@@ -141,6 +144,60 @@ Temperatuur, modus en presets staan open voor alle gebruikers. Apparaatinstellin
 weekprogramma's kunnen in de [opties](dienste.md#opties) van eq3_max worden vergrendeld voor
 gebruikers zonder beheerdersrechten; de kaart toont hun dan alleen de waarden (‘Alleen
 weergave’). De integratie dwingt dit zelf af, dus het geldt ook buiten de kaart.
+
+## Huiskaart
+
+Kies in het dashboard **Kaart toevoegen → ‘eQ-3 MAX! Huis’**. `eq3-max-overview-card` toont alle ruimtes in één oogopslag, geordend naar de ruimtes van Home
+Assistant (verdiepingen, dan naam). Elke MAX!-ruimte krijgt één regel met huidige en
+doeltemperatuur, modus, klep, open raam, zwakke batterij en radiofout. Leidt een
+wandthermostaat de ruimte, dan staat alleen zijn regel er, met de hoogste klep van zijn
+radiatoren. Tikken op een regel opent het detailvenster van Home Assistant. Onderaan telt de
+kaart hoeveel ruimtes verwarmen, hoeveel ramen open staan en hoeveel batterijen zwak zijn.
+
+Met **Afwezig …** zet je het hele huis of losse ruimtes tot een tijdstip op een vaste
+temperatuur (standaard: morgen 18:00 en de afwezigheidstemperatuur uit de opties). De kaart
+roept daarvoor `eq3_max.set_away` aan. Zolang thermostaten de opdracht nog niet bevestigd
+hebben, staat in de kop ‘nog … open’. Na 10 minuten noemt een melding de ruimtes die nog
+ontbreken; de radiomodule blijft zenden. Loopt er een afwezigheid, dan toont de kop ‘Afwezig
+tot …’. Tikken daarop wijzigt haar, **beëindigen** zet de afwezige ruimtes terug op automatisch.
+Een virtuele wandthermostaat zonder volledig weekprogramma kan geen automatisch en krijgt in
+plaats daarvan zijn comforttemperatuur.
+
+```yaml
+type: custom:eq3-max-overview-card
+title: Verwarming           # optioneel
+areas: [woonkamer, badkamer] # optioneel, leeg = alle
+show_counts: true           # tellers
+show_away: true             # afwezig-knop
+```
+
+De kaart heeft geen beheerdersrechten nodig. Voor de standaardwaarde leest ze het attribuut
+`abwesend_temperatur` van de thermostaten.
+
+## Beheerkaart
+
+Kies in het dashboard **Kaart toevoegen → ‘eQ-3 MAX! Beheer’**. `eq3-max-panel-card` sluit de pagina ‘eQ-3 MAX!’ (apparaten, koppelen, verbindingen,
+radiomodules) in een dashboard in, zonder de eigen kopbalk van de pagina. Ze heeft geen
+instellingen:
+
+```yaml
+type: custom:eq3-max-panel-card
+```
+
+Het best in een weergave van het type ‘Paneel’ (één kaart over de volle breedte). Gebruikers
+zonder beheerdersrechten zien alleen de melding ‘alleen voor beheerders’; de pagina en haar
+opdrachten blijven voorbehouden aan beheerders.
+
+## Kaart Inregelen
+
+Kies in het dashboard **Kaart toevoegen → ‘eQ-3 MAX! Inregelen’**. `eq3-max-balancing-card` toont
+het hydraulisch inregelen als bewegende grafiek en het aantal open voorstellen, ook voor
+gebruikers zonder beheerdersrechten. Hij wordt beschreven onder
+[Hydraulisch inregelen](abgleich.md#de-kaart-voor-het-dashboard).
+
+```yaml
+type: custom:eq3-max-balancing-card
+```
 
 ## Waar de kaart haar gegevens vandaan haalt
 

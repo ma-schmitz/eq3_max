@@ -656,3 +656,13 @@ async def test_unknown_mode_sends_manual(hass, setup_entry, fake_hub):
     assert hub.devices[HT].mode is None
     await hass.services.async_call("climate", "set_temperature", {ATTR_ENTITY_ID: E, "temperature": 22}, blocking=True)
     assert hub.commands == [(HT, 22.0, Mode.MANUAL)]
+
+
+async def test_climate_reports_the_away_temperature(hass, setup_entry, fake_hub):
+    hub = fake_hub.last
+    await push(hass, hub, HT, target=21.0, mode=Mode.MANUAL)
+    assert hass.states.get(E).attributes["abwesend_temperatur"] == 18.0       # Vorgabe der Integration
+    hass.config_entries.async_update_entry(setup_entry, options={"brake": False, "away_temperature": 15.0})
+    await hass.async_block_till_done()
+    await push(hass, hub, HT, target=21.5, mode=Mode.MANUAL)
+    assert hass.states.get(E).attributes["abwesend_temperatur"] == 15.0

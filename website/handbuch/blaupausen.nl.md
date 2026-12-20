@@ -27,7 +27,9 @@ automatisering op basis van de huidige waarde.
 
 !!! tip "Attributen van de sensor"
     `mittel` (gemiddelde klepopening), `offen` (aantal open kleppen), `thermostate` en
-    `bereiche` (verst geopende klep per ruimte in Home Assistant). Voor één ruimte apart:
+    `bereiche` (verst geopende klep per ruimte in Home Assistant), `am_limit` (radiatoren op hun
+    „klep maximaal”) en `median` (mediaan van de klepopening), zie
+    [Hydraulisch inregelen](abgleich.md#sensor-warmtevraag). Voor één ruimte apart:
     `{{ state_attr('sensor.eq3_max_waermebedarf', 'bereiche')['Living room'] }}` in een
     template-sensor.
 

@@ -889,3 +889,121 @@ def record_priorities(monkeypatch):
         return original(self, cmd, radio)
 
     monkeypatch.setattr(MaxHub, "_submit", submit)
+
+
+async def _drive(h, cul, clock, until_t, answers=(HT2,), at=None):
+    """Every 150 s a tick; what goes out is answered by `answers`. Returns {time: dst}.
+    `at` maps a time to a callable run before that tick."""
+    seen, start = {}, clock.t
+    for step in range(0, int(until_t) + 1, 150):
+        clock.t = start + step
+        if at and step in at:
+            at[step]()
+            await asyncio.sleep(0.02)
+        before = len(sent(cul))
+        h.virtual.tick()
+        with contextlib.suppress(AssertionError):
+            await until(lambda: len(sent(cul)) > before, timeout=0.1)
+        new = sent(cul)[before:]
+        if new:
+            dst = int(new[0][16:22], 16)
+            seen[step] = dst
+            if dst in answers:
+                ack(cul, new[0], dst)
+                await until(lambda: h.devices[VW].sent_at == clock.t)
+        await until(lambda: not h.virtual._temps)
+    return seen
+
+
+async def test_a_thermostat_silent_three_times_in_a_row_is_left_out_for_ten_minutes(hub, caplog):
+    h, cul, _ = hub; clock = use_clock(h); room(h, group=0)
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1)
+    ack_first = sent(cul)[0]
+    assert int(ack_first[16:22], 16) == HT                                     # HT schweigt
+    await until(lambda: not h.virtual._temps)
+    with caplog.at_level(logging.WARNING):
+        seen = await _drive(h, cul, clock, 1200)
+    # 0 HT (1), 150 HT2, 300 HT (2), 450 HT2, 600 HT (3) -> gedrosselt bis 1200;
+    # dazwischen nur HT2, im vollen Takt (300 s), dann HT wieder einmal.
+    assert seen == {150: HT2, 300: HT, 450: HT2, 600: HT, 750: HT2, 1050: HT2, 1200: HT}
+    assert "left out" in caplog.text
+    assert h.virtual.throttled() == {VW: [HT]}
+
+
+async def test_the_pause_grows_to_thirty_minutes(hub):
+    h, cul, _ = hub; clock = use_clock(h); room(h, group=0)
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1); await until(lambda: not h.virtual._temps)
+    seen = await _drive(h, cul, clock, 6000)
+    ht = [t for t, d in seen.items() if d == HT]
+    # 0, 300, 600 (dritter) -> +600 = 1200 -> +1200 = 2400 -> +1800 = 4200 -> +1800 = 6000
+    assert ht == [300, 600, 1200, 2400, 4200, 6000]
+
+
+async def test_a_thermostat_heard_again_is_back_in_the_round(hub, caplog):
+    h, cul, _ = hub; clock = use_clock(h); room(h, group=0)
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1); await until(lambda: not h.virtual._temps)
+    status = lambda: cul.feed(line(9, 0x04, MsgType.THERMOSTAT_STATE, HT, CENTRAL, 0, "19302800BE"))
+    with caplog.at_level(logging.INFO):
+        seen = await _drive(h, cul, clock, 900, at={750: status})
+    assert seen[900] == HT                                                     # nicht erst bei 1200
+    assert h.virtual.throttled() == {}
+    assert "heard again" in caplog.text
+
+
+async def test_an_answer_resets_the_count(hub):
+    h, cul, _ = hub; clock = use_clock(h); room(h, group=0)
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1); await until(lambda: not h.virtual._temps)
+    answers = {HT2}                                                            # HT: 0, 300 ohne Antwort
+    at = {600: lambda: answers.add(HT), 750: lambda: answers.discard(HT)}      # 600 antwortet HT
+    seen = await _drive(h, cul, clock, 1200, answers=answers, at=at)
+    assert [t for t, d in seen.items() if d == HT] == [300, 600, 900, 1200]    # nie gedrosselt
+    assert h.virtual.throttled() == {}
+
+
+async def test_group_telegrams_are_not_throttled(hub):
+    h, cul, _ = hub; clock = use_clock(h); room(h, group=5)
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1)
+    await until(lambda: h.devices[VW].sent_at is not None)
+    for _ in range(5):
+        clock.t += 300; h.virtual.tick()
+        await until(lambda: h.devices[VW].sent_at == clock.t)                  # ohne Quittung gesendet
+    assert len(temps(cul)) == 6 and h.virtual.throttled() == {}
+
+
+async def test_a_resting_thermostats_telegram_does_not_jump_the_queue(hub):
+    """Silent in a room of its own: its rare telegram is no starved room (Review 20.12.)."""
+    h, cul, _ = hub; clock = use_clock(h); room(h, mates=(HT,), group=0)
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1); await until(lambda: not h.virtual._temps)
+    priorities = []
+    for step in (300, 600, 1200, 2400):
+        clock.t = 1_700_000_000.0 + step
+        h.virtual.tick()
+        cmd = h.virtual._temps.get(VW)
+        priorities.append(None if cmd is None else cmd.priority)
+        await until(lambda: not h.virtual._temps)
+    assert priorities[2:] == [virtual_wall.PRIO_BACKGROUND] * 2
+
+
+async def test_a_regular_telegram_is_no_window_telegram_while_only_a_resting_one_is_owed(hub, monkeypatch):
+    monkeypatch.setattr(virtual, "SC_DEBOUNCE_S", 0.01)
+    h, cul, _ = hub; clock = use_clock(h); await window_room(h, group=0, mates=(HT, HT2))
+    h.virtual.set_measured(VW, 22.0)
+    await until(lambda: len(sent(cul)) == 1); await until(lambda: not h.virtual._temps)
+    await _drive(h, cul, clock, 450)                                            # HT schweigt 3x: 0, 300, 600
+    clock.t += 150; h.virtual.tick(); await until(lambda: not h.virtual._temps)
+    assert h.virtual.throttled() == {VW: [HT]}
+    clock.t += 50
+    h.virtual.set_window(VC, True)                                              # sofort an HT2
+    await until(lambda: len(temps(cul)) and temps(cul)[-1][16:22] == f"{HT2:06X}" and temps(cul)[-1].endswith("18DC"))
+    ack(cul, temps(cul)[-1], HT2); await until(lambda: not h.virtual._temps)
+    assert len(h.virtual._window_air.get(VW, [])) == 1
+    clock.t += 300; h.virtual.tick()                                            # regulär an HT2
+    await until(lambda: h.virtual._temps); ack(cul, temps(cul)[-1], HT2)
+    await until(lambda: not h.virtual._temps)
+    assert len(h.virtual._window_air.get(VW, [])) == 1

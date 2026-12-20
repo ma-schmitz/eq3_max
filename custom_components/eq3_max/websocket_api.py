@@ -1,4 +1,4 @@
-"""WebSocket commands of the panel "eQ-3 MAX!" (all admin only).
+"""WebSocket commands of the panel "eQ-3 MAX!" (admin only, except the read-only balancing summary).
 
 eq3_max/overview    hub, devices, areas, links and configuration of every entry
 eq3_max/subscribe   event {"type": "update"} after changes (debounced)
@@ -8,11 +8,13 @@ eq3_max/cancel_link drop an open link operation, nothing goes on air
 eq3_max/pair        open pairing for 60 s
 eq3_max/set_config  one whole configuration set: one telegram
 eq3_max/set_radio   radio module a device's commands go through (nothing on air)
+eq3_max/balancing   hydraulic balancing light (#30): table, apply, exclude, unfreeze
 """
 
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -46,7 +48,7 @@ from .protocol.hub import LINK_ONE_SIDED, plan_link
 from .protocol.hub import link_status as hub_link_status
 from .protocol.messages import FACTORY_WEEK_PROFILE, DeviceType, FrameError, format_until
 from .radios import describe, radio_items, radio_names, renamed
-from .errors import failed, invalid, send_ws_error
+from .errors import failed, invalid, send_ws_error, translated
 from .services import (
     async_copy_week_profile,
     async_set_week_profile,
@@ -62,6 +64,8 @@ PAIRING_SECONDS = 60
 # Duty cycle: 1 % of an hour.
 AIRTIME_LIMIT_S = 36
 DEBOUNCE_S = 0.25
+# How long after pairing the panel asks whether a device replaces an old one (seconds).
+REPLACE_HINT_S = 7 * 86400
 ERR_INVALID = "invalid"
 ERR_FAILED = "failed"
 TYPE_KEYS = {
@@ -89,7 +93,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
     for command in (
         ws_overview, ws_subscribe, ws_link, ws_unlink, ws_cancel_link, ws_pair, ws_set_config, ws_set_group, ws_set_poll, ws_set_radio,
         ws_set_week_profile, ws_copy_week_profile, ws_set_time, ws_rename_radio,
-        ws_create_virtual, ws_update_virtual, ws_remove_virtual,
+        ws_create_virtual, ws_update_virtual, ws_remove_virtual, ws_replace_device,
+        ws_balancing, ws_balancing_summary, ws_balancing_apply, ws_balancing_exclude, ws_balancing_unfreeze,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -253,6 +258,31 @@ def _config(dev: MaxDevice) -> list[dict[str, Any]]:
     return sets
 
 
+def _replace_candidates(ctx: _Context, dev: MaxDevice) -> list[str]:
+    if dev.virtual:
+        return []
+    found = []
+    for other in ctx.hub.devices.values():
+        try:
+            ctx.hub.check_replace(dev.address, other.address)
+        except FrameError:
+            continue
+        found.append(other.serial)
+    return sorted(found)
+
+
+def _replace_hint(ctx: _Context, dev: MaxDevice) -> bool:
+    if dev.virtual or dev.paired_at is None or time.time() - dev.paired_at > REPLACE_HINT_S:
+        return False
+    if dev.links or dev.pending_links:
+        return False
+    return any(
+        other is not dev and not other.virtual
+        and ((other.is_heating_thermostat and dev.is_heating_thermostat) or other.device_type is dev.device_type)
+        for other in ctx.hub.devices.values()
+    )
+
+
 def _device(ctx: _Context, dev: MaxDevice) -> dict[str, Any]:
     device = ctx.device_entry(dev.serial)
     area_id = None if device is None else device.area_id
@@ -277,6 +307,10 @@ def _device(ctx: _Context, dev: MaxDevice) -> dict[str, Any]:
         "source": dev.source if dev.virtual else "",
         "source_ok": dev.source_ok if dev.virtual else True,
         "removing": dev.removing,
+        # Devices that can take this one's place (#29): freshly paired, same type, free.
+        "replace_candidates": _replace_candidates(ctx, dev),
+        # Paired lately, nothing linked, another device of its type exists: a replacement?
+        "replace_hint": _replace_hint(ctx, dev),
         # Virtual wall thermostat: how the room temperature reaches its thermostats
         # ("group", "addressed", None without a thermostat).
         "room_form": (
@@ -317,6 +351,8 @@ def _device(ctx: _Context, dev: MaxDevice) -> dict[str, Any]:
         "poll_minutes": dev.poll_minutes if dev.is_heating_thermostat else None,
         "week_profile": dev.week_profile,
         "week_profile_writing": list(dev.week_profile_writing),
+        # Days taken over from a replaced device, not written yet (#29).
+        "week_profile_pending": [day for day in WEEKDAYS if day in dev.week_profile_pending],
         "week_profile_error": dev.week_profile_error,
     }
 
@@ -782,6 +818,36 @@ async def ws_set_time(hass: HomeAssistant, connection: websocket_api.ActiveConne
     connection.send_result(msg["id"])
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "eq3_max/replace_device", vol.Required("device_id"): str, vol.Required("new_device_id"): str}
+)
+@websocket_api.async_response
+async def ws_replace_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Let a freshly paired device take the place of an old one of its type (#29).
+    Answers with the old device's factory reset: acked, unacked, not_sent or None (a
+    window contact or eco button gets none)."""
+    try:
+        entry, old = resolve_max_device(hass, msg["device_id"])
+        new_entry, new = resolve_max_device(hass, msg["new_device_id"])
+        if new_entry.entry_id != entry.entry_id:
+            raise invalid("different_radio_modules")
+        coordinator = entry.runtime_data
+        if not coordinator.hub.connected:
+            raise failed("not_connected")
+        try:
+            result = await coordinator.async_replace(old.serial, new.serial)
+        except FrameError as err:
+            raise translated(err, ServiceValidationError, hass.config.language) from err
+    except ServiceValidationError as err:
+        _error(connection, msg, err)
+        return
+    except HomeAssistantError as err:
+        _failure(connection, msg, err)
+        return
+    connection.send_result(msg["id"], {"reset": None if result is None else result.value})
+
+
 # --- virtual devices ---
 
 # Source domain per virtual device type: window contact from a binary sensor, wall
@@ -883,3 +949,93 @@ def ws_remove_virtual(hass: HomeAssistant, connection: websocket_api.ActiveConne
         return
     connection.send_result(msg["id"], {"removed": removed})
     async_dispatcher_send(hass, SIGNAL_PANEL_UPDATE)
+
+
+# --- hydraulic balancing light (#30) ----------------------------------------------------------
+
+
+def _balancing(hass: HomeAssistant, entry_id: str):
+    entry = hass.config_entries.async_get_entry(entry_id)
+    if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
+        raise invalid("hub_not_loaded")
+    return entry.runtime_data.balancing
+
+
+def _balancing_result(manager) -> dict[str, Any]:
+    return manager.summary()
+
+
+@websocket_api.websocket_command({vol.Required("type"): "eq3_max/balancing/summary"})
+@callback
+def ws_balancing_summary(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Read only, for every user: the balancing card shows it on any dashboard. Changing
+    anything stays with the admin commands."""
+    entries = []
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        manager = getattr(getattr(entry, "runtime_data", None), "balancing", None)
+        if manager is None or manager.mode == "off":
+            continue
+        entries.append({"entry_id": entry.entry_id, "title": entry.title, **manager.summary()})
+    connection.send_result(msg["id"], {"entries": entries})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "eq3_max/balancing", vol.Required("entry_id"): str})
+@callback
+def ws_balancing(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    try:
+        manager = _balancing(hass, msg["entry_id"])
+    except HomeAssistantError as err:
+        _error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], _balancing_result(manager))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "eq3_max/balancing/apply", vol.Required("entry_id"): str, vol.Required("room"): str}
+)
+@callback
+def ws_balancing_apply(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    try:
+        manager = _balancing(hass, msg["entry_id"])
+        manager.apply(msg["room"])
+    except (HomeAssistantError, FrameError) as err:
+        _error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], _balancing_result(manager))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eq3_max/balancing/exclude",
+        vol.Required("entry_id"): str,
+        vol.Required("room"): str,
+        vol.Required("excluded"): bool,
+    }
+)
+@callback
+def ws_balancing_exclude(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    try:
+        manager = _balancing(hass, msg["entry_id"])
+    except HomeAssistantError as err:
+        _error(connection, msg, err)
+        return
+    manager.set_excluded(msg["room"], msg["excluded"])
+    connection.send_result(msg["id"], _balancing_result(manager))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "eq3_max/balancing/unfreeze", vol.Required("entry_id"): str, vol.Required("room"): str}
+)
+@callback
+def ws_balancing_unfreeze(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    try:
+        manager = _balancing(hass, msg["entry_id"])
+    except HomeAssistantError as err:
+        _error(connection, msg, err)
+        return
+    manager.unfreeze(msg["room"])
+    connection.send_result(msg["id"], _balancing_result(manager))

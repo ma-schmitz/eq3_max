@@ -28,3 +28,26 @@ waarden. Toont een thermostaat daarna ‘InS’, druk dan op de boostknop (zie [
 **Tussenstekker (BC-TS-Sw-Pl, vanaf 0.8.0):** wordt ingeleerd en verschijnt, maar alleen met RSSI en
 ‘laatst gezien’; schakelen is nog niet mogelijk. Zijn telegrammen staan in het logboek (‘plug adapter,
 not supported yet’). Heb je er een, dan helpt een opname in een issue.
+
+## Apparaat vervangen
+
+Is een thermostaat, raamcontact of eco-knop defect of wil je hem door een ander exemplaar vervangen,
+leer dan eerst het nieuwe apparaat in. Open daarna op de pagina ‘eQ-3 MAX!’ het **oude** apparaat en
+kies in het tabblad ‘Koppelingen’ onder **Apparaat vervangen** het nieuwe. Aangeboden worden
+apparaten van hetzelfde type zonder koppelingen en zonder groep; radiatorthermostaat en
+radiatorthermostaat+ gelden als één type. Wat in de afgelopen zeven dagen is ingeleerd, staat bovenaan
+en is gemarkeerd met ‘nieuw’. Kies je een ouder apparaat, dan waarschuwt de bevestiging dat zijn eigen
+entiteiten en geschiedenis worden verwijderd.
+
+Na bevestiging neemt het nieuwe apparaat naam, ruimte, radiomodule, groep, koppelingen (ook met
+virtuele apparaten), instellingen, temperatuuropvraging en de bekende dagen van het weekprogramma over.
+Entiteiten, entiteits-ID’s en geschiedenis blijven, automatiseringen werken ongewijzigd door. Het
+weekprogramma schrijft de integratie op de achtergrond; wat niet doorkomt, probeert ze opnieuw bij de
+volgende melding van het apparaat en na elke herstart.
+
+Het oude apparaat verdwijnt uit Home Assistant. Een thermostaat krijgt nog een fabrieksreset als hij
+antwoordt; meldt de pagina dat die niet bevestigd is en hangt het apparaat nog ergens, zet het dan met
+de hand terug. Partners die eraan gekoppeld waren, krijgen de opdracht het los te koppelen. Een net
+ingeleerd apparaat toont een week lang de hint dat het misschien een oud apparaat vervangt.
+
+Virtuele apparaten worden niet vervangen; bij hen wijzig je de bron.

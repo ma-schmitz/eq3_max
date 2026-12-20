@@ -56,7 +56,15 @@
     für App und Fernzugriff. Was das heißt und welche Wege es gibt:
     [MAX! weiter nutzen](weiter-nutzen.md).
 
-??? question "Warum dauert ein Stellbefehl manchmal bis zu 10 Sekunden?"
+??? question "Ein Thermostat ist defekt – muss ich alles neu einrichten?"
+    Nein. Das neue Gerät anlernen und beim alten unter „Gerät ersetzen“ auswählen; Name,
+    Einstellungen, Verknüpfungen und Entity-IDs bleiben. Siehe [Gerät ersetzen](handbuch/anlernen.md#gerat-ersetzen).
+
+??? question "Manche Räume werden viel schneller warm als andere"
+    Oft nimmt das Wasser den bequemsten Weg durch die schnellen Räume. eq3_max kann die Räume
+    vergleichen und die schnellen drosseln: [Hydraulischer Abgleich light](handbuch/abgleich.md).
+
+??? question "Warum dauert ein Stellbefehl manchmal bis zu etwa 13 Sekunden?"
     Jedes Telegramm braucht 1 s Weckpräambel. Kommt die Quittung nicht innerhalb von 3 s,
     wird bis zu dreimal wiederholt. Bei gleichzeitiger Bedienung am Gerät (Wandthermostat,
     Taster) können sich Funktelegramme überlagern.

@@ -31,8 +31,9 @@ Wert — Automationen kippen dadurch nicht.
 
 ## Diagnose
 
-Geräteseite des Funkmoduls → „Diagnose herunterladen“: Verbindungsart und -ziel, Stick-Version, Verbindung, Sendezeit,
-Warteschlange, alle Gerätezustände und die letzten Rohtelegramme je Gerät.
+Geräte & Dienste → eQ-3 MAX! → ⋮ → „Diagnose herunterladen“: Verbindungsart und -ziel, Stick-Version, Verbindung, Sendezeit,
+Warteschlange, alle Gerätezustände, die letzten Rohtelegramme je Gerät, die Tabelle des hydraulischen Abgleichs
+(`balancing`) und stumme Heizkörperthermostate virtueller Wandthermostate (`silent_room_mates`).
 
 **Telegramm-Trace.** Der Logger `custom_components.eq3_max.trace` schreibt auf Stufe `info`
 jede Zeile zum (`-> Zs…`) und vom Funkmodul (`<- Z…`) sowie das Sendefenster schlafender
@@ -57,10 +58,10 @@ nur weil die Integration neu geladen wurde. Gilt ab der ersten echten Änderung 
 
 ## Grenzen
 
-- Wochenprogramme lassen sich schreiben ([Aktionen](aktionen.md#eq3_maxset_week_profile)), aber nicht aus den Geräten
-  auslesen; die Integration kennt nur, was sie selbst geschrieben hat.
-- Konfiguration wird nicht vom Gerät gelesen (die Geräte können das nicht). Einzige Ausnahme:
-  Der Wandthermostat meldet, ob er Soll- oder Ist-Temperatur anzeigt.
+- Temperaturen, Ventil-Einstellungen und Wochenprogramme liest eq3_max vom Gerät, wenn es sie nicht
+  kennt (ab 0.13.1, siehe [Gerätekonfiguration](konfiguration.md)). Andere Einstellungen wie Gruppe
+  und Verknüpfungen lassen sich nicht lesen; der Wandthermostat meldet aber, ob er Soll- oder
+  Ist-Temperatur anzeigt.
 - Ein Wandthermostat verlangt nach einem Batteriewechsel Datum und Uhrzeit am Gerät; in
   dieser Eingabe nimmt es keine Funkantwort an. Seine Funkfehler-Anzeige geht wieder aus,
   sobald es eine Meldung erfolgreich losgeworden ist.

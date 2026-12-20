@@ -46,6 +46,7 @@ Funkadresse als „Hardware-Version“) und hängt am Gerät **„eQ-3 MAX! Funk
 | `ausstehend` | gesendeter, noch nicht quittierter Sollwert |
 | `ausstehend_modus` | Modus des ausstehenden Befehls |
 | `bis` | Endzeit im Modus „Abwesend“ (vom Gerät gemeldet) |
+| `abwesend_temperatur` | Urlaubstemperatur aus den Optionen |
 
 ### Wandthermostat
 
@@ -72,5 +73,5 @@ herausgefiltert.
 | `binary_sensor.eq3_max_verbunden` | Stick verbunden |
 | `sensor.eq3_max_sendezeit_1h` | Sendezeit der letzten Stunde in s (gesetzlich erlaubt: 36 s = 1 %) |
 | `sensor.eq3_max_warteschlange` | wartende Befehle |
-| `sensor.eq3_max_waermebedarf` | Wärmebedarf: am weitesten geöffnetes Ventil in %, dazu Mittel und je Bereich ([Blaupausen](blaupausen.md)) |
+| `sensor.eq3_max_waermebedarf` | Wärmebedarf: am weitesten geöffnetes Ventil in %, dazu Mittel und je Bereich ([Blaupausen](blaupausen.md)), Ventile am Limit und Median ([Abgleich](abgleich.md)) |
 | `button.eq3_max_anlernen` | öffnet das Anlernfenster für 60 s |

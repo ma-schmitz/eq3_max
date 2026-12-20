@@ -57,7 +57,15 @@
     for the app and remote access. What that means and which ways there are:
     [Keep using MAX!](weiter-nutzen.md).
 
-??? question "Why does a set command sometimes take up to 10 seconds?"
+??? question "A thermostat is broken – do I have to set everything up again?"
+    No. Pair the new device, then choose it under "Replace device" on the old one; name,
+    settings, links and entity IDs stay. See [Replacing a device](handbuch/anlernen.md#replacing-a-device).
+
+??? question "Some rooms warm up much faster than others"
+    Often the water takes the easiest way through the fast rooms. eq3_max can compare the rooms
+    and throttle the fast ones: [Hydraulic balancing light](handbuch/abgleich.md).
+
+??? question "Why does a set command sometimes take up to about 13 seconds?"
     Every telegram needs a 1 s wake-up preamble. If the acknowledgement does not arrive within 3 s,
     it is repeated up to three times. If the device is operated at the same time (wall thermostat,
     button), radio telegrams can overlap.

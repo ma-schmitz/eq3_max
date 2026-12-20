@@ -46,6 +46,7 @@ radioadres als ‘Hardwareversie’) en hangt onder het apparaat **‘eQ-3 MAX!-
 | `ausstehend` | (in behandeling) doeltemperatuur verzonden, maar nog niet bevestigd |
 | `ausstehend_modus` | Modus van de openstaande opdracht |
 | `bis` | (tot) eindtijd in de modus ‘Afwezig’ (door het apparaat gemeld) |
+| `abwesend_temperatur` | (afwezigheidstemperatuur) uit de opties |
 
 ### Wandthermostaat
 
@@ -72,5 +73,5 @@ herhaalt, worden eruit gefilterd.
 | `binary_sensor.eq3_max_verbunden` | Stick verbonden |
 | `sensor.eq3_max_sendezeit_1h` | Zendtijd van het afgelopen uur in s (wettelijke grens: 36 s = 1 %) |
 | `sensor.eq3_max_warteschlange` | Opdrachten in de wachtrij |
-| `sensor.eq3_max_waermebedarf` | Warmtevraag: verst geopende klep in %, plus gemiddelde en per ruimte ([Blauwdrukken](blaupausen.md)) |
+| `sensor.eq3_max_waermebedarf` | Warmtevraag: verst geopende klep in %, plus gemiddelde en per ruimte ([Blauwdrukken](blaupausen.md)), kleppen op het limiet en mediaan ([Inregelen](abgleich.md)) |
 | `button.eq3_max_anlernen` | Opent het inleervenster voor 60 s |

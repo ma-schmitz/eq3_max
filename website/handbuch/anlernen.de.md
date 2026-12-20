@@ -29,3 +29,26 @@ seine Werte. Steht ein Thermostat danach auf „InS“, Boost-Taste drücken (si
 **Zwischenstecker (BC-TS-Sw-Pl, ab 0.8.0):** wird angelernt und erscheint, aber nur mit RSSI
 und „zuletzt gemeldet“; steuern lässt er sich noch nicht. Seine Telegramme stehen im Log
 („plug adapter, not supported yet“). Wer einen hat, hilft mit einem Mitschnitt als Issue.
+
+## Gerät ersetzen
+
+Ist ein Thermostat, Fensterkontakt oder Eco-Taster defekt oder soll gegen ein anderes Exemplar
+getauscht werden, lernt man zuerst das neue Gerät an. Danach öffnet man auf der Seite „eQ-3 MAX!“
+das **alte** Gerät und wählt im Reiter „Verknüpfungen“ unter **Gerät ersetzen** das neue aus. Zur
+Auswahl stehen Geräte desselben Typs ohne Verknüpfungen und ohne Gruppe; Heizkörperthermostat und
+Heizkörperthermostat+ gelten als ein Typ. Was in den letzten sieben Tagen angelernt wurde, steht oben
+und ist mit „neu“ markiert. Wählt man ein älteres Gerät, warnt die Bestätigung: dessen eigene
+Entitäten und Verlauf werden gelöscht.
+
+Nach der Bestätigung übernimmt das neue Gerät Namen, Bereich, Funkmodul, Gruppe, Verknüpfungen
+(auch zu virtuellen Geräten), Einstellungen, Temperaturabfrage und die bekannten Tage des
+Wochenprogramms. Entitäten, Entity-IDs und Verlauf bleiben, Automationen laufen ohne Änderung
+weiter. Das Wochenprogramm schreibt die Integration im Hintergrund; was nicht durchkommt, versucht
+sie bei der nächsten Meldung des Geräts und nach jedem Neustart erneut.
+
+Das alte Gerät verschwindet aus Home Assistant. Ein Thermostat bekommt noch einen Werksreset, falls
+es antwortet; meldet die Seite, dass er nicht bestätigt wurde, und hängt das Gerät noch irgendwo,
+setzt man es von Hand zurück. Partner, die es verknüpft hatten, bekommen den Auftrag, es zu lösen.
+Ein frisch angelerntes Gerät zeigt eine Woche lang den Hinweis, dass es vielleicht ein altes ersetzt.
+
+Virtuelle Geräte werden nicht ersetzt; bei ihnen ändert man die Quelle.

@@ -149,6 +149,32 @@
     }
   }, 500);
   const q = new URLSearchParams(location.search);
+  // ?selftest=pflege: the screen reader region survives updates, a very narrow tile wraps.
+  if (q.get("selftest") === "pflege") {
+    setTimeout(() => {
+      const out = [];
+      const card = window.cards[0];
+      const live = () => card.shadowRoot.querySelector("[role=status]");
+      const before = live();
+      hass.states["binary_sensor.ht_wz_lowbat"] = { state: "on", attributes: {} };
+      card.hass = { ...hass };
+      out.push("live_kept=" + (before !== null && live() === before));
+      out.push("live_text=" + live().textContent);
+      out.push("live_single=" + card.shadowRoot.querySelectorAll("[role=status]").length);
+      const tile = window.cards[6];
+      tile.parentElement.style.width = "155px";
+      tile.hass = { ...hass };
+      requestAnimationFrame(() => {
+        const r = tile.shadowRoot;
+        const ha = r.querySelector("ha-card");
+        const left = r.querySelector(".left").getBoundingClientRect();
+        const right = r.querySelector(".right").getBoundingClientRect();
+        out.push("tile_wrapped=" + (right.top >= left.bottom - 1));
+        out.push("tile_no_overflow=" + (ha.scrollWidth <= ha.clientWidth + 1));
+        document.body.setAttribute("data-selftest", out.join(" "));
+      });
+    }, 300);
+  }
   if (q.get("selftest") === "minors") {
     setTimeout(async () => {
       const out = [];

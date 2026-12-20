@@ -57,7 +57,15 @@
     app en toegang op afstand uitgeschakeld. Wat dat betekent en welke wegen er zijn:
     [MAX! blijven gebruiken](weiter-nutzen.md).
 
-??? question "Waarom duurt een instelopdracht soms tot 10 seconden?"
+??? question "Een thermostaat is defect – moet ik alles opnieuw instellen?"
+    Nee. Leer het nieuwe apparaat in en kies het bij het oude onder ‘Apparaat vervangen’; naam,
+    instellingen, koppelingen en entiteits-ID's blijven. Zie [Apparaat vervangen](handbuch/anlernen.md#apparaat-vervangen).
+
+??? question "Sommige ruimtes worden veel sneller warm dan andere"
+    Vaak neemt het water de makkelijkste weg door de snelle ruimtes. eq3_max kan de ruimtes
+    vergelijken en de snelle afknijpen: [Hydraulisch inregelen light](handbuch/abgleich.md).
+
+??? question "Waarom duurt een instelopdracht soms tot ongeveer 13 seconden?"
     Elk telegram heeft een wekpreambule van 1 s nodig. Komt de bevestiging niet binnen 3 s,
     dan wordt het tot drie keer herhaald. Wordt het apparaat tegelijk bediend (wandthermostaat,
     schakelaar), dan kunnen radiotelegrammen elkaar overlappen.

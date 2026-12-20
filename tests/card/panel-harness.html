@@ -99,6 +99,12 @@
   const et = add("push_button", L("Eco-Taster Flur", "Eco button hall"), "og", "event.eco_taster_flur",
     { rssi: -74, ago: 21, radio: RADIO_OG });
 
+  // Freshly paired, nothing linked yet: it can take the kitchen thermostat's place (#29).
+  const neu = add("heating_thermostat", "KEQ0000099", "eg", "climate.keq0000099",
+    { target: 21.0, measured: 20.5, mode: "auto", valve: 0, rssi: -60, ago: 1 });
+  neu.replace_hint = true;
+  ku.replace_candidates = [neu.serial];
+
   const link = (a, b) => { a.links.partners.push(ref(b)); b.links.partners.push(ref(a)); };
   link(wz, wzw); link(ku, kf); link(bo, et); link(sz, et);
 
@@ -125,10 +131,46 @@
     factory_week_profile: {},
   };
 
+  // Abgleich (#30): ?selftest=balancing schaltet von "off" auf "suggest".
+  const balancing = { mode: qs.get("tab") === "abgleich" ? "suggest" : "off", median_rise: 1.6, median_steady: 30, rooms: [
+    { room: "NEQ0000001", name: "Wohnzimmer", kind: "wall", members: ["Wandthermostat", "Heizkörper"], events: 6, days: 9,
+      rise: 1.2, minutes: 95, not_reached: 0.5, steady: 62, limit: 70, suggested: 80, reason: "slow", hint: null,
+      blocked: null, history: [{ t: 1765000000, old: 80, new: 70, source: "auto", reason: "fast" }],
+      rises: [[1764400000, 2.1], [1764700000, 1.9], [1765200000, 1.3], [1765500000, 1.2]] },
+    { room: "MEQ0000002", name: "Bad", kind: "valve", members: ["Bad"], events: 0, days: 2,
+      rise: null, minutes: null, not_reached: null, steady: 20, limit: 100, suggested: null, reason: null, hint: "learning",
+      blocked: null, history: [] },
+  ] };
+  // ?balancing=suggest|auto: section with four made-up rooms for the handbook images.
+  if (qs.get("balancing")) {
+    const de = !en;
+    balancing.mode = qs.get("balancing");
+    balancing.rooms = [
+      { room: "NEQ0000011", area_id: "az", rises: [[1765100000, 2.9], [1765300000, 2.7], [1765500000, 2.5], [1765700000, 2.6]], name: de ? "Arbeitszimmer" : "Study", kind: "wall", members: [de ? "Wandthermostat" : "Wall thermostat", de ? "Heizkörper" : "Radiator"],
+        events: 9, days: 7, rise: 2.6, minutes: 35, not_reached: 0, steady: 24, limit: 100, suggested: 90, reason: "fast", hint: null,
+        blocked: null, history: [] },
+      { room: "NEQ0000012", area_id: "sz", rises: [[1765150000, 0.8], [1765350000, 0.6], [1765550000, 0.7]], name: de ? "Schlafzimmer" : "Bedroom", kind: "wall", members: [de ? "Wandthermostat" : "Wall thermostat", de ? "Heizkörper" : "Radiator"],
+        events: 8, days: 7, rise: 0.7, minutes: 150, not_reached: 0.6, steady: 92, limit: 100, suggested: null, reason: null, hint: "check_supply",
+        blocked: null, history: [] },
+      { room: "MEQ0000013", area_id: "fl", name: de ? "Flur" : "Hall", kind: "valve", members: [de ? "Flur" : "Hall"],
+        events: 0, days: 3, rise: null, minutes: null, not_reached: null, steady: 18, limit: 100, suggested: null, reason: null, hint: "learning",
+        blocked: null, history: [] },
+      { room: "MEQ0000014", area_id: "hr", name: de ? "Hobbyraum" : "Hobby room", kind: "valve", members: [de ? "Hobbyraum" : "Hobby room"],
+        events: 0, days: 7, rise: null, minutes: null, not_reached: null, steady: 40, limit: 80, suggested: 90, reason: "steady_high", hint: null,
+        blocked: "frozen", history: [
+          { t: 1765800000, old: 90, new: 80, source: "auto", reason: "steady_low" },
+          { t: 1766400000, old: 80, new: 90, source: "manual_apply", reason: "steady_high" },
+        ] },
+    ];
+  }
+  const sentMessages = [];
   const connection = {
     async subscribeMessage() { return async () => {}; },
     async sendMessagePromise(msg) {
+      sentMessages.push(msg);
       if (msg.type === "eq3_max/overview") return overview;
+      if (msg.type === "eq3_max/replace_device") return { reset: "unacked" };
+      if (msg.type === "eq3_max/balancing") return balancing;
       // The user's own order (feature "Anordnen"): thermostats first in the ground floor.
       if (msg.type === "frontend/get_user_data") {
         return { value: { areas: {}, devices: { demo: { eg: [wz, wzw, ku, kf, hd, gt].map((d) => d.serial) } } } };
@@ -163,11 +205,132 @@
   panel.hass = {
     locale: { language: en ? "en" : "de" }, language: en ? "en" : "de",
     user: { is_admin: true }, themes: { darkMode: dark },
-    areas: { eg: { area_id: "eg", name: AREAS.eg }, og: { area_id: "og", name: AREAS.og } },
+    areas: { eg: { area_id: "eg", name: AREAS.eg }, og: { area_id: "og", name: AREAS.og },
+      // Rooms of ?balancing= on two floors, so the tab draws the house.
+      az: { area_id: "az", name: L("Arbeitszimmer", "Study"), floor_id: "f1" }, sz: { area_id: "sz", name: L("Schlafzimmer", "Bedroom"), floor_id: "f1" },
+      fl: { area_id: "fl", name: L("Flur", "Hall"), floor_id: "f0" }, hr: { area_id: "hr", name: L("Hobbyraum", "Hobby room"), floor_id: "f0" } },
+    floors: { f0: { floor_id: "f0", name: AREAS.eg, level: 0 }, f1: { floor_id: "f1", name: AREAS.og, level: 1 } },
     states, connection,
   };
   if (qs.get("arrange")) {
     setTimeout(() => { panel._arrange = true; panel._render(); }, 300);
+  }
+  // ?selftest=embedded: without embedded the toolbar is there, with it not; the devices stay.
+  if (qs.get("selftest") === "embedded") {
+    setTimeout(() => {
+      const root = panel.shadowRoot;
+      const out = { toolbar: !!root.querySelector(".toolbar") };
+      panel.embedded = true;
+      out.toolbar_embedded = !!root.querySelector(".toolbar");
+      out.min_height_embedded = getComputedStyle(panel).minHeight;
+      out.devices = root.querySelectorAll(".dev, .card, .tile").length > 0;
+      panel.embedded = false;
+      out.toolbar_back = !!root.querySelector(".toolbar");
+      document.body.dataset.selftest = JSON.stringify(out);
+    }, 300);
+  }
+  // ?selftest=replace: "Gerät ersetzen" at the kitchen thermostat, the hint at the new one.
+  if (qs.get("selftest") === "replace") {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      const out = {};
+      await wait(300);
+      const root = panel.shadowRoot;
+      panel._selected = { entryId: "demo", serial: neu.serial }; panel._tab = "links"; panel._render();
+      await wait(50);
+      out.hint = !!root.querySelector(".drawer .notice") && root.querySelector(".drawer .notice").textContent.includes("Gerät ersetzen");
+      panel._selected = { entryId: "demo", serial: ku.serial }; panel._tab = "links"; panel._render();
+      await wait(50);
+      const section = root.querySelector(".drawer .replace");
+      out.section = !!section;
+      const select = section.querySelector("select");
+      out.options = [...select.options].map((o) => o.value).filter(Boolean);
+      select.value = neu.serial; select.dispatchEvent(new Event("change"));
+      await wait(50);
+      const button = [...root.querySelectorAll(".drawer .replace button")].find((b) => b.textContent.startsWith("Ersetzen"));
+      out.enabled = !button.disabled;
+      button.click();
+      await wait(50);
+      const confirm = root.querySelector(".drawer .replace .confirm");
+      out.confirm = !!confirm && confirm.textContent.includes("KEQ0000099");
+      confirm.querySelector("button.danger").click();
+      await wait(200);
+      const call = sentMessages.find((m) => m.type === "eq3_max/replace_device");
+      out.call = call ? `${call.device_id}>${call.new_device_id}` : null;
+      out.expected = `${ku.device_id}>${neu.device_id}`;
+      out.toast = (root.querySelector(".toast") || {}).textContent || "";
+      document.body.dataset.selftest = JSON.stringify(out);
+    })();
+  }
+  // ?selftest=balancing: no tab while off; tab "Abgleich" with graphic and room detail,
+  // the question before applying, exclude, history.
+  if (qs.get("selftest") === "balancing") {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      const out = {};
+      await wait(300);
+      const root = panel.shadowRoot;
+      out.off_no_tabs = !root.querySelector(".views");
+      balancing.mode = "suggest";
+      await panel._load();
+      await wait(100);
+      const tabs = [...root.querySelectorAll(".views button")];
+      out.tabs = tabs.map((b) => b.textContent);
+      out.no_section_on_devices = !root.querySelector(".balancing, .balview");
+      tabs.find((b) => b.textContent === "Abgleich").click();
+      await wait(400);
+      out.graphic = !!root.querySelector(".balview eq3-max-balancing-graphic")?.shadowRoot?.querySelector("svg [data-room]");
+      out.detail = root.querySelector(".baldetail h3")?.textContent;
+      out.chart = !!root.querySelector(".baldetail svg.balchart");
+      out.history = root.querySelectorAll(".baldetail ul.balhist li").length;
+      root.querySelector("eq3-max-balancing-graphic").dispatchEvent(new CustomEvent("room-select", { detail: { room: "MEQ0000002" }, bubbles: true, composed: true }));
+      await wait(50);
+      out.selected = root.querySelector(".baldetail h3")?.textContent;
+      out.no_apply_without_step = ![...root.querySelectorAll(".baldetail button")].some((b) => b.textContent === "Übernehmen");
+      [...root.querySelectorAll(".baldetail button")].find((b) => b.textContent === "Ausnehmen").click();
+      await wait(100);
+      const exclude = sentMessages.find((m) => m.type === "eq3_max/balancing/exclude");
+      out.exclude = exclude ? `${exclude.room}:${exclude.excluded}` : null;
+      root.querySelector("eq3-max-balancing-graphic").dispatchEvent(new CustomEvent("room-select", { detail: { room: "NEQ0000001" }, bubbles: true, composed: true }));
+      await wait(50);
+      [...root.querySelectorAll(".baldetail button")].find((b) => b.textContent === "Übernehmen").click();
+      await wait(50);
+      const confirm = root.querySelector(".baldetail .confirm");
+      out.confirm = !!confirm && confirm.textContent.includes("70") && confirm.textContent.includes("80");
+      out.sent_before_yes = sentMessages.some((m) => m.type === "eq3_max/balancing/apply");
+      confirm.querySelector("button.danger").click();
+      await wait(100);
+      const apply = sentMessages.find((m) => m.type === "eq3_max/balancing/apply");
+      out.apply = apply ? `${apply.entry_id}|${apply.room}` : null;
+      document.body.dataset.selftest = JSON.stringify(out);
+    })();
+  }
+  // ?selftest=reroute: the page is already open on "Geräte"; the card navigates to the tab (HA keeps the element).
+  if (qs.get("selftest") === "reroute") {
+    (async () => {
+      await new Promise((r) => setTimeout(r, 300));
+      balancing.mode = "suggest";
+      await panel._load();
+      await new Promise((r) => setTimeout(r, 100));
+      const root = panel.shadowRoot;
+      const before = !!root.querySelector(".balview");
+      history.pushState(null, "", location.pathname + "?tab=abgleich&room=MEQ0000002");
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      await new Promise((r) => setTimeout(r, 300));
+      document.body.dataset.selftest = JSON.stringify({ before, view: !!root.querySelector(".balview"),
+        detail: root.querySelector(".baldetail h3")?.textContent });
+    })();
+  }
+  // ?selftest=balancingurl&tab=abgleich&room=…: the link from the card opens the tab with the room.
+  if (qs.get("selftest") === "balancingurl") {
+    setTimeout(() => {
+      const root = panel.shadowRoot;
+      document.body.dataset.selftest = JSON.stringify({
+        view: !!root.querySelector(".balview"),
+        graphic: !!root.querySelector(".balview eq3-max-balancing-graphic")?.shadowRoot?.querySelector("svg [data-room]"),
+        detail: root.querySelector(".baldetail h3")?.textContent,
+      });
+    }, 1200);
   }
   // ?rects=1: positions of the area headings for cutting screenshots (tools/screenshots.py).
   if (qs.get("rects")) {
@@ -176,7 +339,9 @@
         const r = el.getBoundingClientRect();
         return [r.left, r.top + scrollY, r.right, r.bottom + scrollY];
       });
-      document.body.dataset.rects = JSON.stringify({ areas: rects, height: document.documentElement.scrollHeight });
+      const bal = panel.shadowRoot.querySelector(".balview");
+      const balBox = bal ? (({ left, top, right, bottom }) => [left, top + window.scrollY, right, bottom + window.scrollY])(bal.getBoundingClientRect()) : null;
+      document.body.dataset.rects = JSON.stringify({ areas: rects, balancing: balBox, height: document.documentElement.scrollHeight });
     }, 3000);
   }
 </script>

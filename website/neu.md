@@ -2,6 +2,16 @@
 
 The main additions of the last versions – all details in the [changelog](changelog.md).
 
+## 0.14 – House card, device swap and hydraulic balancing
+
+| New | What for | More |
+|---|---|---|
+| **House card** | all MAX! rooms by area on one dashboard card, with current and target temperature, valve, open windows and low batteries; sets the house or single areas to away and shows who has not acknowledged yet – without admin rights too; requested by Black2Jack77 | [Thermostat card](handbuch/karte.md#house-card) |
+| **Admin card** | the "eQ-3 MAX!" panel as a card in a dashboard of your own, for admins | [Thermostat card](handbuch/karte.md#admin-card) |
+| **Replace a device** | replace a broken thermostat, window contact or eco button in one step by a freshly paired device; name, area, settings, links and entity IDs stay; requested by lpaolini | [Pairing devices](handbuch/anlernen.md#replacing-a-device) |
+| **Hydraulic balancing light** | compares how fast the rooms warm up and throttles the fast ones via "valve maximum"; off, suggestions only or automatic; with an animated graphic of the house on the panel and as a card; idea by Hansjshx | [Hydraulic balancing](handbuch/abgleich.md) |
+| **Silent radiators save airtime** | a radiator thermostat that no longer answers the virtual wall thermostat gets the room temperature less often | [Virtual devices](handbuch/virtuelle-geraete.md) |
+
 ## 0.13 – ESP32 as radio module
 
 | New | What for | More |

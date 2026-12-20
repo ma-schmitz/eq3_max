@@ -36,10 +36,12 @@ left out because it is developing quickly; its README has the current state.
 | Window contact / wall thermostat from any HA sensor | ✓ | – | ✓ |
 | Several radio modules with **one** central address | ✓ | – | – (one entry per CUL) |
 | Airtime sensor and 1 % brake | ✓ | – | ✓ (send budget) |
-| Own panel and dashboard card | ✓ | – | ✓ (several cards) |
-| Vacation | away preset + [blueprint](handbuch/blaupausen.md) | away preset | ✓ (own card) |
+| Own panel and dashboard cards (thermostat, house, admin) | ✓ | – | ✓ (several cards) |
+| Vacation | away preset, [house card](handbuch/karte.md#house-card) + [blueprint](handbuch/blaupausen.md) | away preset | ✓ (own card) |
 | Summer mode (valves open or off) | – | – | ✓ |
 | Heat demand sensor | ✓ | – | – |
+| Hydraulic balancing (suggestions or automatic) | ✓ | – | – |
+| Replace a broken device in one step | ✓ | – | – |
 | Languages | EN, DE, NL | HA languages | EN, DE |
 | Licence | MIT | Apache 2.0 (HA core) | GPL-3.0 |
 
@@ -62,7 +64,8 @@ up every link again. This is where eq3_max is different:
 - **You come from Homegear, FHEM or a Cube and want to keep your pairings:** eq3_max.
 - **You start from scratch with a CUL:** eq3_max and MAX-via-Cul both suit. MAX-via-Cul has
   ready-made cards for week programs, vacation and summer mode; eq3_max has its own panel, the
-  thermostat card, several radio modules under one address and the heat demand sensor. Try the one
+  thermostat and house card, several radio modules under one address, the heat demand sensor and
+  hydraulic balancing light. Try the one
   whose screenshots you like better – both are local and free.
 - **You want an ESP32 radio module instead of a stick:** both work. esphome-max is built for the ESP
   from the ground up (GPL-3.0); devices that are already paired have to be reset to factory settings

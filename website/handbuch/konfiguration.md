@@ -12,7 +12,7 @@ On the device page of each thermostat under **Configuration**:
 | `select.…_boost_dauer` | Boost duration | ✓ | ✓ (from 0.7.0) |
 | `number.…_boost_ventil` | Valve opening during boost | ✓ | – |
 | `select.…_entkalkung_tag`, `number.…_entkalkung_stunde` | Weekly valve decalcification | ✓ | – |
-| `number.…_ventil_max` / `_ventil_offset` | Maximum opening, valve offset (%) | ✓ | – |
+| `number.…_ventil_max` / `_ventil_offset` | Maximum opening, valve offset (%); the maximum can also be set by [hydraulic balancing](abgleich.md) | ✓ | – |
 | `select.…_anzeige` | Display shows set or current temperature | – | ✓ (from 0.8.0) |
 | `select.…_ist_abfragen` | Poll the current temperature (off, 15 min … 4 h) | ✓ (from 0.8.0) | – |
 

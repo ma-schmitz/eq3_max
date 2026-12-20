@@ -2,6 +2,16 @@
 
 De belangrijkste toevoegingen van de laatste versies – alle details in de [changelog](changelog.md).
 
+## 0.14 – Huiskaart, apparaat vervangen en hydraulisch inregelen
+
+| Nieuw | Waarvoor | Meer |
+|---|---|---|
+| **Huiskaart** | alle MAX!-ruimtes per gebied op één dashboardkaart, met huidige en doeltemperatuur, klep, open ramen en zwakke batterijen; zet het huis of losse gebieden op afwezig en toont wie de opdracht nog niet heeft bevestigd – ook zonder beheerdersrechten; wens van Black2Jack77 | [Thermostaatkaart](handbuch/karte.md#huiskaart) |
+| **Beheerkaart** | de pagina „eQ-3 MAX!” als kaart in een eigen dashboard, voor beheerders | [Thermostaatkaart](handbuch/karte.md#beheerkaart) |
+| **Apparaat vervangen** | een defecte thermostaat, raamcontact of eco-knop in één stap vervangen door een nieuw ingeleerd apparaat; naam, ruimte, instellingen, koppelingen en entiteits-ID's blijven; wens van lpaolini | [Apparaten inleren](handbuch/anlernen.md#apparaat-vervangen) |
+| **Hydraulisch inregelen light** | vergelijkt hoe snel de ruimtes opwarmen en knijpt de snelle af via „klep maximaal”; uit, alleen voorstellen of automatisch; met een bewegende grafiek van het huis op de pagina en als kaart; idee van Hansjshx | [Hydraulisch inregelen](handbuch/abgleich.md) |
+| **Stille radiatoren besparen zendtijd** | een radiatorthermostaat die de virtuele wandthermostaat niet meer antwoordt, krijgt de ruimtetemperatuur minder vaak | [Virtuele apparaten](handbuch/virtuelle-geraete.md) |
+
 ## 0.13 – ESP32 als radiomodule
 
 | Nieuw | Waarvoor | Meer |

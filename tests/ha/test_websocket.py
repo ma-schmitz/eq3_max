@@ -54,6 +54,11 @@ def by_serial(section):
         {"type": "eq3_max/create_virtual", "entry_id": "x", "kind": "window", "name": "n", "source": "binary_sensor.x"},
         {"type": "eq3_max/update_virtual", "device_id": "x", "source": "binary_sensor.x"},
         {"type": "eq3_max/remove_virtual", "device_id": "x"},
+        {"type": "eq3_max/replace_device", "device_id": "x", "new_device_id": "y"},
+        {"type": "eq3_max/balancing", "entry_id": "x"},
+        {"type": "eq3_max/balancing/apply", "entry_id": "x", "room": "r"},
+        {"type": "eq3_max/balancing/exclude", "entry_id": "x", "room": "r", "excluded": True},
+        {"type": "eq3_max/balancing/unfreeze", "entry_id": "x", "room": "r"},
     ],
 )
 async def test_commands_require_admin(hass, setup_entry, fake_hub, hass_ws_client, hass_read_only_access_token, msg):
@@ -855,3 +860,71 @@ async def test_set_radio_of_a_virtual_device_is_a_clean_error(hass, hass_ws_clie
         await hass_ws_client(hass), type="eq3_max/set_radio", device_id=_virtual_id(hass, "VIRT111111"), radio=""
     )
     assert not res["success"] and res["error"]["translation_key"] == "virtual_no_radio"
+
+
+# --- replacing a device (#29) ---
+
+NEW_HT, NEW_SERIAL = 0x1A0001, "NEW0000001"
+
+
+async def _paired(hass, fake_hub, *, paired_at=None):
+    from custom_components.eq3_max.protocol.devices import MaxDevice  # noqa: PLC0415
+
+    new = MaxDevice(NEW_HT, NEW_SERIAL, DeviceType.HEATING_THERMOSTAT, name=NEW_SERIAL)
+    new.paired_at = paired_at
+    fake_hub.last.on_device_added(new)
+    await hass.async_block_till_done()
+    fake_hub.last.devices[NEW_HT].paired_at = paired_at  # the store keeps it in real life
+    return dr.async_get(hass).async_get_device(identifiers={(DOMAIN, NEW_SERIAL)}).id
+
+
+async def test_replace_device_over_websocket(hass, setup_entry, fake_hub, hass_ws_client):
+    new_id = await _paired(hass, fake_hub)
+    old_id = device_id(hass, HT)
+    client = await hass_ws_client(hass)
+    reply = await call(client, type="eq3_max/replace_device", device_id=old_id, new_device_id=new_id)
+    assert reply["success"], reply
+    assert reply["result"] == {"reset": None}
+    await hass.async_block_till_done()
+    serials = [d["serial"] for d in setup_entry.data["devices"]]
+    assert NEW_SERIAL in serials and SERIALS[HT] not in serials
+    kept = dr.async_get(hass).async_get(old_id)
+    assert (DOMAIN, NEW_SERIAL) in kept.identifiers
+
+
+async def test_replace_device_refused_translated_and_nothing_changed(hass, setup_entry, fake_hub, hass_ws_client):
+    new_id = await _paired(hass, fake_hub)
+    hub = fake_hub.last
+    client = await hass_ws_client(hass)
+    reply = await call(client, type="eq3_max/replace_device", device_id=device_id(hass, FK), new_device_id=new_id)
+    assert not reply["success"] and reply["error"]["translation_key"] == "replace_type"
+    reply = await call(client, type="eq3_max/replace_device", device_id="nope", new_device_id=new_id)
+    assert not reply["success"] and reply["error"]["translation_key"] == "device_id_unknown"
+    hub.connected = False
+    reply = await call(client, type="eq3_max/replace_device", device_id=device_id(hass, HT), new_device_id=new_id)
+    assert not reply["success"] and reply["error"]["translation_key"] == "not_connected"
+    assert getattr(hub, "replaced", None) is None
+    assert SERIALS[HT] in [d["serial"] for d in setup_entry.data["devices"]]
+
+
+async def test_overview_offers_candidates_and_the_hint(hass, setup_entry, fake_hub, hass_ws_client):
+    import time  # noqa: PLC0415
+
+    await _paired(hass, fake_hub, paired_at=time.time() - 3600)
+    client = await hass_ws_client(hass)
+    devices = by_serial((await overview(client))["entries"][0])
+    assert devices[SERIALS[HT]]["replace_candidates"] == [NEW_SERIAL]
+    assert devices[SERIALS[WT]]["replace_candidates"] == []
+    assert devices[NEW_SERIAL]["replace_hint"] is True
+    assert devices[SERIALS[HT]]["replace_hint"] is False
+    fake_hub.last.devices[NEW_HT].paired_at = time.time() - 8 * 86400               # nach 7 Tagen nicht mehr
+    devices = by_serial((await overview(client))["entries"][0])
+    assert devices[NEW_SERIAL]["replace_hint"] is False
+
+
+async def test_overview_shows_the_taken_over_week_as_pending(hass, setup_entry, fake_hub, hass_ws_client):
+    fake_hub.last.devices[HT].week_profile_pending = {"Montag": [{"temperature": 21.0, "until": "24:00"}]}
+    client = await hass_ws_client(hass)
+    devices = by_serial((await overview(client))["entries"][0])
+    assert devices[SERIALS[HT]]["week_profile_pending"] == ["Montag"]
+    assert devices[SERIALS[WT]]["week_profile_pending"] == []

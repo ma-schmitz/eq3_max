@@ -190,6 +190,13 @@ Mehr Räume verteilen Sie auf mehrere Funkmodule ([Mehrere Funkmodule](funkmodul
     Temperaturtelegramme lassen. Die Thermostate regeln in dieser Zeit nach ihrem eigenen
     Fühler und kehren danach zum Raumfühler zurück.
 
+**Stumme Heizkörperthermostate (ab 0.14.0).** Lässt ein Heizkörperthermostat die Raumtemperatur
+dreimal hintereinander unbeantwortet (Batterie leer, außer Reichweite), bekommt es sie nur noch
+nach 10, dann 20, dann alle 30 Minuten. Jedes dieser Telegramme kostet über eine Sekunde der 36 s
+pro Stunde. Die anderen Thermostate des Raums behalten ihren Takt. Sobald das Gerät wieder etwas
+sendet, ist es sofort zurück. Das Log meldet beides, die Diagnose listet die Geräte unter
+`silent_room_mates`.
+
 ## Grenzen in 0.10.0
 
 - Die **Thermostate**, die Sie mit einem virtuellen Wandthermostat verknüpfen, müssen an

@@ -6,7 +6,8 @@ Alle acties (vroeger ‘diensten’) met velden en voorbeelden staan nu onder
 ## Een apparaat verwijderen
 
 ‘Apparaat verwijderen’ op de apparaatpagina verwijdert een apparaat alleen uit HA (geen radio-opdracht). Handig
-voor apparaten die fysiek niet meer bestaan.
+voor apparaten die fysiek niet meer bestaan. Wil je een defect apparaat door een nieuw vervangen,
+verwijder het dan niet, maar gebruik [Apparaat vervangen](anlernen.md#apparaat-vervangen) – entiteiten en verloop blijven.
 
 ## Opties
 
@@ -24,6 +25,8 @@ verbinding start de integratie opnieuw, de instellingen niet.
 | Gebruikers zonder beheerdersrechten mogen apparaatinstellingen wijzigen | aan | comfort/eco, correctie, raam, boost, klep, display (entiteiten, thermostaatkaart); vanaf 0.8.0 |
 | Gebruikers zonder beheerdersrechten mogen weekprogramma's wijzigen | aan | `set_week_profile`, `copy_week_profile`, thermostaatkaart; vanaf 0.8.0 |
 | Doeltemperaturen 4,5 en 30,5 °C tonen als “Uit” en “Aan” | uit | alleen op de pagina ‘eQ-3 MAX!’, zoals op het display van de apparaten; de thermostaatentiteiten melden nog steeds de temperatuur; vanaf 0.9.1 |
+| Hydraulisch inregelen light | uit | uit, alleen voorstellen of automatisch, zie [Hydraulisch inregelen](abgleich.md) |
+| Buitentemperatuur | leeg | vrijwillig; opwarmingen bij 15 °C of meer buiten tellen dan niet |
 
 ## Wie mag wat (vanaf 0.8.0)
 
@@ -31,7 +34,9 @@ Home Assistant kent geen rechten per entiteit: elke gebruiker mag elke dienst aa
 controleert de aanroeper daarom zelf:
 
 - **Alleen beheerders:** `factory_reset`, `link`, `unlink`, de keuze van de radiomodule en de
-  inleerknop (vanaf 0.8.2).
+  inleerknop (vanaf 0.8.2), de pagina ‘eQ-3 MAX!’ met alles erop (apparaat vervangen,
+  hydraulisch inregelen) en de beheerkaart. De huiskaart werkt zonder beheerdersrechten, ze
+  gebruikt alleen `set_away`.
 - **Volgens optie** (zie hierboven, standaard open): apparaatinstellingen en weekprogramma's.
 - **Altijd open:** temperatuur, modus, presets, `set_away`, `set_time`.
 

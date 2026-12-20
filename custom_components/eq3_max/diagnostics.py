@@ -20,4 +20,10 @@ async def async_get_config_entry_diagnostics(hass, entry) -> dict[str, Any]:
         "radio_status": hub.radio_status(),
         "devices": {str(a): d.to_dict() for a, d in hub.devices.items()},
         "raw_history": {str(a): list(lines) for a, lines in hub.raw_history.items()},
+        # Thermostats left out of their room's round as silent (virtual wall thermostats).
+        "silent_room_mates": {
+            f"{wall:06X}": [f"{a:06X}" for a in mates] for wall, mates in hub.virtual.throttled().items()
+        },
+        # Hydraulic balancing light (#30): per room figures, suggestion, lock and history.
+        "balancing": {"mode": entry.runtime_data.balancing.mode, "rooms": entry.runtime_data.balancing.table()},
     }

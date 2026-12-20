@@ -188,6 +188,12 @@ class MaxDevice:
     # the device may hold the old day, the new one or (two telegrams) half of each, so
     # the stored copy says nothing about them. Stored: a restart must not forget it.
     week_profile_doubt: list[str] = field(default_factory=list)
+    # Days to be written to this device (taken over from a replaced one), same form as
+    # week_profile; a day leaves once acknowledged. Stored: the write outlives a restart.
+    week_profile_pending: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    # Hub wall time of the pairing (eq3_max 0.14+, None for older devices): the panel offers
+    # "replaces an old device?" for a while.
+    paired_at: float | None = None
     # A write in progress: weekday names not acknowledged yet (not stored).
     week_profile_writing: list[str] = field(default_factory=list)
     # Why the last write stopped early, until the next write (German, not stored).
@@ -585,6 +591,10 @@ class MaxDevice:
         del data["week_profile_writing"], data["week_profile_error"], data["last_poke"]
         if not data["week_profile_doubt"]:
             del data["week_profile_doubt"]  # only when there is something to remember
+        if not data["week_profile_pending"]:
+            del data["week_profile_pending"]
+        if data["paired_at"] is None:
+            del data["paired_at"]  # imported and older devices: entry items stay as they were
         data["device_type"] = int(self.device_type)
         data["mode"] = None if self.mode is None else int(self.mode)
         data["pending_mode"] = None if self.pending_mode is None else int(self.pending_mode)
@@ -628,11 +638,12 @@ class MaxDevice:
             )
         values["device_type"] = DeviceType(values["device_type"])
         values["radio"] = str(values.get("radio") or "")
-        values["week_profile"] = {
-            str(day): [dict(point) for point in points]
-            for day, points in (values.get("week_profile") or {}).items()
-            if day in WEEKDAYS and isinstance(points, list)
-        }
+        for key in ("week_profile", "week_profile_pending"):
+            values[key] = {
+                str(day): [dict(point) for point in points]
+                for day, points in (values.get(key) or {}).items()
+                if day in WEEKDAYS and isinstance(points, list)
+            }
         values["rssi_by_radio"] = {str(k): float(v) for k, v in (values.get("rssi_by_radio") or {}).items()}
         for key in ("mode", "pending_mode", "resume_mode"):
             if values.get(key) is not None:

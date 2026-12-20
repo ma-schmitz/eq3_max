@@ -13,6 +13,8 @@ devices on two radio modules, the user's own order in the ground floor.
   panel-{de,en}.png        whole page, 1440 px wide
   panel-hero-{de,en}.png   top left part (radio modules, first cards) for README and home page
   panel-handy-{de,en}.png  phone width, "Anordnen" on, upper floor folded
+  abgleich-{de,en}.png     tab "Abgleich" (?balancing=suggest&tab=abgleich), four made-up rooms on two floors
+  abgleich-karte-{de,en}.png  balancing card (overview-harness.html?shot=balancingcard)
 
 Tour for the README (website/assets/tour-{de,en}.gif): panel, reception overview (?rf=1), card
 with pop-up, week program – four captioned slides; uses the images above, so make them first.
@@ -59,7 +61,7 @@ def browser() -> str:
 
 def chromium(width: int, height: int, *args: str, scale: int = 1) -> str:
     return subprocess.run(
-        [browser(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=5000",
+        [browser(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion", "--virtual-time-budget=5000",
          f"--window-size={width},{height}", f"--force-device-scale-factor={scale}", *args],
         capture_output=True, text=True, timeout=120, check=True,
     ).stdout
@@ -134,6 +136,26 @@ def panel(base: str) -> None:
         top = int(info["areas"][0][1]) - 44  # the "Fertig" button above the first area
         bottom = int(info["areas"][-1][3]) + 12  # down to the folded upper floor
         save(page.crop((0, top * scale, 500 * scale, bottom * scale)), ASSETS / f"panel-handy-{lang}.png")
+
+
+def balancing(base: str) -> None:
+    """Tab "Abgleich" (website/assets/abgleich-{de,en}.png) with four made-up rooms on two floors, and the
+    balancing card (abgleich-karte-{de,en}.png)."""
+    scale = 2
+    for lang in ("de", "en"):
+        url = f"{base}/tests/card/panel-harness.html?lang={lang}&balancing=suggest&tab=abgleich&room=NEQ0000011"
+        info = rects(url, 1200, 900, "data-rects")
+        height = int(info["height"]) + 16
+        page = shot(url, 1200, height, scale)
+        left, top, right, bottom = (int(v) for v in info["balancing"])
+        save(page.crop(((left - 8) * scale, (top - 8) * scale, (right + 8) * scale, (bottom + 8) * scale)), ASSETS / f"abgleich-{lang}.png")
+
+        url = f"{base}/tests/card/overview-harness.html?lang={lang}&shot=balancingcard"
+        page = shot(url, 480, 620, scale)
+        bbox = page.convert("L").point(lambda v: 255 if v < 236 else 0).getbbox()
+        if bbox:
+            page = page.crop((max(0, bbox[0] - 16), max(0, bbox[1] - 16), min(page.width, bbox[2] + 16), min(page.height, bbox[3] + 16)))
+        save(page, ASSETS / f"abgleich-karte-{lang}.png")
 
 
 TOUR_SIZE = (1000, 680)
@@ -244,7 +266,7 @@ def main() -> None:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
-        parts = {"cards": cards, "popups": popups, "panel": panel, "tour": tour, "social": social}
+        parts = {"cards": cards, "popups": popups, "panel": panel, "balancing": balancing, "tour": tour, "social": social}
         chosen = sys.argv[1:] or list(parts)
         if unknown := [name for name in chosen if name not in parts]:
             raise SystemExit(f"unknown: {', '.join(unknown)} (choose from {', '.join(parts)})")

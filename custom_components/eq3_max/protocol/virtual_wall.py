@@ -75,6 +75,12 @@ WT_LOVF_BACKOFF_S = 60.0
 # After this long without a telegram (s) the drop is limited against the thermostats' own
 # reading: they went back to their sensor.
 WT_PAUSE_S = 600.0
+# A thermostat that left this many addressed room temperatures in a row unanswered (empty
+# battery, out of range) is left out of the round robin: it gets one after the pauses
+# below (s; the last one repeats) until it is heard again. Each costs ~1.1 s of airtime;
+# without an answer it regulates on its own sensor anyway (idea: MAX-via-Cul 0.6.23).
+WT_SILENT_AFTER = 3
+WT_SILENT_PAUSES_S = (600.0, 1200.0, 1800.0)
 # A room's timer never fires sooner than this (s): no busy loop on clock differences.
 WT_TIMER_MIN_S = 0.05
 # What a 0x42 can carry (degrees C); outside it the source counts as unavailable.
@@ -115,6 +121,10 @@ class WallThermostats:
         # not: the next one waits the room's interval (an unreachable thermostat must not
         # cost an attempt per tick).
         self._attempted_at: dict[int, float] = {}
+        # Thermostat address -> addressed room temperatures on air in a row without its
+        # answer, and the hub time before which it gets none while it counts as silent.
+        self._misses: dict[int, int] = {}
+        self._silent_until: dict[int, float] = {}
         # Wall thermostat address -> timer for its next telegram (the hub's 60 s tick is
         # only the safety net), and hub time before which none is built (reserve, LOVF).
         self._wall_timers: dict[int, asyncio.TimerHandle] = {}
@@ -410,8 +420,12 @@ class WallThermostats:
         group, module = self._room_group(mates)
         cadence = self._cadence(mates)
         # Addressed, each thermostat needs one every cadence: the room sends N times as
-        # often, round robin.
-        interval = cadence if group else cadence / len(mates)
+        # often, round robin. A silent thermostat is out of the round until its pause is over.
+        active = mates if group else [mate for mate in mates if not self._resting(mate.address, now)]
+        if not active:
+            self._arm(address, min(self._silent_until[mate.address] for mate in mates) - now)
+            return
+        interval = cadence if group else cadence / len(active)
         attempted_at = self._attempted_at.get(address)
         if attempted_at is None and wall.sent_at is not None and 0 <= now - wall.sent_at < cadence:
             # After a restart: delivered a moment ago, the next is due on the usual cadence
@@ -421,8 +435,18 @@ class WallThermostats:
         owed = self._window_owed.get(address)
         if owed and not group:
             owed &= {mate.address for mate in mates}  # one that left the room is owed nothing
-        if not owed and attempted_at is not None and now - attempted_at < interval:
-            self._arm(address, attempted_at + interval - now)
+        # A silent one gets the window state with its next turn.
+        owed_now = owed & {mate.address for mate in active} if owed and not group else owed
+        last = attempted_at
+        if len(active) < len(mates):
+            # The ones still in the round keep their own rhythm: a silent one's attempt
+            # does not push theirs back.
+            turns = self._turns.get(address, {})
+            last = max((turns[m.address] for m in active if m.address in turns), default=attempted_at)
+        if not owed_now and last is not None and now - last < interval:
+            due = last + interval
+            resting = [self._silent_until[m.address] for m in mates if m not in active]
+            self._arm(address, min([due, *resting]) - now)
             return
         measured, sent_at = wall.measured, wall.sent_at
         reference = self._reference(wall, mates, now)
@@ -444,10 +468,12 @@ class WallThermostats:
             scheduler = self._hub._radio_of(mates[0]).scheduler
         else:
             turns = self._turns.get(address, {})
-            candidates = [mate for mate in mates if mate.address in owed] if owed else mates
+            candidates = [mate for mate in active if mate.address in owed_now] if owed_now else active
             dst = min(candidates, key=lambda mate: turns.get(mate.address, float("-inf"))).address
             radio = None
             scheduler = self._hub._scheduler_for(dst)
+            if self._misses.get(dst, 0) >= WT_SILENT_AFTER:
+                starved = False  # a silent one's rare telegram does not jump the queue
         window = self.window_open(address)
         self._window_last[address] = window
         cmd = Command(
@@ -463,7 +489,7 @@ class WallThermostats:
             expire_on_lovf=True,
         )
         cmd.deadline = scheduler.now() + WT_EXPIRE_S
-        immediate = bool(owed)
+        immediate = bool(owed_now)  # a window telegram only if it goes to one owed it
         cmd.on_done = lambda _ok: self._temp_done(address, cmd, value, window, scheduler, immediate)
         self._temps[address] = cmd
         self._temp_schedulers[address] = scheduler
@@ -712,6 +738,7 @@ class WallThermostats:
             self._attempted_at[address] = aired
             if cmd.dst:
                 self._turns.setdefault(address, {})[cmd.dst] = aired
+                self._count_answer(cmd.dst, cmd.outcome is Outcome.ACKED, aired)
             self._lovf_logged.discard(address)
             if immediate:
                 self._window_air.setdefault(address, []).append(aired)
@@ -774,6 +801,48 @@ class WallThermostats:
             ),
             None,
         )
+
+    def _resting(self, mate: int, now: float) -> bool:
+        until = self._silent_until.get(mate)
+        return until is not None and now < until
+
+    def _count_answer(self, mate: int, answered: bool, aired: float) -> None:
+        """An addressed room temperature to `mate` went on air: count its silence."""
+        if answered:
+            self.mate_heard(mate)
+            return
+        misses = self._misses[mate] = self._misses.get(mate, 0) + 1
+        if misses < WT_SILENT_AFTER:
+            return
+        pause = WT_SILENT_PAUSES_S[min(misses - WT_SILENT_AFTER, len(WT_SILENT_PAUSES_S) - 1)]
+        self._silent_until[mate] = aired + pause
+        if misses == WT_SILENT_AFTER:
+            dev = self._hub.devices.get(mate)
+            _LOGGER.warning(
+                "MAX! %s: %d room temperatures in a row unanswered (battery, range?) - left out "
+                "of the room's round, one every %.0f-%.0f min until it is heard again",
+                mate if dev is None else f"{dev.name or dev.serial} ({dev.serial})",
+                misses, WT_SILENT_PAUSES_S[0] / 60, WT_SILENT_PAUSES_S[-1] / 60,
+            )
+
+    def mate_heard(self, mate: int) -> None:
+        """A thermostat answered or sent something: back in the round at once."""
+        self._misses.pop(mate, None)
+        if self._silent_until.pop(mate, None) is not None:
+            dev = self._hub.devices.get(mate)
+            _LOGGER.info(
+                "MAX! %s: heard again, back in the room's round",
+                mate if dev is None else f"{dev.name or dev.serial} ({dev.serial})",
+            )
+
+    def throttled(self) -> dict[int, list[int]]:
+        """Virtual wall thermostat -> its thermostats left out as silent (diagnostics)."""
+        out: dict[int, list[int]] = {}
+        for wall in self._walls():
+            silent = sorted(m.address for m in self._mates(wall) if m.address in self._silent_until)
+            if silent:
+                out[wall.address] = silent
+        return out
 
     def _mates(self, wall: MaxDevice) -> list[MaxDevice]:
         """The radiator thermostats that carry the link with the wall thermostat."""

@@ -5,7 +5,53 @@
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [0.14.0] – 2026-12-20
+
+Eine Karte für das ganze Haus, ein defektes Gerät in einem Schritt ersetzen und ein zuschaltbarer hydraulischer
+Abgleich light, der schnelle Räume drosselt, damit bei den langsamen mehr Wasser ankommt.
+
+### Neu
+- **Gerät ersetzen** (#29, Wunsch von lpaolini): Ein defektes oder getauschtes Thermostat, Fensterkontakt
+  oder Eco-Taster lässt sich jetzt in einem Schritt durch ein frisch angelerntes Gerät desselben Typs ersetzen.
+  Auf der Seite „eQ-3 MAX!“ beim alten Gerät im Reiter „Verknüpfungen“ unter „Gerät ersetzen“ das neue wählen.
+  Das neue übernimmt Namen, Bereich, Funkmodul, Gruppe, Verknüpfungen, Einstellungen, Temperaturabfrage und die
+  bekannten Tage des Wochenprogramms; Entity-IDs und Verlauf bleiben. Das alte bekommt einen Werksreset, falls es
+  antwortet, und verschwindet; seine Partner werden angewiesen, es zu lösen. Ein frisch angelerntes Gerät zeigt
+  eine Woche lang den Hinweis, dass es vielleicht ein altes ersetzt.
+- **Hauskarte und Verwaltungskarte** (#27, Wunsch von Black2Jack77): Die neue Dashboard-Karte
+  `eq3-max-overview-card` zeigt alle MAX!-Räume nach Bereichen mit Ist- und Soll-Temperatur, Ventil, offenen
+  Fenstern und schwachen Batterien und setzt das ganze Haus oder einzelne Bereiche auf Abwesend. Sie zeigt,
+  welche Räume den Befehl noch nicht bestätigt haben, und beendet die Abwesenheit wieder. Sie braucht keine
+  Admin-Rechte. `eq3-max-panel-card` bettet die Seite „eQ-3 MAX!“ für Admins in ein eigenes Dashboard ein.
+  Thermostate haben dafür das neue Attribut `abwesend_temperatur`.
+- **Hydraulischer Abgleich light** (#30, Idee und Dank an Hansjshx): eq3_max vergleicht, wie schnell die Räume
+  warm werden und wie weit ihre Ventile im Mittel offen stehen, und schlägt je Raum ein „Ventil maximal“ vor,
+  in Schritten von 10 %. Räume ohne Wandthermostat werden nur nach dem Ventil beurteilt. In den Optionen
+  wählbar: aus (Vorgabe), nur Vorschläge (Reiter „Abgleich“ auf der Seite „eQ-3 MAX!“ mit „Übernehmen“ nach
+  Rückfrage) oder automatisch (nachts, ein Raum pro Nacht). Der Reiter zeigt in einer bewegten Grafik, wie das
+  warme Wasser verteilt wird: ein Haus nach den Etagen von Home Assistant, ohne Etagen ein Rohrstrang, und je
+  Raum eine Kurve der Aufheizraten. Die neue Kachel `eq3-max-balancing-card` bringt die Grafik aufs Dashboard,
+  auch für Nutzer ohne Adminrechte. Bremsen: ein Schritt je Raum und Woche, Einfrieren bei Hin
+  und Her, 28 Tage Ruhe nach einer Änderung von Hand, kein Schreiben ohne gelesenen Ventil-Satz, Räume
+  ausnehmbar. Der Abgleich drosselt nur, er ersetzt keinen Abgleich durch den Heizungsbauer. Der Sensor
+  Wärmebedarf hat dazu die Attribute `am_limit` und `median`, die Diagnose die Tabelle mit Verlauf.
+- **Stumme Heizkörper bremsen die Sendezeit nicht mehr aus:** Ein Heizkörperthermostat, das die
+  Raumtemperatur eines virtuellen Wandthermostats dreimal hintereinander nicht beantwortet (Batterie leer,
+  außer Reichweite), bekommt sie nur noch nach 10, dann 20, dann alle 30 Minuten. Jedes dieser Telegramme kostet
+  gut eine Sekunde der 36 Sekunden pro Stunde. Die anderen Heizkörper des Raums laufen im normalen Takt weiter.
+  Sobald das Gerät wieder etwas sendet, ist es sofort wieder dabei. Das Log meldet beides, die Diagnose listet
+  die betroffenen Geräte (`silent_room_mates`). Die Idee stammt aus MAX-via-Cul.
+
+### Behoben
+- **Kartenauswahl:** Haus- und Verwaltungskarte hießen in jeder Sprache deutsch; Namen und Beschreibungen aller drei Karten folgen jetzt der Sprache von Home Assistant.
+- **Website:** Knöpfe und Kacheln der deutschen und niederländischen Startseite führten auf die englischen Seiten.
+- **Quittungstabelle des ESP32-Funkmoduls nach einem Neustart:** Eine Zeitmeldung eines Wandthermostats wird
+  vor dem ersten Verbinden nicht mehr doppelt quittiert. Kommt das Hauptmodul nach dem Start 10 Minuten lang
+  nicht, quittiert Home Assistant wieder selbst für die virtuellen Geräte. Ein USB-Hauptmodul übernimmt keine
+  gespeicherte Tabelle. Bricht das Schreiben der Tabelle mittendrin ab, gilt das bereits Geschriebene.
+- **Thermostatkarte:** Bildschirmleser sagen „Batterie schwach“ und „Funkfehler“ jetzt an (der Ansagebereich
+  wurde bisher bei jeder Aktualisierung neu gebaut). Hinweise in Warnfarbe werden auch so dargestellt. Die
+  Kachel bleibt in sehr schmalen Spalten (etwa 155 px) bedienbar: Symbole und Ventil rutschen unter den Wert.
 
 ## [0.13.1] – 2026-12-14
 

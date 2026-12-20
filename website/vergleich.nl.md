@@ -36,10 +36,12 @@ ontbreekt omdat het zich snel ontwikkelt; de actuele stand staat in zijn README.
 | Raamcontact / wandthermostaat uit een willekeurige HA-sensor | ✓ | – | ✓ |
 | Meerdere radiomodules met **één** centrale-adres | ✓ | – | – (één item per CUL) |
 | Zendtijdsensor en 1%-rem | ✓ | – | ✓ (zendbudget) |
-| Eigen pagina en dashboardkaart | ✓ | – | ✓ (meerdere kaarten) |
-| Vakantie | preset "Afwezig" + [blauwdruk](handbuch/blaupausen.md) | preset "Afwezig" | ✓ (eigen kaart) |
+| Eigen pagina en dashboardkaarten (thermostaat, huis, beheer) | ✓ | – | ✓ (meerdere kaarten) |
+| Vakantie | preset "Afwezig", [huiskaart](handbuch/karte.md#huiskaart) + [blauwdruk](handbuch/blaupausen.md) | preset "Afwezig" | ✓ (eigen kaart) |
 | Zomerstand (kleppen open of uit) | – | – | ✓ |
 | Sensor warmtevraag | ✓ | – | – |
+| Hydraulisch inregelen (voorstellen of automatisch) | ✓ | – | – |
+| Defect apparaat in één stap vervangen | ✓ | – | – |
 | Talen | NL, DE, EN | HA-talen | DE, EN |
 | Licentie | MIT | Apache 2.0 (HA-kern) | GPL-3.0 |
 
@@ -62,7 +64,8 @@ opnieuw instellen. Hier onderscheidt eq3_max zich:
 - **Je komt van Homegear, FHEM of een Cube en wilt je koppelingen houden:** eq3_max.
 - **Je begint opnieuw met een CUL:** eq3_max en MAX-via-Cul passen allebei. MAX-via-Cul heeft kant-en-
   klare kaarten voor weekprogramma, vakantie en zomerstand; eq3_max heeft de eigen pagina, de
-  thermostaatkaart, meerdere radiomodules onder één adres en de warmtevraag. Probeer degene waarvan
+  thermostaat- en huiskaart, meerdere radiomodules onder één adres, de warmtevraag en
+  hydraulisch inregelen light. Probeer degene waarvan
   je de schermafbeeldingen het mooist vindt – beide draaien lokaal en gratis.
 - **Je wilt een ESP32-radiomodule in plaats van een stick:** beide kan. esphome-max is van de grond af
   voor de ESP gebouwd (GPL-3.0); al ingeleerde apparaten moeten daarvoor naar fabrieksinstellingen

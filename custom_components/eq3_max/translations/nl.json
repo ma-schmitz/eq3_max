@@ -148,14 +148,18 @@
           "away_hours": "Afwezigheidsduur (uren)",
           "allow_user_config": "Gebruikers zonder beheerdersrechten mogen apparaatinstellingen wijzigen",
           "allow_user_week_profile": "Gebruikers zonder beheerdersrechten mogen weekprogramma's wijzigen",
-          "show_on_off": "Doeltemperaturen 4,5 en 30,5 °C tonen als “Uit” en “Aan”"
+          "show_on_off": "Doeltemperaturen 4,5 en 30,5 °C tonen als “Uit” en “Aan”",
+          "balancing": "Hydraulisch inregelen light",
+          "outdoor_sensor": "Buitentemperatuur (optioneel)"
         },
         "data_description": {
           "away_temperature": "Doeltemperatuur van de preset afwezig.",
           "away_hours": "De preset afwezig eindigt na zoveel uur, naar boven afgerond op het volgende halve uur.",
           "allow_user_config": "Comfort/eco, correctie, raam, boost, klep en display, bijv. vanuit de thermostaatkaart. Temperatuur en modus blijven voor iedereen open; beheerders en automatiseringen mogen het altijd.",
           "allow_user_week_profile": "Weekprogramma's schrijven (actie set_week_profile/copy_week_profile, thermostaatkaart).",
-          "show_on_off": "Pagina “eQ-3 MAX!”: zoals op het display van de apparaten. De thermostaatentiteiten melden nog steeds de temperatuur."
+          "show_on_off": "Pagina “eQ-3 MAX!”: zoals op het display van de apparaten. De thermostaatentiteiten melden nog steeds de temperatuur.",
+          "balancing": "Vergelijkt hoe snel de ruimtes opwarmen en stelt per ruimte een maximale klepopening voor. „Automatisch” schrijft hoogstens één ruimte per nacht, één stap per ruimte en week.",
+          "outdoor_sensor": "Opwarmingen bij 15 °C of meer buiten tellen niet mee."
         }
       },
       "radios": {
@@ -634,6 +638,21 @@
     "reset_running": {
       "message": "Er loopt al een fabrieksreset"
     },
+    "replace_same": {
+      "message": "Een apparaat kan zichzelf niet vervangen"
+    },
+    "replace_virtual": {
+      "message": "Virtuele apparaten worden niet vervangen"
+    },
+    "replace_type": {
+      "message": "Alleen een apparaat van hetzelfde type kan een ander vervangen"
+    },
+    "replace_not_free": {
+      "message": "Het nieuwe apparaat heeft al koppelingen of een groep – kies een net aangeleerd apparaat"
+    },
+    "replace_running": {
+      "message": "Voor dit apparaat loopt al een vervanging"
+    },
     "link_self": {
       "message": "Een apparaat kan niet met zichzelf worden gekoppeld"
     },
@@ -825,6 +844,15 @@
     },
     "import_path_not_allowed": {
       "message": "Het bestand {path} ligt buiten de configuratiemap en de onder allowlist_external_dirs toegestane mappen"
+    },
+    "balancing_blocked": {
+      "message": "De ruimte mag nu niet worden gewijzigd ({reason})"
+    },
+    "balancing_no_step": {
+      "message": "Voor deze ruimte is geen wijziging voorgesteld"
+    },
+    "balancing_unread": {
+      "message": "De klepinstellingen van {devices} zijn nog niet gelezen en zouden worden overschreven. Probeer het opnieuw zodra ze gelezen zijn."
     }
   },
   "selector": {
@@ -838,6 +866,13 @@
         "donnerstag": "Donderdag",
         "freitag": "Vrijdag",
         "alle": "alle dagen"
+      }
+    },
+    "balancing": {
+      "options": {
+        "off": "Uit",
+        "suggest": "Alleen voorstellen",
+        "auto": "Automatisch"
       }
     }
   }

@@ -5,7 +5,51 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.14.0] – 2026-12-20
+
+A card for the whole house, swapping a broken device in one step, and an optional hydraulic balancing light
+that throttles fast rooms so the slow ones get more water.
+
+### New
+- **Replace a device** (#29, requested by lpaolini): a broken or swapped thermostat, window contact or eco
+  button can now be replaced in one step by a freshly paired device of the same type. On the "eQ-3 MAX!" page,
+  open the old device and pick the new one under "Replace device" in the "Links" tab. The new device takes over
+  name, area, radio module, group, links, settings, temperature polling and the known days of the week program;
+  entity IDs and history stay. The old one gets a factory reset if it answers and disappears; its partners are
+  told to remove it. For a week, a freshly paired device shows a hint that it might replace an old one.
+- **House card and admin card** (#27, requested by Black2Jack77): the new dashboard card
+  `eq3-max-overview-card` shows all MAX! rooms by area with current and target temperature, valve, open
+  windows and low batteries, and sets the whole house or single areas to away. It shows which rooms have not
+  acknowledged the command yet and ends the away again. It needs no admin rights. `eq3-max-panel-card` embeds
+  the "eQ-3 MAX!" page in a dashboard of your own, for admins. Thermostats have the new attribute
+  `abwesend_temperatur` for this.
+- **Hydraulic balancing light** (#30, idea and thanks to Hansjshx): eq3_max compares how fast the rooms warm
+  up and how far their valves are open on average, and suggests a "valve maximum" per room in steps of 10 %.
+  Rooms without a wall thermostat are judged by the valve only. Selectable in the options: off (default),
+  suggestions only (a "Balancing" tab on the "eQ-3 MAX!" panel with "Apply" after a question) or automatic (at
+  night, one room per night). The tab shows an animated graphic of how the hot water is spread: a house by the
+  floors of Home Assistant, without floors a pipe run, and per room a chart of the heat-up rates. The new card
+  `eq3-max-balancing-card` puts the graphic on a dashboard, also for users without admin rights. Brakes: one step per room and week, frozen when it goes back and forth, 28 days of rest
+  after a change by hand, no write without a read valve set, rooms can be excluded. It only throttles; it does
+  not replace balancing by a heating engineer. The heat demand sensor gets the attributes `am_limit` and
+  `median`, the diagnostics the table with history.
+- **Silent radiator thermostats no longer eat the airtime:** a radiator thermostat that leaves the room
+  temperature of a virtual wall thermostat unanswered three times in a row (empty battery, out of range) gets it
+  only after 10, then 20, then every 30 minutes. Each of these telegrams costs over a second of the 36 seconds an
+  hour. The room's other radiator thermostats keep their normal rhythm. As soon as the device sends anything
+  again, it is back at once. The log reports both; the diagnostics list the devices (`silent_room_mates`).
+  The idea comes from MAX-via-Cul.
+
+### Fixed
+- **Card picker:** the house and admin card had German names in every language; names and descriptions of all three cards now follow the language of Home Assistant.
+- **Website:** the buttons and tiles of the German and Dutch home page led to the English pages.
+- **Acknowledgement table of the ESP32 radio module after a restart:** a wall thermostat's time report is no
+  longer acknowledged twice before the first connect. If the main module does not come within 10 minutes of the
+  start, Home Assistant acknowledges for the virtual devices itself again. A USB main module takes over no stored
+  table. If writing the table breaks off halfway, what was written counts.
+- **Thermostat card:** screen readers now announce "Battery low" and "Radio error" (the announcement region was
+  rebuilt on every update). Notes in the warning colour are shown that way. The tile stays usable in very narrow
+  columns (about 155 px): symbols and valve move below the value.
 
 ## [0.13.1] – 2026-12-14
 

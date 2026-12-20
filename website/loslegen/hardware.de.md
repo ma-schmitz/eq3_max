@@ -29,7 +29,7 @@ einen dritten zum Selbstbauen: [ESP32 + CC1101](#esp32-cc1101-selbstbau-ab-0130)
 !!! note "Funkbudget: höchstens 1 % Sendezeit"
     Im 868-MHz-Band darf jeder Sender höchstens 1 % der Zeit senden, also 36 s pro Stunde.
     eq3_max misst das (`sensor.eq3_max_sendezeit_1h`) und hält es mit der **Bremse** ein,
-    die bei neuen Einträgen eingeschaltet ist. Manche culfw-Builds (`nocredits`) prüfen das
+    die bei neuen Einträgen eingeschaltet ist. Manche culfw-Builds prüfen das
     Budget nicht selbst – dann sorgt allein die Bremse dafür; sie sollte an bleiben.
 
     Die Firmware führt ihr eigenes Guthaben und füllt 10 ms je Sekunde nach. Wie viel sie

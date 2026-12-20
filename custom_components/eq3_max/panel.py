@@ -33,13 +33,18 @@ __all__ = ["PANEL_URL_PATH", "async_register_panel", "async_unregister_panel"]
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 MODULE_FILE = "eq3-max-panel.js"
+BALANCING_FILE = "eq3-max-balancing.js"
 STATIC_URL = f"/{DOMAIN}_static"
 WEBCOMPONENT = "eq3-max-panel"
 DATA_PANEL = f"{DOMAIN}_panel"
 
 
 def _module_hash() -> str:
-    return hashlib.sha256((FRONTEND_DIR / MODULE_FILE).read_bytes()).hexdigest()[:8]
+    # The page loads the shared balancing graphic with its own suffix: both count.
+    digest = hashlib.sha256()
+    for name in (MODULE_FILE, BALANCING_FILE):
+        digest.update((FRONTEND_DIR / name).read_bytes())
+    return digest.hexdigest()[:8]
 
 
 async def async_register_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:

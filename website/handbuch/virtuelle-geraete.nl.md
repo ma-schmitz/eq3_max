@@ -186,6 +186,13 @@ Verdeel meer kamers over meerdere radiomodules ([Meerdere radiomodules](funkmodu
     temperatuurtelegrammen laten. De thermostaten regelen dan op hun eigen sensor en keren daarna
     terug naar de kamersensor.
 
+**Stille radiatorthermostaten (vanaf 0.14.0).** Laat een radiatorthermostaat de
+kamertemperatuur drie keer achter elkaar onbeantwoord (batterij leeg, buiten bereik), dan krijgt
+hij die nog maar na 10, dan 20, dan elke 30 minuten. Elk van deze telegrammen kost meer dan een
+seconde van de 36 s per uur. De andere thermostaten van de kamer houden hun ritme. Zodra het
+apparaat weer iets zendt, is het meteen terug. Het log meldt beide, de diagnose noemt de
+apparaten onder `silent_room_mates`.
+
 ## Beperkingen in 0.10.0
 
 - De **thermostaten** die je met een virtuele wandthermostaat koppelt, moeten aan een radiomodule

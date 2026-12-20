@@ -2,6 +2,16 @@
 
 Die wichtigsten Neuerungen der letzten Versionen – alle Details im [Changelog](changelog.md).
 
+## 0.14 – Hauskarte, Gerätetausch und hydraulischer Abgleich
+
+| Neu | Wozu | Mehr |
+|---|---|---|
+| **Hauskarte** | alle MAX!-Räume nach Bereichen auf einer Dashboard-Karte, mit Ist und Soll, Ventil, offenen Fenstern und schwachen Batterien; setzt das Haus oder einzelne Bereiche auf Abwesend und zeigt, wer den Befehl noch nicht bestätigt hat – auch ohne Admin-Rechte; Wunsch von Black2Jack77 | [Thermostatkarte](handbuch/karte.md#hauskarte) |
+| **Verwaltungskarte** | die Seite „eQ-3 MAX!“ als Karte im eigenen Dashboard, für Admins | [Thermostatkarte](handbuch/karte.md#verwaltungskarte) |
+| **Gerät ersetzen** | ein defektes Thermostat, Fensterkontakt oder Eco-Taster in einem Schritt durch ein neu angelerntes Gerät ersetzen; Name, Bereich, Einstellungen, Verknüpfungen und Entity-IDs bleiben; Wunsch von lpaolini | [Geräte anlernen](handbuch/anlernen.md#gerat-ersetzen) |
+| **Hydraulischer Abgleich light** | vergleicht, wie schnell die Räume warm werden, und drosselt die schnellen über „Ventil maximal“; aus, nur Vorschläge oder automatisch; mit bewegter Grafik des Hauses auf der Seite und als Kachel; Idee von Hansjshx | [Hydraulischer Abgleich](handbuch/abgleich.md) |
+| **Stumme Heizkörper sparen Sendezeit** | ein Heizkörperthermostat, das dem virtuellen Wandthermostat nicht mehr antwortet, bekommt die Raumtemperatur seltener | [Virtuelle Geräte](handbuch/virtuelle-geraete.md) |
+
 ## 0.13 – ESP32 als Funkmodul
 
 | Neu | Wozu | Mehr |

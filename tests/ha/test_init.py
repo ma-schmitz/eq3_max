@@ -220,6 +220,15 @@ async def test_diagnostics_include_raw_history(hass, setup_entry, fake_hub):
     fake_hub.last.raw_history[HT] = deque(["Z0B0100600A1B005C0FFEE00"], maxlen=10)
     data = await async_get_config_entry_diagnostics(hass, setup_entry)
     assert data["raw_history"] == {str(HT): ["Z0B0100600A1B005C0FFEE00"]}
+    assert data["silent_room_mates"] == {}
+
+
+async def test_diagnostics_list_thermostats_left_out_as_silent(hass, setup_entry, fake_hub):
+    from custom_components.eq3_max.diagnostics import async_get_config_entry_diagnostics
+
+    fake_hub.last.virtual.throttled = lambda: {0x111111: [HT]}
+    data = await async_get_config_entry_diagnostics(hass, setup_entry)
+    assert data["silent_room_mates"] == {"111111": [f"{HT:06X}"]}
 
 
 async def test_device_info_carries_rf_address_as_hw_version(hass, setup_entry, fake_hub):

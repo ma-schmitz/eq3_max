@@ -31,8 +31,9 @@ automations do not flip.
 
 ## Diagnostics { #diagnose }
 
-Device page of the radio module → "Download diagnostics": connection type and target, stick version, connection, airtime,
-queue, all device states and the last raw telegrams per device.
+Devices & services → eQ-3 MAX! → ⋮ → "Download diagnostics": connection type and target, stick version, connection, airtime,
+queue, all device states, the last raw telegrams per device, the hydraulic balancing table (`balancing`) and silent
+radiator thermostats of virtual wall thermostats (`silent_room_mates`).
 
 **Telegram trace.** The logger `custom_components.eq3_max.trace` writes, at level `info`,
 every line to (`-> Zs…`) and from the radio module (`<- Z…`) as well as the send window of
@@ -57,10 +58,10 @@ integration was reloaded. Applies from the first real change after the update.
 
 ## Limits
 
-- Week programs can be written ([Actions](aktionen.md#eq3_maxset_week_profile)) but not read from the devices; the
-  integration only knows what it has written itself.
-- Configuration is not read from the device (the devices cannot do that). The only exception:
-  the wall thermostat reports whether it shows the set or the current temperature.
+- Temperatures, valve settings and week programs are read from the device when eq3_max does not
+  know them (from 0.13.1, see [Device configuration](konfiguration.md)). Other settings such as
+  group and links cannot be read; the wall thermostat does report whether it shows the set or
+  the current temperature.
 - After a battery change a wall thermostat asks for date and time on the device; during this
   input it accepts no radio answer. Its radio error indicator goes off again as soon as it
   has successfully delivered a report.

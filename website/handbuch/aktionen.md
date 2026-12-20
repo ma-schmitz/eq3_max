@@ -390,7 +390,8 @@ check the device (display "rES" or ready for pairing).
 
 !!! danger "Use deliberately"
     A factory reset cannot be undone. To remove a device only from Home Assistant, without a
-    radio command: device page → "Delete device".
+    radio command: device page → "Delete device". To swap a broken device for a new one, use
+    [Replace device](anlernen.md#replacing-a-device) instead – entities and history stay.
 
 ## Settings entities
 
@@ -482,6 +483,7 @@ What works as a trigger or condition:
 |---|---|
 | `ausstehend`, `ausstehend_modus` | target and mode sent but not acknowledged yet |
 | `bis` | end time of away |
+| `abwesend_temperatur` | away temperature from the options (default of the house card) |
 | `valve` | valve opening (radiator only) |
 | `id` | serial number |
 | `fenster` | linked window contacts of the device and its room (entity ids) |

@@ -44,6 +44,11 @@ right above the areas shows arrow buttons that move areas and the devices within
 order is stored per user in Home Assistant and applies on every device; new items line up
 behind, and "Reset order" brings back the alphabetical one.
 
+**Hydraulic balancing:** when it is switched on in the options, the page has the tabs "Devices"
+and "Balancing" at the top. In the "Balancing" tab an animated graphic shows the house by floors;
+clicking a room shows figures, a suggestion for "valve maximum", the reason, a chart and the
+buttons "Apply" and "Exclude". All about it is under [Hydraulic balancing](abgleich.md).
+
 !["Arrange" on a phone: arrows on areas and devices, upper floor folded](../assets/panel-handy-en.png){ width="360" }
 
 **"On"/"Off" instead of 30.5/4.5 °C** (from 0.9.1): under Settings → Devices & services →
@@ -71,12 +76,14 @@ selection (from 0.8.2) – set it right there, e.g. for newly paired devices.
   of the same Home Assistant area and lists beforehand what will be requested.
   For window contacts and buttons a note at the top says that changes only
   go out after the next opening/closing or press.
+  At the bottom **Replace device** (from 0.14.0, not for virtual devices): pick a freshly paired
+  device of the same type, see [Replacing a device](anlernen.md#replacing-a-device).
 - **Configuration** (thermostats only): set **Temperatures** (komfort, eco, maximal, minimal,
   offset, fenster_temperatur, fenster_dauer), on radiator thermostats additionally **Valve**
   (boost_dauer, boost_ventil, entkalkung_tag, entkalkung_stunde, ventil_max, ventil_offset);
   on wall thermostats **Valve** only with boost_dauer, plus **Display** (set or current
   temperature on the display, from 0.8.0).
-  - For each value the source (**Homegear** / **Factory default** / **set**) and, if sent but
+  - For each value the source (**Homegear** / **Factory default** / **reported** / **set**) and, if sent but
     not acknowledged, "pending: <value>" next to the acknowledged one. This only appears for
     values that differ from the acknowledged one; that the whole set is on its way is shown
     by "Set pending" (the entities, by contrast, list every value of the set under `ausstehend`).
@@ -94,8 +101,8 @@ selection (from 0.8.2) – set it right there, e.g. for newly paired devices.
 - The panel refreshes by itself. While you are typing in a field, the refresh waits until
   you leave it.
 - **Week program** (thermostats only, from 0.6.0): at the top the last acknowledged days
-  ("not written" as long as the integration has never written that day; the devices do not
-  report their program), "To the editor" takes over a day. Below it the editor: tick days
+  ("not written" as long as the day is unknown; since 0.13.1 missing days are read from the
+  device), "To the editor" takes over a day. Below it the editor: tick days
   (or "all"), points with temperature and until time (the last lasts until 24:00, up to 13),
   **"Write"** waits for the device's acknowledgements. Writing happens in the background: the
   panel may be closed in between; when it is opened again, the top shows which days are still
@@ -110,4 +117,6 @@ The panel follows the user's language in Home Assistant (German or English from 
 With several radio modules the module selection sits next to "Pair"
 (see [Pairing devices](anlernen.md)).
 
-Not on the panel: factory reset ([Actions](aktionen.md#eq3_maxfactory_reset)), names and areas (as usual in HA).
+Not on the panel: factory reset ([Actions](aktionen.md#eq3_maxfactory_reset)) and names (as usual in HA).
+
+The whole panel can also sit in a dashboard of your own: [admin card](karte.md#admin-card).

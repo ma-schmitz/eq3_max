@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from statistics import median
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -17,6 +18,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 
+from .balancing import HEATING_VALVE, LIMIT_MARGIN
 from .const import DOMAIN
 from .registry_compat import find_device
 from .entity import MaxCulEntity, MaxCulHubEntity
@@ -220,4 +222,10 @@ class MaxHeatDemandSensor(MaxCulHubEntity, SensorEntity):
             "offen": sum(1 for d in valves if d.valve > 0),
             "thermostate": len(valves),
             "bereiche": dict(sorted(per_area.items())),
+            # Hydraulic balancing (#30): valves at their limit ventil_max, and the median.
+            "am_limit": sorted(
+                d.name or d.serial for d in valves
+                if d.valve > HEATING_VALVE and d.valve >= int(d.config.get("ventil_max", 100)) - LIMIT_MARGIN
+            ),
+            "median": round(median(d.valve for d in valves)) if valves else None,
         }

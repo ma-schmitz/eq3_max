@@ -28,3 +28,25 @@ thermostat then shows "InS", press the boost button (see [FAQ](../faq.md)).
 **Plug adapter (BC-TS-Sw-Pl, from 0.8.0):** is paired and appears, but only with RSSI and
 "last seen"; it cannot be controlled yet. Its telegrams are in the log ("plug adapter, not
 supported yet"). If you have one, a capture in an issue helps.
+
+## Replacing a device
+
+If a thermostat, window contact or eco button is broken or is to be swapped for another unit, pair the
+new device first. Then open the **old** device on the "eQ-3 MAX!" page and pick the new one under
+**Replace device** in the "Links" tab. Devices of the same type without links and without a group are
+offered; radiator thermostat and radiator thermostat+ count as one type. Those paired within the last seven
+days come first and are marked "new". If you pick an older one, the confirmation warns that its own
+entities and history will be deleted.
+
+After confirming, the new device takes over name, area, radio module, group, links (also to virtual
+devices), settings, temperature polling and the known days of the week program. Entities, entity IDs
+and history stay, automations keep working unchanged. The integration writes the week program in the
+background; whatever does not get through is tried again with the device's next report and after every
+restart.
+
+The old device disappears from Home Assistant. A thermostat still gets a factory reset if it answers;
+if the page reports that it was not acknowledged and the device is still mounted somewhere, reset it by
+hand. Partners that had it linked are told to remove it. For a week, a freshly paired device shows a
+hint that it might replace an old one.
+
+Virtual devices are not replaced; change their source instead.

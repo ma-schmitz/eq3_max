@@ -25,6 +25,8 @@ from .const import (
     CONF_ADDRESS,
     CONF_AWAY_HOURS,
     CONF_AWAY_TEMPERATURE,
+    CONF_BALANCING,
+    CONF_OUTDOOR_SENSOR,
     CONF_ALLOW_USER_CONFIG,
     CONF_ALLOW_USER_WEEK_PROFILE,
     CONF_SHOW_ON_OFF,
@@ -701,6 +703,17 @@ class MaxCulOptionsFlow(OptionsFlow):
                     )
                 ),
                 vol.Required(CONF_SHOW_ON_OFF, default=options.get(CONF_SHOW_ON_OFF, False)): bool,
+                # Hydraulic balancing light (#30).
+                vol.Required(CONF_BALANCING, default=options.get(CONF_BALANCING, "off")): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=["off", "suggest", "auto"], translation_key="balancing",
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_OUTDOOR_SENSOR,
+                    description={"suggested_value": options.get(CONF_OUTDOOR_SENSOR)},
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="temperature")),
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema)
